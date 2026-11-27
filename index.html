@@ -3602,7 +3602,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
     { hub: 'albums', key: 'folders' },
     { hub: 'albumItems', key: 'album' }
   ];
-  var hubEs = null, hubTimer = null, hubSent = null, hubApplying = false, hubPushing = false, hubFails = 0;
+  var hubEs = null, hubTimer = null, hubSent = null, hubApplying = false, hubPushing = false, hubFails = 0, hubPending = false;
 
   function hubDb() {
     var db = chatDb();
@@ -3819,7 +3819,8 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
   function hubFlush() {
     hubTimer = null;
     var db = hubDb();
-    if (!db || !hubSent || hubPushing) return;
+    if (!db || !hubSent) return;
+    if (hubPushing) { hubPending = true; return; }   /* 올리는 중이면 끝난 뒤 다시 확인해요 */
     var patch = {};
     var next = { deleted: Object.assign({}, hubSent.deleted), nicknamesAt: hubSent.nicknamesAt, receiptAt: hubSent.receiptAt, mediaTick: hubSent.mediaTick };
     HUB_MAP.forEach(function (m) { next[m.key] = Object.assign({}, hubSent[m.key] || {}); });
@@ -3868,8 +3869,10 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       hubSent = next;
       hubFails = 0;
       paintHubPill();
+      if (hubPending) { hubPending = false; hubSchedulePush(); }
     }).catch(function () {
       hubPushing = false;
+      if (hubPending) { hubPending = false; hubSchedulePush(); }
       hubFails = Math.min(6, hubFails + 1);
       paintHubPill();
       clearTimeout(hubTimer);

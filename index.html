@@ -460,6 +460,13 @@ select.input{appearance:none;background-image:url("data:image/svg+xml;charset=ut
 .from-wish{font-size:11.5px;color:var(--pink-ink);background:var(--wish-bg,#FFE7EE);padding:3px 7px;border-radius:8px;font-weight:800;flex:0 0 auto}
 .shop-actions{display:flex;gap:8px;margin-top:14px}
 .shop-actions .btn{flex:1}
+/* 자주 사는 식재료 — 눌러서 장보기에 바로 담기 */
+.quick-shop{margin-top:14px;padding:12px 13px;border:1px solid var(--line);border-radius:18px;background:var(--card-2,#FFFCF8)}
+.quick-shop .qs-head{font-size:13px;font-weight:800;color:var(--ink-2);margin-bottom:9px}
+.quick-shop .qs-head small{font-size:11px;color:var(--ink-3);font-weight:700;margin-left:5px}
+.quick-shop .chips{gap:7px}
+.chip.quick-q{padding:8px 11px;font-size:13px;border-radius:12px}
+.chip.quick-q.on{background:var(--mint);border-color:#BCE3D1;color:var(--mint-ink)}
 
 /* ---------- receipt / recipes ---------- */
 .upload{
@@ -682,6 +689,75 @@ select.input{appearance:none;background-image:url("data:image/svg+xml;charset=ut
   padding:4px 9px;border-radius:9px;background:#FFF0EE;color:#C9493F;
 }
 .day-marks .dmark.anniv{background:#FFF6E8;color:#A9762F}
+
+/* ---------- 💘 D-Day · 기념일 ---------- */
+.dday-card{background:linear-gradient(160deg,#FFF9F6,#FFF4F7 70%,#FFF)}
+.dd-list{display:flex;flex-direction:column;gap:8px}
+.dd-row{
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:7px 10px;
+  border:1px solid var(--line);border-left:5px solid var(--peach);border-radius:18px;
+  background:var(--card,#fff);padding:11px 12px;box-shadow:var(--shadow-soft);
+}
+.dd-row.past{border-left-color:#E7C6B4}
+.dd-row.soon{border-left-color:#FFB07E}
+.dd-row.today{border-left-color:#F2777A;background:linear-gradient(120deg,#FFF6F6,#FFF9F4)}
+.dd-emoji{
+  width:44px;height:44px;flex:0 0 auto;border-radius:15px;display:grid;place-items:center;
+  font-size:23px;background:var(--surface,#FBF2E9);border:1px solid #F7E9DC;
+}
+.dd-body{flex:1;min-width:0}
+.dd-body b{display:block;font-size:15.5px;font-weight:800;letter-spacing:-.2px;line-height:1.3;word-break:keep-all}
+.dd-yb{
+  display:inline-block;font-style:normal;font-size:10.5px;font-weight:800;line-height:1.2;
+  color:var(--pink-ink);background:#FFE9F0;border-radius:8px;padding:2px 6px;margin-left:6px;
+  vertical-align:2px;
+}
+.dd-body .dd-meta{display:block;font-size:11.5px;color:var(--ink-3);font-weight:700;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dd-extra{
+  grid-column:1/-1;justify-self:start;display:inline-flex;align-items:center;gap:4px;
+  font-size:11.5px;font-weight:800;color:var(--peach-ink);
+  background:#FFF3EB;border-radius:10px;padding:5px 9px;white-space:nowrap;
+}
+.dd-row.today .dd-extra{background:#FFEFF0;color:#C94A4E}
+.dd-count{flex:0 0 auto;text-align:right;min-width:0}
+.dd-count b{display:block;font-size:16px;font-weight:800;letter-spacing:-.5px;color:var(--peach-ink);line-height:1.2;white-space:nowrap}
+.dd-count span{display:block;font-size:10.5px;color:var(--ink-3);font-weight:700;margin-top:2px;white-space:nowrap}
+.dd-row.past .dd-count b{color:#B08972}
+.dd-row.soon .dd-count b{color:#E07A34}
+.dd-row.today .dd-count b{color:#D9484C}
+.dd-row .x{border:0;background:none;color:#D3BCAD;font-size:13px;padding:4px;flex:0 0 auto}
+.dd-empty{
+  text-align:center;font-size:12.5px;color:var(--ink-3);line-height:1.6;
+  padding:16px 12px;border:1.6px dashed #EFDCCD;border-radius:18px;background:var(--card-2,#FFFCF8);
+}
+.dcard.dd-home .dd{font-size:12.5px}
+.dd-emoji-picker{display:flex;flex-wrap:wrap;gap:6px}
+.dd-emoji-picker label{
+  width:42px;height:42px;display:grid;place-items:center;border-radius:14px;
+  border:1px solid var(--line);background:var(--surface,#FFFDFA);font-size:20px;cursor:pointer;
+  transition:transform .14s ease,border-color .14s ease;
+}
+.dd-emoji-picker input{position:absolute;opacity:0;width:0;height:0}
+.dd-emoji-picker label:has(input:checked){border-color:#F5BFA3;background:#FFF1E8;box-shadow:0 0 0 3px rgba(255,190,156,.25);transform:translateY(-1px)}
+.dd-yearly{
+  display:flex;align-items:center;gap:9px;margin-top:12px;padding:12px 14px;
+  border:1px solid var(--line);border-radius:16px;background:var(--surface,#FFFDFA);cursor:pointer;
+}
+.dd-yearly input{width:20px;height:20px;flex:0 0 auto;accent-color:#FF9C74}
+.dd-yearly span{font-size:12.5px;color:var(--ink-3);font-weight:700;line-height:1.45}
+.dd-yearly span b{display:block;font-size:14px;color:var(--ink);font-weight:800}
+.dd-preview{
+  margin-top:12px;padding:13px 15px;border-radius:16px;background:#FFF8F2;border:1px dashed #F3CFB8;
+  display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;
+}
+.dd-preview b{font-size:20px;font-weight:800;letter-spacing:-.6px;color:var(--peach-ink);line-height:1.1}
+.dd-preview span{font-size:13px;font-weight:700;color:var(--ink-2)}
+.dd-preview small{display:block;width:100%;font-size:11.5px;color:var(--ink-3);font-weight:700}
+.dd-preview.past b{color:#B08972}
+.dd-preview.today{border-style:solid;border-color:#F7C3C4;background:#FFF5F5}
+.dd-preview.today b{color:#D9484C}
+.dd-preview .dd-pv-hint{font-size:12px;color:var(--ink-3);font-weight:700}
+
 .ev{
   display:flex;align-items:center;gap:11px;
   background:var(--card,#fff);border:1px solid var(--line);border-left:5px solid var(--peach);
@@ -1397,7 +1473,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
   var APP_KEY = 'familyApp.v2';
   var WKEY = 'familyApp.weather.v2.';
   var GH_API = 'https://api.github.com';
-  var APP_VERSION = '1.7.4';
+  var APP_VERSION = '1.7.5';
   var ADMIN_KEY = 'somjjuni_admin';            /* 관리자 모드 표시 (탭 단위) */
   var LOCK_KEY = 'somjjuni_profile_locked';    /* 이 기기의 주인 (한 명) */
   var ADMIN_TAPS = 0;                          /* 앱(웹뷰)에서 숨은 관리자 입구 */
@@ -1445,7 +1521,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
     '포도', '수박', '무', '배추', '쌀', '떡'
   ];
 
-  var PICK_INGREDIENTS = ['대파', '계란', '두부', '돼지고기', '양파', '김치', '감자', '당근', '우유', '딸기', '식빵', '치즈'];
+  var PICK_INGREDIENTS = ['계란', '우유', '두부', '대파', '양파', '삼겹살', '김치', '감자', '당근', '식빵', '딸기', '치즈'];
 
   var EMOJI_MAP = [
     [['딸기'], '🍓'], [['마라'], '🌶️'], [['삼겹살', '고기', '돼지'], '🥓'],
@@ -1455,30 +1531,6 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
     [['사과', '귤', '포도', '수박', '과일'], '🍎'], [['빵'], '🍞'],
     [['쿠키', '과자'], '🍪'], [['주스', '음료'], '🧃'], [['초밥'], '🍣'],
     [['만두'], '🥟'], [['파스타'], '🍝'], [['샐러드'], '🥗'], [['바나나'], '🍌']
-  ];
-
-  var SAMPLE_RECEIPTS = [
-    {
-      store: '이마트 · 주말 장보기',
-      items: [
-        { name: '대파', qty: '1단', price: 2980 },
-        { name: '계란', qty: '10구', price: 3980 },
-        { name: '두부', qty: '1모', price: 1200 },
-        { name: '돼지고기', qty: '500g', price: 7900 },
-        { name: '양파', qty: '1.5kg', price: 3480 },
-        { name: '김치', qty: '1통', price: 6900 }
-      ]
-    },
-    {
-      store: '동네 마트 · 간식',
-      items: [
-        { name: '우유', qty: '2.3L', price: 3200 },
-        { name: '식빵', qty: '1봉', price: 2800 },
-        { name: '딸기', qty: '1팩', price: 8900 },
-        { name: '바나나', qty: '1송이', price: 3900 },
-        { name: '초콜릿', qty: '2개', price: 3000 }
-      ]
-    }
   ];
 
   // 처음 설치할 때 넣어 두던 예시(가짜) 자료 서명. 이제는 자동으로 넣지 않고
@@ -1951,6 +2003,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       events: [],
       fridge: [],
       notes: [],
+      ddays: [],
       missions: [],
       rewards: [],
       nicknames: {},
@@ -2765,6 +2818,10 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       return String(x.time || '').localeCompare(String(y.time || ''));
     });
     if (key === 'album') return a.sort(function (x, y) { return (y.at || 0) - (x.at || 0); });
+    if (key === 'ddays') return a.sort(function (x, y) {
+      if (x.date !== y.date) return x.date < y.date ? -1 : 1;
+      return (x.createdAt || 0) - (y.createdAt || 0);
+    });
     if (key === 'folders') return a.sort(function (x, y) { return (x.createdAt || 0) - (y.createdAt || 0); });
     return a;
   }
@@ -2793,6 +2850,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       version: 2,
       updatedAt: Date.now(),
       wishlist: state.wishlist,
+      ddays: state.ddays || [],
       shopping: state.shopping,
       prep: state.prep,
       academy: state.academy,
@@ -2845,7 +2903,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       merged[k] = Math.max(dl[k] || 0, dr[k] || 0);
     });
     state.deleted = merged;
-    var keys = ['wishlist', 'shopping', 'prep', 'academy', 'school', 'events', 'folders', 'album', 'fridge', 'notes', 'missions', 'rewards'];
+    var keys = ['wishlist', 'shopping', 'prep', 'academy', 'school', 'events', 'folders', 'album', 'fridge', 'notes', 'ddays', 'missions', 'rewards'];
     var localAlbum = {};
     state.album.forEach(function (p) { localAlbum[p.id] = p; });
     keys.forEach(function (k) {
@@ -2887,7 +2945,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       merged[k] = Math.max(dl[k] || 0, dr[k] || 0);
     });
     state.deleted = merged;
-    ['wishlist', 'shopping', 'prep', 'academy', 'school', 'events', 'folders', 'album', 'fridge', 'notes', 'missions', 'rewards'].forEach(function (k) {
+    ['wishlist', 'shopping', 'prep', 'academy', 'school', 'events', 'folders', 'album', 'fridge', 'notes', 'ddays', 'missions', 'rewards'].forEach(function (k) {
       var list = (r[k] || []).filter(function (it) {
         var del = merged[it.id] || 0;
         return !(del && del >= (it.updatedAt || it.at || 0));
@@ -3966,6 +4024,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
        PATCH 로 바뀐 항목만 보내서 두 폰이 동시에 고쳐도 서로 덮어쓰지 않아요. */
   var HUB_MAP = [
     { hub: 'notes', key: 'notes' },
+    { hub: 'ddays', key: 'ddays' },
     { hub: 'wishlist', key: 'wishlist' },
     { hub: 'shopping', key: 'shopping' },
     { hub: 'fridge', key: 'fridge' },
@@ -4333,6 +4392,8 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
         }).join('') + '</div></section>';
     }
 
+    html += ddayHomeHtml();
+
     html += albumStripHome();
     if (!isConnected()) html += syncBanner();
     html += '</div>';
@@ -4638,6 +4699,11 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
     var done = state.shopping.filter(function (s) { return s.checked; }).length;
     var pct = total ? Math.round((done / total) * 100) : 0;
     var rows = state.shopping.map(shopRow).join('');
+    var quick = PICK_INGREDIENTS.map(function (ing) {
+      var have = state.shopping.some(function (s) { return !s.checked && normName(s.text) === normName(ing); });
+      return '<button type="button" class="chip quick-q' + (have ? ' on' : '') + '" data-act="shop:quick" data-name="' + esc(ing) + '">'
+        + (have ? '✓ ' : '+ ') + esc(ing) + '</button>';
+    }).join('');
     return '<section class="card" style="margin-top:12px">'
       + '<div class="sec-head" style="margin:0 0 9px"><h2><span class="em">🛒</span>엄마 장보기 리스트</h2><span class="side">' + done + ' / ' + total + '</span></div>'
       + '<div class="shop-progress"><div class="top"><span>장 본 것 <b>' + done + '개</b></span><span>' + (total - done) + '개 남음</span></div>'
@@ -4646,7 +4712,9 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       + '<input class="input" name="text" placeholder="예: 우유 2.3L" maxlength="30" required>'
       + '<button class="add-btn" type="submit" aria-label="장보기 항목 추가">＋</button>'
       + '</form>'
-      + '<div style="margin-top:10px">' + (rows || emptyBox('🧺', '장보기 리스트가 비었어요', '필요한 재료를 적거나, 먹고 싶은 거에서<br>🛒 버튼으로 담아 보세요.')) + '</div>'
+      + '<div class="quick-shop"><div class="qs-head">자주 사는 식재료 <small>눌러서 바로 추가</small></div>'
+      + '<div class="chips">' + quick + '</div></div>'
+      + '<div style="margin-top:10px">' + (rows || emptyBox('🧺', '장보기 리스트가 비었어요', '필요한 재료를 적거나, 위의 자주 사는 식재료를<br>눌러서 바로 담아 보세요.')) + '</div>'
       + (total ? '<div class="shop-actions">'
         + '<button class="btn ghost sm" type="button" data-act="shop:clearDone">체크한 것 지우기</button>'
         + '<button class="btn ghost sm" type="button" data-act="shop:clearAll">전체 지우기</button></div>' : '')
@@ -4665,11 +4733,6 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
   function viewReceipt() {
     var r = state.receipt;
     var fridge = fridgeNames();
-    var picks = PICK_INGREDIENTS.map(function (ing) {
-      var on = !!(r && r.items && r.items.some(function (it) { return normName(it.name) === normName(ing); }));
-      return '<button type="button" class="ing ' + (on ? 'on' : '') + '" data-act="receipt:pick" data-name="' + esc(ing) + '">'
-        + (on ? '✓ ' : '+ ') + esc(ing) + '</button>';
-    }).join('');
 
     var photoBox = '';
     if (r && (r.photo || r.photoPath)) {
@@ -4680,7 +4743,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
         + '<div class="ph-bar"><span>영수증 사진</span><button type="button" data-act="receipt:photoDel">지우기</button></div></div>'
         + receiptCaptureHtml('Side');
     } else {
-      photoBox = '<p class="mini-note" style="margin:0 0 2px">영수증을 카메라로 찍거나 앨범에서 고르면, 사진을 보며 재료를 담을 수 있어요.</p>'
+      photoBox = '<p class="mini-note" style="margin:0 0 2px">영수증을 카메라로 찍거나 앨범에서 고르면, 사진을 읽어 재료와 추천 요리를 보여 드려요.</p>'
         + receiptCaptureHtml('Side');
     }
 
@@ -4696,7 +4759,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
 
     return '<section class="card" style="margin-top:12px">'
       + '<div class="sec-head" style="margin:0 0 9px"><h2><span class="em">🧾</span>영수증 &amp; 냉장고</h2>'
-      + '<span class="side">' + (r ? esc(r.store || '내 영수증') : '사진 · 샘플') + '</span></div>'
+      + '<span class="side">' + (r ? esc(r.store || '내 영수증') : '영수증 사진') + '</span></div>'
       + photoBox
       + '<div class="chips" style="margin-top:10px">'
       + (r && r.photo
@@ -4704,16 +4767,8 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
           ? '<button type="button" class="chip" data-act="receipt:ai">🔍 AI로 재료 읽기</button>'
           : '<button type="button" class="chip ghost" data-act="settings:open">🔍 AI 자동 인식 켜기</button>')
         : '')
-      + '<button type="button" class="chip" data-act="receipt:sample" data-sample="0">🛒 이마트 영수증</button>'
-      + '<button type="button" class="chip" data-act="receipt:sample" data-sample="1">🛍️ 동네 마트 영수증</button>'
       + (items.length ? '<button type="button" class="chip ghost" data-act="receipt:clear">비우기</button>' : '')
       + '</div>'
-      + '<form data-form="receipt:parse" style="margin-top:10px">'
-      + '<textarea class="input" name="text" placeholder="영수증 글자를 붙여넣어도 돼요&#10;예) 대파 1단 2,980&#10;    계란 10구 3,980"></textarea>'
-      + '<button class="btn ghost sm" type="submit" style="margin-top:6px">붙여넣은 영수증 읽기</button>'
-      + '</form>'
-      + '<p class="mini-note" style="margin-top:12px">재료를 눌러 담아 보세요 · ' + fridge.length + '개 재료</p>'
-      + '<div class="ing-grid">' + picks + '</div>'
       + itemsHtml + totalHtml
       + '</section>'
       + '<section class="sec"><div class="sec-head"><h2><span class="em">🍳</span>오늘 뭐 먹지?</h2><span class="side">냉장고 재료로</span></div>'
@@ -4754,7 +4809,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
     });
     scored = scored.slice(0, 3);
     if (!scored.length) {
-      return emptyBox('🥕', '재료를 담으면 요리를 찾아드려요', '영수증 사진을 올리거나 샘플 영수증을 눌러 보세요.<br>가진 재료로 만들 수 있는 메뉴를 골라 드려요.');
+      return emptyBox('🥕', '영수증을 읽으면 요리를 찾아드려요', '영수증 사진을 찍거나 앨범에서 고르면 재료를 읽어 드려요.<br>가진 재료로 만들 수 있는 메뉴를 골라 드려요.');
     }
     return scored.map(function (x) { return recipeCard(x.rc, x.matched); }).join('');
   }
@@ -4916,6 +4971,113 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
   function holidayName(ds) { return HOLIDAYS[ds] || ''; }
   function annivName(ds) { return ANNIVERSARIES[String(ds).slice(5)] || ''; }
 
+  /* ===================== 💘 D-Day · 기념일 =====================
+     · 저장값: { id, title, date(YYYY-MM-DD), emoji, yearly, by, at, createdAt, updatedAt }
+     · 오늘(자정 기준)과 기준일을 비교해 'N일 지남 / N일 남았어요 / D-Day' 로 보여 줘요.
+     · 매년 반복이면 지난 날이어도 다음 기념일까지 D-day 를 같이 알려 줘요. */
+  var DD_PRESETS = ['💘', '🎂', '💍', '✈️', '🎉', '🏠', '❤️', '🐣', '🎓'];
+  function ddParts(s) {
+    var a = String(s || '').split('-');
+    return { y: parseInt(a[0], 10) || 0, m: parseInt(a[1], 10) || 1, d: parseInt(a[2], 10) || 1 };
+  }
+  function ddHuman(n) { return Number(n || 0).toLocaleString('ko-KR'); }
+  function ddDateLabel(s) {
+    var p = ddParts(s);
+    return (p.y ? p.y + '년 ' : '') + p.m + '월 ' + p.d + '일';
+  }
+  /* 해마다 같은 날 — 2월 29일은 그 해 마지막 날로 맞춰요 */
+  function ddOccurrence(item, year) {
+    var p = ddParts(item.date);
+    var last = new Date(year, p.m, 0).getDate();
+    return iso(new Date(year, p.m - 1, Math.min(p.d, last)));
+  }
+  /* 기준일이 오늘이거나 아직 안 왔으면 그 날, 지났으면(매년) 다음 같은 날 */
+  function ddNext(item) {
+    var d = dayDiff(item.date);
+    if (!item.yearly || d >= 0) return { date: item.date, diff: d };
+    var y = new Date().getFullYear();
+    var occ = ddOccurrence(item, y);
+    if (dayDiff(occ) < 0) occ = ddOccurrence(item, y + 1);
+    return { date: occ, diff: dayDiff(occ) };
+  }
+  /* 매년 기념일이면 몇 주년인지 (오늘까지 이미 지난 횟수) */
+  function ddRound(item) {
+    if (!item || !item.yearly) return 0;
+    var p = ddParts(item.date);
+    if (!p.y) return 0;
+    var y = new Date().getFullYear();
+    var n = y - p.y;
+    if (dayDiff(ddOccurrence(item, y)) > 0) n -= 1;
+    return n > 0 ? n : 0;
+  }
+  function ddInfo(item) {
+    var d = dayDiff(item.date);
+    var n = Math.abs(d);
+    var out = {
+      past: d < 0, today: d === 0, future: d > 0, days: n, diff: d,
+      badge: d === 0 ? 'D-DAY' : (d > 0 ? 'D-' + ddHuman(n) : '+' + ddHuman(n) + '일'),
+      label: d === 0 ? '오늘이에요! 🎉' : (d > 0 ? ddHuman(n) + '일 남았어요' : ddHuman(n) + '일 지남'),
+      extra: '', next: null, round: 0
+    };
+    if (item.yearly) {
+      var nx = ddNext(item);
+      var round = ddRound(item);
+      out.next = nx;
+      out.round = round;
+      if (d < 0) {
+        out.extra = '🎀 다음 기념일 D-' + ddHuman(nx.diff) + ' · ' + fmtDateShort(nx.date);
+      } else if (d === 0) {
+        out.extra = round ? '🎉 오늘로 ' + round + '주년' : '🎉 오늘부터 세는 기념일';
+      } else {
+        out.extra = round ? round + '주년 지남' : '';
+      }
+    }
+    return out;
+  }
+  /* 오늘 기준으로 가까운 순서: 오늘 → 다가오는 날 → 지난 날(최근 것부터) */
+  function ddSorted() {
+    return (state.ddays || []).map(function (it) {
+      var nx = ddNext(it);
+      return { it: it, info: ddInfo(it), rank: nx.diff >= 0 ? nx.diff : 100000 + Math.abs(nx.diff) };
+    }).sort(function (a, b) { return a.rank - b.rank; });
+  }
+  function ddayRow(it, inf) {
+    inf = inf || ddInfo(it);
+    var tone = inf.today ? 'today' : (inf.past ? 'past' : (inf.days <= 7 ? 'soon' : 'future'));
+    return '<div class="dd-row ' + tone + '" data-id="' + esc(it.id) + '">'
+      + '<span class="dd-emoji" aria-hidden="true">' + esc(it.emoji || '💘') + '</span>'
+      + '<div class="dd-body"><b>' + esc(it.title) + (it.yearly ? '<i class="dd-yb">매년</i>' : '') + '</b>'
+      + '<span class="dd-meta">' + esc(ddDateLabel(it.date)) + '</span>'
+      + '</div>'
+      + '<div class="dd-count"><b>' + esc(inf.badge) + '</b><span>' + esc(inf.label) + '</span></div>'
+      + '<button class="x" type="button" data-act="dday:del" data-id="' + esc(it.id) + '" aria-label="기념일 삭제">✕</button>'
+      + (inf.extra ? '<span class="dd-extra">' + esc(inf.extra) + '</span>' : '')
+      + '</div>';
+  }
+  function ddayCardHtml() {
+    var rows = ddSorted();
+    var body = rows.length
+      ? '<div class="dd-list">' + rows.map(function (r) { return ddayRow(r.it, r.info); }).join('') + '</div>'
+      : '<div class="dd-empty">아직 담은 기념일이 없어요.<br>생일·결혼기념일·여행 날짜를 담아 두면 며칠 남았는지 알려 드려요 💗'
+        + '<button class="btn primary sm" type="button" data-act="dday:add" style="margin-top:11px">＋ 기념일 담기</button></div>';
+    return '<section class="card dday-card" style="margin-top:12px">'
+      + '<div class="sec-head" style="margin:0 0 10px"><h2><span class="em">💘</span>D-Day · 기념일</h2>'
+      + '<button class="link-btn" type="button" data-act="dday:add">＋ 기념일 추가</button></div>'
+      + body + '</section>';
+  }
+  function ddayHomeHtml() {
+    var rows = ddSorted().slice(0, 4);
+    if (!rows.length) return '';
+    return '<section class="sec"><div class="sec-head"><h2><span class="em">💘</span>기념일</h2>'
+      + '<button class="link-btn" type="button" data-act="tab:switch" data-tab="cal">달력 ›</button></div>'
+      + '<div class="dstrip">' + rows.map(function (r) {
+        return '<button class="dcard dd-home" type="button" data-act="tab:switch" data-tab="cal">'
+          + '<span class="dd">' + esc(r.it.emoji || '💘') + ' ' + esc(r.info.badge) + '</span>'
+          + '<span class="dt">' + esc(r.it.title) + '</span>'
+          + '<span class="dm">' + esc(r.info.label) + '</span></button>';
+      }).join('') + '</div></section>';
+  }
+
   function viewCalendar() {
     var base = state.settings.calMonth ? parseISO(state.settings.calMonth + '-01') : new Date();
     var y = base.getFullYear();
@@ -5003,6 +5165,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       + '<div class="dp-head"><b>' + esc(fmtDateLong(sel)) + '</b>'
       + '<button class="link-btn" type="button" data-act="event:add" data-date="' + sel + '">＋ 일정 추가</button></div>'
       + dayMarks + '<div>' + dayList + '</div></section>'
+      + ddayCardHtml()
       + '<section class="card"><div class="sec-head" style="margin:0 0 8px"><h2><span class="em">⏳</span>다가오는 일정</h2><span class="side">' + upcoming.length + '개</span></div>'
       + upcomingHtml + '</section>'
       + albumCard()
@@ -5572,6 +5735,39 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       + '<button class="btn primary" type="submit">일정 추가</button></div>'
       + '</form>');
   }
+  function openDdayModal() {
+    openModal('<h3>💘 기념일 추가</h3><p class="m-sub">생일·결혼기념일·여행처럼 세고 싶은 날을 담아 두세요.</p>'
+      + '<form data-form="dday:save">'
+      + '<div class="field"><label>이름</label><input class="input" name="title" placeholder="예: 결혼기념일" maxlength="24" required></div>'
+      + '<div class="field"><label>날짜</label><input class="input" name="date" type="date" value="' + todayISO() + '" data-preview="dday" required></div>'
+      + '<div class="field"><label>이모지</label><div class="dd-emoji-picker">'
+      + DD_PRESETS.map(function (em, i) {
+        return '<label><input type="radio" name="emoji" value="' + em + '"' + (i === 0 ? ' checked' : '') + '><span>' + em + '</span></label>';
+      }).join('') + '</div></div>'
+      + '<label class="dd-yearly"><input type="checkbox" name="yearly" value="1" data-change="dday:preview"><span><b>매년 반복</b> 생일·결혼기념일처럼 해마다 같은 날을 세요</span></label>'
+      + '<div class="dd-preview" id="ddPreview"></div>'
+      + '<div class="modal-actions"><button class="btn ghost" type="button" data-act="modal:close">취소</button>'
+      + '<button class="btn primary" type="submit">추가</button></div>'
+      + '</form>');
+    paintDdayPreview();
+  }
+  function paintDdayPreview() {
+    var form = document.querySelector('form[data-form="dday:save"]');
+    var box = document.getElementById('ddPreview');
+    if (!form || !box) return;
+    var dateEl = form.querySelector('input[name=date]');
+    var yearlyEl = form.querySelector('input[name=yearly]');
+    var v = dateEl ? String(dateEl.value || '') : '';
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) {
+      box.className = 'dd-preview';
+      box.innerHTML = '<span class="dd-pv-hint">날짜를 고르면 바로 계산해서 보여 드려요</span>';
+      return;
+    }
+    var inf = ddInfo({ date: v, yearly: !!(yearlyEl && yearlyEl.checked) });
+    box.className = 'dd-preview ' + (inf.today ? 'today' : (inf.past ? 'past' : 'future'));
+    box.innerHTML = '<b>' + esc(inf.badge) + '</b><span>' + esc(inf.label) + '</span>'
+      + (inf.extra ? '<small>' + esc(inf.extra) + '</small>' : '');
+  }
   function openAcademyModal(kid) {
     openModal('<h3>🎒 학원 추가</h3><p class="m-sub">' + esc(memberById(kid).name) + '의 주간 시간표에 들어가요.</p>'
       + '<form data-form="academy:save" data-kid="' + kid + '">'
@@ -6095,6 +6291,8 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       + '<li>아래 <b>5개 탭</b> — 🏠 홈(오늘 요약·날씨·메모) · 🛒 마트(먹고 싶은 거·장보기·영수증·냉장고) · 💬 가족톡 · 💗 아이들(학원·준비물·칭찬 스티커) · 🗓️ 일정(가족 달력·사진첩).</li>'
       + '<li>사진첩에서 <b>사진을 누르면 화면 꽉 차게 크게</b> 보여요. 🔍+ / 🔍− 로 확대·축소, 두 번 톡톡 누르면 1x↔2.2x, 손가락 두 개로 꼬집어도 돼요. ✕ 로 닫아요.</li>'
       + '<li>동영상은 <b>🎬 동영상 올리기</b>만 누르면 <b>가족 구글 드라이브에 자동 저장</b>돼요(로그인 필요 없음). 유튜브·구글 드라이브 링크를 붙여넣는 🔗 링크로 추가도 있어요.</li>'
+      + '<li>🗓️ 일정 탭의 <b>💘 D-Day · 기념일</b>에 생일·결혼기념일·여행 날짜를 담아 두세요. 지난 날은 <b>N일 지남</b>, 앞으로는 <b>D-N · N일 남았어요</b>, 오늘은 <b>D-DAY</b>로 보여 줘요. <b>매년 반복</b>을 켜면 다음 기념일까지 며칠 남았는지도 알려 드려요.</li>'
+      + '<li>마트 → 장보기의 <b>자주 사는 식재료</b> 칩을 누르면 장보기 목록에 바로 담겨요.</li>'
       + '</ul>'
       + '<h4>2. 가족 공유 (GitHub 연결)</h4>'
       + '<ul>'
@@ -6111,7 +6309,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       + '</ul>'
       + '<h4>4. 영수증 AI 요리 추천</h4>'
       + '<ul>'
-      + '<li>마트 → 🧾 영수증에 사진을 올리면 AI가 재료를 읽어 냉장고에 담고, 그 재료로 만들 수 있는 요리를 추천해요.</li>'
+      + '<li>마트 → 🧾 영수증에 사진을 올리면 AI가 재료를 읽어 냉장고에 담고, 그 재료로 만들 수 있는 요리를 추천해요. (사진은 📷 찍거나 🖼️ 앨범에서 고르면 돼요)</li>'
       + '<li>키는 ⚙️ 설정 → <b>영수증 자동 인식(AI)</b>에 <b>AIza…</b> 키를 넣으면 돼요 (aistudio.google.com/app/apikey 에서 무료 발급).</li>'
       + '<li>한 폰에서 키를 저장하면 <b>가족 비공개 저장소로 공유</b>되어, 다른 폰은 키를 넣지 않아도 AI를 쓸 수 있어요.</li>'
       + '</ul>'
@@ -6333,64 +6531,6 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
     state[key] = state[key].filter(function (x) { return x.id !== id; });
     state.deleted[id] = Date.now();
   }
-  function toggleIngredient(name) {
-    var now = Date.now();
-    if (!state.receipt) {
-      state.receipt = { id: uid(), at: now, createdAt: now, updatedAt: now, store: '사진에서 고른 재료', source: 'photo', items: [], total: 0, photo: '', photoPath: '' };
-    }
-    var r = state.receipt;
-    if (!r.items) r.items = [];
-    var idx = -1;
-    for (var i = 0; i < r.items.length; i++) {
-      if (normName(r.items[i].name) === normName(name)) { idx = i; break; }
-    }
-    if (idx >= 0) r.items.splice(idx, 1);
-    else r.items.push({ name: name, qty: '', price: 0 });
-    r.total = r.items.reduce(function (a, b) { return a + (Number(b.price) || 0); }, 0);
-    r.updatedAt = now;
-    syncReceiptToFridge();
-    save();
-    render();
-  }
-  function loadSampleReceipt(i) {
-    var s = SAMPLE_RECEIPTS[i] || SAMPLE_RECEIPTS[0];
-    var now = Date.now();
-    var items = s.items.map(function (x) { return { name: x.name, qty: x.qty, price: x.price }; });
-    state.receipt = {
-      id: uid(), at: now, createdAt: now, updatedAt: now,
-      store: s.store, source: 'sample', items: items,
-      total: items.reduce(function (a, b) { return a + b.price; }, 0)
-    };
-    syncReceiptToFridge();
-    save();
-    render();
-    toast('영수증에서 재료 ' + items.length + '개를 읽었어요 🧾 냉장고에도 담았어요');
-  }
-  function parseReceiptText(text) {
-    var names = INGREDIENTS.slice().sort(function (a, b) { return b.length - a.length; });
-    var lines = String(text || '').split(/\n+/);
-    var items = [];
-    var seen = {};
-    lines.forEach(function (line) {
-      var trimmed = line.trim();
-      if (!trimmed) return;
-      var hit = '';
-      for (var i = 0; i < names.length; i++) {
-        if (trimmed.indexOf(names[i]) >= 0) { hit = names[i]; break; }
-      }
-      if (!hit || seen[hit]) return;
-      seen[hit] = true;
-      var qm = trimmed.match(/(\d+(?:\.\d+)?\s*(?:단|개|모|팩|봉|근|kg|g|ml|L|입|장|통|마리|컵|병|캔|줄|송이|세트))/i);
-      var nums = trimmed.match(/\d[\d,]*/g) || [];
-      var price = 0;
-      for (var k = nums.length - 1; k >= 0; k--) {
-        var v = parseInt(nums[k].replace(/,/g, ''), 10);
-        if (v >= 100) { price = v; break; }
-      }
-      items.push({ name: hit, qty: qm ? qm[1].replace(/\s+/g, '') : '', price: price });
-    });
-    return items;
-  }
   function onReceiptPhoto(file) {
     if (!file) return;
     if (!/^image\//.test(file.type)) { toast('이미지 파일만 올릴 수 있어요'); return; }
@@ -6420,7 +6560,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
           toast('저장소 업로드 실패 · 이 기기에만 저장했어요');
         });
       } else {
-        toast('영수증 사진을 올렸어요. 재료를 눌러 담아 보세요!');
+        toast('영수증 사진을 올렸어요. 재료를 읽어 드릴 준비가 됐어요 🧾');
       }
     }).catch(function () { toast('사진을 읽지 못했어요. 다른 사진으로 해보세요.'); });
   }
@@ -6718,6 +6858,17 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       render();
       toast('장보기 리스트에 담았어요 🛒');
     },
+    'shop:quick': function (el) {
+      var qname = String(el.getAttribute('data-name') || '').trim();
+      if (!qname) return;
+      var dup = state.shopping.filter(function (s) { return !s.checked && normName(s.text) === normName(qname); })[0];
+      if (dup) { toast(qname + ', 이미 장보기에 있어요 🛒'); return; }
+      var qnow = Date.now();
+      state.shopping.push({ id: uid(), text: qname, qty: '', checked: false, from: '', createdAt: qnow, updatedAt: qnow });
+      save();
+      render();
+      toast(qname + ' 장보기에 담았어요 🛒');
+    },
     'shop:toggle': function (el) {
       var s = findById(state.shopping, el.getAttribute('data-id'));
       if (!s) return;
@@ -6754,12 +6905,6 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
         render();
         toast('장보기 리스트를 비웠어요');
       });
-    },
-    'receipt:sample': function (el) {
-      loadSampleReceipt(parseInt(el.getAttribute('data-sample'), 10) || 0);
-    },
-    'receipt:pick': function (el) {
-      toggleIngredient(el.getAttribute('data-name'));
     },
     'receipt:itemDel': function (el) {
       var name = el.getAttribute('data-name');
@@ -6855,6 +7000,15 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       state.settings.calFilter = el.getAttribute('data-v');
       persist();
       render();
+    },
+    'dday:add': function () { openDdayModal(); },
+    'dday:del': function (el) {
+      var it = findById(state.ddays, el.getAttribute('data-id'));
+      if (!it) return;
+      removeById('ddays', it.id);
+      save();
+      render();
+      toast('기념일을 지웠어요');
     },
     'event:add': function (el) {
       openEventModal(el.getAttribute('data-date') || state.settings.calSel);
@@ -7326,26 +7480,6 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       render();
       return;
     }
-    if (kind === 'receipt:parse') {
-      var txt = String(fd.get('text') || '');
-      var items = parseReceiptText(txt);
-      if (!items.length) {
-        toast('재료를 찾지 못했어요. 재료 이름이 들어가게 붙여넣어 주세요');
-        return;
-      }
-      if (!state.receipt) {
-        state.receipt = { id: uid(), at: now, createdAt: now, updatedAt: now, store: '붙여넣은 영수증', source: 'paste', items: [], total: 0 };
-      }
-      state.receipt.items = items;
-      state.receipt.store = state.receipt.store || '붙여넣은 영수증';
-      state.receipt.total = items.reduce(function (a, b) { return a + (Number(b.price) || 0); }, 0);
-      state.receipt.updatedAt = now;
-      syncReceiptToFridge();
-      save();
-      render();
-      toast('영수증에서 재료 ' + items.length + '개를 읽었어요 🧾 냉장고에도 담았어요');
-      return;
-    }
     if (kind === 'prep:add') {
       var kid = form.getAttribute('data-kid') || state.settings.kid;
       var t = String(fd.get('text') || '').trim();
@@ -7374,6 +7508,24 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       closeModal();
       render();
       toast('가족 일정에 추가했어요 📅');
+      return;
+    }
+    if (kind === 'dday:save') {
+      var dtitle = String(fd.get('title') || '').trim();
+      var ddate = String(fd.get('date') || '');
+      var demoji = String(fd.get('emoji') || '💘').trim() || '💘';
+      var dyearly = !!fd.get('yearly');
+      if (!dtitle || !/^\d{4}-\d{2}-\d{2}$/.test(ddate)) { toast('이름과 날짜를 넣어 주세요'); return; }
+      var ditem = {
+        id: uid(), title: dtitle.slice(0, 24), date: ddate, emoji: demoji.slice(0, 8),
+        yearly: dyearly, by: meId(), at: now, createdAt: now, updatedAt: now
+      };
+      state.ddays.push(ditem);
+      save();
+      closeModal();
+      render();
+      var dinf = ddInfo(ditem);
+      toast(dinf.today ? '오늘이 기념일이에요! 🎉' : dinf.label + ' · 기념일을 담았어요 💘');
       return;
     }
     if (kind === 'academy:save') {
@@ -7548,6 +7700,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       return;
     }
     var ch = t.getAttribute && t.getAttribute('data-change');
+    if (ch === 'dday:preview') { paintDdayPreview(); return; }
     if (ch === 'theme:bg' || ch === 'theme:accent') {
       var col = String(t.value || '').trim();
       if (!/^#[0-9a-fA-F]{6}$/.test(col)) return;
@@ -7590,6 +7743,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
     var t = e.target;
     if (!t || !t.getAttribute) return;
     if (t.getAttribute('data-input') === 'album:link') paintLinkPreview(t.value);
+    else if (t.getAttribute('data-preview') === 'dday') paintDdayPreview();
   });
 
   document.addEventListener('click', function (e) {

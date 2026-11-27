@@ -152,8 +152,9 @@ img{display:block;max-width:100%}
   scrollbar-width:none;
 }
 .screen::-webkit-scrollbar{display:none}
-.view{animation:viewIn .3s cubic-bezier(.22,.8,.32,1) both}
-@keyframes viewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* 화면을 다시 그릴 때 위아래로 흔들리지 않게 — .view 는 애니메이션 없이 바로 그려요 */
+.view{}
+@keyframes viewFade{from{opacity:.94}to{opacity:1}}
 
 /* ---------- generic ---------- */
 .card{
@@ -1060,7 +1061,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
 .chat-send{width:42px;height:42px;flex:0 0 auto;border:0;border-radius:16px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent,#FFB18B),var(--accent-deep,#FF9C74));color:var(--accent-on,#fff);box-shadow:0 10px 18px -12px rgba(226,120,80,.9)}
 .chat-send:active{transform:scale(.94)}
 .sticker-tray{display:none;margin-bottom:8px;background:var(--card,#fff);border:1px solid var(--line);border-radius:22px;padding:10px;box-shadow:var(--shadow-soft);max-height:52dvh;overflow-y:auto}
-.sticker-tray.open{display:block;animation:viewIn .2s ease both}
+.sticker-tray.open{display:block;animation:viewFade .16s ease both}
 .tray-head{display:flex;align-items:baseline;gap:8px;padding:2px 4px 8px}
 .tray-head b{font-size:13px;font-weight:800}
 .tray-head span{font-size:11px;color:var(--ink-3);font-weight:700}
@@ -1103,7 +1104,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
 .help-acc>summary i{font-style:normal;margin-left:auto;font-size:11px;font-weight:700;color:var(--ink-3);text-align:right}
 .help-acc>summary::after{content:'▾';font-size:12px;color:var(--ink-3);margin-left:6px;transition:transform .2s ease}
 .help-acc[open]>summary::after{transform:rotate(180deg)}
-.help-body{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);animation:viewIn .18s ease both}
+.help-body{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);animation:viewFade .16s ease both}
 .help-body h4{margin:13px 0 5px;font-size:12.5px;font-weight:800;color:var(--accent-ink,var(--ink));letter-spacing:-.2px}
 .help-body h4:first-child{margin-top:2px}
 .help-body ul{margin:0;padding-left:16px}

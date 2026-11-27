@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>솜이쭈니 · 관리자 모드로 이동 중…</title>
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="apple-touch-icon" href="../icon-192.png">
+<meta name="theme-color" content="#FF8C66">
+<script>
+  /* 관리자 모드: 앱을 ?admin=1 로 열어요 (이 탭에서만 유지) */
+  try { sessionStorage.setItem('somjjuni_admin', '1'); } catch (e) { }
+  location.replace('../?admin=1');
+</script>
+<meta http-equiv="refresh" content="1; url=../?admin=1">
+<style>
+  html, body { margin: 0; height: 100%; }
+  body {
+    display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 14px;
+    background: #FFF6EE; color: #6B574C;
+    font-family: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+    text-align: center; padding: 24px;
+  }
+  img { width: 96px; height: 96px; border-radius: 24px; box-shadow: 0 10px 24px rgba(203, 132, 92, .25); }
+  h1 { font-size: 19px; margin: 0; }
+  p { margin: 0; font-size: 14px; line-height: 1.6; }
+  a { color: #E0703F; font-weight: 700; text-decoration: none; }
+</style>
+</head>
+<body>
+<img src="../icon-192.png" alt="솜이쭈니 아이콘">
+<h1>🔧 관리자 모드로 들어가는 중이에요</h1>
+<p>잠시만 기다려 주세요.<br>자동으로 넘어가지 않으면 <a href="../?admin=1">여기를 눌러 주세요</a>.</p>
+</body>
+</html>

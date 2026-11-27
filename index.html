@@ -3,11 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
-<meta name="theme-color" content="#FBF4EC">
+<meta name="theme-color" content="#FF8C66">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="솜이쭈니">
 <meta name="description" content="엄마·아빠·솜이·쭈니를 위한 아기자기한 가족 앱 — 오늘의 날씨, 장보기, 영수증 요리 추천, 학원·준비물, 가족 일정과 사진첩">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" href="./favicon.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./icon-192.png">
 <title>솜이쭈니 · 우리 가족 앱</title>
 <style>
 /* ============================================================
@@ -1242,10 +1247,13 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
   var WKEY = 'familyApp.weather.v2.';
   var GH_API = 'https://api.github.com';
   var APP_VERSION = '1.7.1';
+  var ADMIN_KEY = 'somjjuni_admin';            /* 관리자 모드 표시 (탭 단위) */
+  var LOCK_KEY = 'somjjuni_profile_locked';    /* 이 기기의 주인 (한 명) */
+  var ADMIN_TAPS = 0;                          /* 앱(웹뷰)에서 숨은 관리자 입구 */
 
   var MEMBERS = [
     { id: 'mom', name: '엄마', role: '엄마', emoji: '👩🏻' },
-    { id: 'dad', name: '아빠', role: '아빠', emoji: '🧔🏻' },
+    { id: 'dad', name: '아빠', role: '아빠', emoji: '👨🏻' },
     { id: 'somi', name: '솜이', role: '', emoji: '👧🏻' },
     { id: 'jjuni', name: '쭈니', role: '', emoji: '🧒🏻' }
   ];
@@ -1640,6 +1648,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
   var pendingUrls = [];
   var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
   var modalRoot = null;
+  var modalLocked = false;
   var notifSaveTimer = null;
 
   function blankGithub() {
@@ -1907,6 +1916,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
     if (typeof state.moodsAt !== 'number') state.moodsAt = 0;
     ensureFamilyExtras();
     normalizeFolders();
+    if (pruneNotes()) persist();
     if (!state.deleted || typeof state.deleted !== 'object') state.deleted = {};
     var cut = Date.now() - 45 * 86400000;
     Object.keys(state.deleted).forEach(function (k) {
@@ -1931,6 +1941,9 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
     lemon: { name: '레몬 버터', emoji: '🍋', bg: '#FFFAEA', accent: '#FFDC7A', ink: '#A67A0A' }
   };
   var personal = null;
+  var adminMode = false;      /* /admin · ?admin=1 · #admin 으로만 켜져요 */
+  var adminTapTimer = 0;
+  var deviceLock = '';        /* 이 기기의 주인 id (비어 있으면 아직 선택 전) */
 
   function blankPersonal() {
     return {
@@ -1972,7 +1985,10 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
     applyTheme();
     paintBadge();
   }
-  function meId() { return personal && personal.me ? personal.me : 'mom'; }
+  function meId() {
+    if (!adminMode && deviceLock) return deviceLock;
+    return personal && personal.me ? personal.me : 'mom';
+  }
   function meName() { return memberById(meId()).name; }
 
   function sharedKeyOut() {
@@ -3364,8 +3380,24 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
   }
 
   /* ===================== 가족 메모판 (포스트잇) ===================== */
+  var NOTE_KEEP_MS = 24 * 60 * 60 * 1000;   /* 24시간이 지난 메모는 정리 */
+  var NOTE_KEEP_MAX = 8;                    /* 최근 8장만 남겨요 */
+  /* 오래된 메모를 자동으로 정리해요 (새것부터 8장, 24시간 지난 것은 삭제) */
+  function pruneNotes() {
+    var arr = Array.isArray(state.notes) ? state.notes : [];
+    var now = Date.now();
+    var fresh = arr.filter(function (n) { return now - (n.at || 0) < NOTE_KEEP_MS; });
+    fresh.sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
+    var kept = fresh.slice(0, NOTE_KEEP_MAX);
+    var changed = kept.length !== arr.length;
+    for (var i = 0; !changed && i < kept.length; i++) { if (arr[i] !== kept[i]) changed = true; }
+    if (!changed) return false;
+    state.notes = kept;   /* 새것부터 8장, 정리된 순서로 저장 */
+    return true;
+  }
   function notesBoardHtml() {
-    var list = (state.notes || []).slice().sort(function (a, b) { return (b.at || 0) - (a.at || 0); }).slice(0, 8);
+    pruneNotes();
+    var list = (state.notes || []).slice().sort(function (a, b) { return (b.at || 0) - (a.at || 0); }).slice(0, NOTE_KEEP_MAX);
     var notes = list.map(function (n) {
       var m = memberById(n.member);
       return '<div class="pnote tag-tint-' + esc(n.member || 'family') + '">'
@@ -3375,7 +3407,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
         + '<em>' + esc(timeAgo(n.at || Date.now())) + '</em></div>';
     }).join('');
     return '<section class="card notes-card" style="margin-top:4px">'
-      + '<div class="sec-head" style="margin:0 0 9px"><h2><span class="em">📌</span>가족 메모판</h2><span class="side">한 줄이면 충분해요</span></div>'
+      + '<div class="sec-head" style="margin:0 0 9px"><h2><span class="em">📌</span>가족 메모판</h2><span class="side">한 줄이면 충분해요 · 24시간 뒤 자동 정리</span></div>'
       + (list.length ? '<div class="pnotes">' + notes + '</div>' : '<div class="empty-mini">오늘의 한마디를 남겨 보세요 · 「아빠 오늘 회식!」</div>')
       + '<form class="add-row" data-form="note:add" style="margin-top:10px">'
       + '<select class="input" name="member" aria-label="누가 남기는지">' + MEMBERS.map(function (m) {
@@ -4351,19 +4383,22 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
   }
 
   /* ===================== 모달 ===================== */
-  function openModal(html) {
+  function openModal(html, locked) {
     modalRoot = document.getElementById('modalRoot');
     if (!modalRoot) return;
     confirmCb = null;
-    modalRoot.innerHTML = '<div class="modal-back" data-act="modal:close"></div>'
+    modalLocked = !!locked;
+    modalRoot.innerHTML = '<div class="modal-back"' + (locked ? '' : ' data-act="modal:close"') + '></div>'
       + '<div class="modal-wrap"><div class="modal-card">' + html + '</div></div>';
     modalRoot.classList.add('open');
     document.body.style.overflow = 'hidden';
     var first = modalRoot.querySelector('input:not([type=hidden]):not([hidden]),select,textarea');
     if (first) setTimeout(function () { try { first.focus(); } catch (e) { } }, 140);
   }
-  function closeModal() {
+  function closeModal(force) {
     if (!modalRoot) return;
+    if (modalLocked && !force) return;
+    modalLocked = false;
     modalRoot.innerHTML = '';
     modalRoot.classList.remove('open');
     document.body.style.overflow = '';
@@ -4577,21 +4612,41 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       + '<button class="btn ghost" type="button" data-act="modal:close">닫기</button></div></form>');
   }
   function nickBlockHtml() {
+    var admin = isAdmin();
+    var list = admin ? MEMBERS : MEMBERS.filter(function (m) { return m.id === meId(); });
+    var head = admin
+      ? '<b>가족 애칭 설정</b><small>홈 인사말과 가족톡 이름에 보여요</small>'
+      : '<b>내 애칭</b><small>' + esc(memberById(meId()).name) + ' · 이 기기 전용</small>';
     return '<div class="set-block">'
-      + '<div class="set-block-head"><span class="em">✏️</span><div><b>가족 애칭 설정</b><small>홈 인사말과 가족톡 이름에 보여요</small></div></div>'
+      + '<div class="set-block-head"><span class="em">✏️</span><div>' + head + '</div></div>'
       + '<form data-form="nick:saveAll">'
-      + MEMBERS.map(function (m) {
+      + list.map(function (m) {
         return '<div class="nick-row"><span class="avatar sm">' + m.emoji + '</span>'
           + '<span class="nick-who">' + esc(m.name) + '</span>'
           + '<input class="input" name="nick_' + m.id + '" value="' + esc(nickOf(m.id)) + '" maxlength="16" placeholder="' + esc(NICK_DEFAULT[m.id] || m.name) + '" autocomplete="off" aria-label="' + esc(m.name) + ' 애칭">'
           + '</div>';
       }).join('')
-      + '<p class="hint" style="margin-top:8px">비우면 기본 애칭(<b>엄마 · 록이님 · 솜이 · 쭈니</b>)으로 돌아가요. 바꾼 애칭은 가족 공유를 켜 두면 가족 폰에도 함께 보여요.</p>'
+      + (admin
+        ? '<p class="hint" style="margin-top:8px">비우면 기본 애칭(<b>엄마 · 록이님 · 솜이 · 쭈니</b>)으로 돌아가요. 바꾼 애칭은 가족 공유를 켜 두면 가족 폰에도 함께 보여요.</p>'
+        : '<p class="hint" style="margin-top:8px">비우면 기본 애칭(<b>' + esc(NICK_DEFAULT[meId()] || memberById(meId()).name) + '</b>)으로 돌아가요.</p>' + deviceOwnerNote())
       + '<div class="modal-actions" style="margin-top:10px"><button class="btn primary sm" type="submit">애칭 저장</button>'
       + '<button class="btn ghost sm" type="button" data-act="nick:reset">기본값으로</button></div>'
       + '</form></div>';
   }
   function meMenu() {
+    if (!isAdmin()) {
+      var dm = memberById(meId());
+      openModal('<h3>📱 ' + esc(nickOf(meId())) + '의 폰이에요</h3>'
+        + '<p class="m-sub">이 폰은 <b>' + esc(nickOf(meId())) + '</b>(' + esc(dm.name) + ') 전용으로 설정되어 있어요.</p>'
+        + '<div class="me-list"><div class="me-row on"><span class="avatar sm">' + dm.emoji + '</span>'
+        + '<span class="me-nm">' + esc(nickOf(dm.id)) + '<i>' + esc(dm.name) + ' · 이 폰의 주인</i></span>'
+        + '<span class="me-check">✓</span></div></div>'
+        + deviceOwnerNote()
+        + '<button class="btn ghost sm wide" type="button" data-act="nick:open" data-id="' + meId() + '" style="margin-top:12px">✏️ 내 애칭 바꾸기</button>'
+        + '<div class="modal-actions"><button class="btn ghost" type="button" data-act="settings:open">⚙️ 설정 열기</button>'
+        + '<button class="btn primary" type="button" data-act="modal:close">닫기</button></div>');
+      return;
+    }
     var rows = MEMBERS.map(function (m) {
       return '<button type="button" class="me-row ' + (meId() === m.id ? 'on' : '') + '" data-act="me:pick" data-v="' + m.id + '">'
         + '<span class="avatar sm">' + m.emoji + '</span>'
@@ -4599,7 +4654,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
         + (meId() === m.id ? '<span class="me-check">✓</span>' : '') + '</button>';
     }).join('');
     openModal('<h3>👨‍👩‍👧‍👦 누구세요?</h3>'
-      + '<p class="m-sub">이 폰의 주인을 고르면 인사말과 기본 작성자가 바뀌어요.</p>'
+      + '<p class="m-sub">🔧 관리자 모드 — 고른 사람으로 이 기기의 주인도 함께 바뀌어요.</p>'
       + '<div class="me-list">' + rows + '</div>'
       + '<button class="btn ghost sm wide" type="button" data-act="nick:open" data-id="' + meId() + '" style="margin-top:12px">✏️ 내 애칭 바꾸기</button>'
       + '<div class="modal-actions"><button class="btn ghost" type="button" data-act="settings:open">⚙️ 설정 열기</button>'
@@ -4621,7 +4676,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       + '<li>가족 기록은 <b>비공개 저장소</b> <code>yun840527-tech/family-hub-data</code>에 모여요.</li>'
       + '<li>GitHub → Settings → Developer settings → <b>Fine-grained tokens</b> → New token → Repository access 에서 <b>family-hub-data</b> 만 고르고 권한은 <b>Contents: Read and write</b> 하나면 충분해요.</li>'
       + '<li>⚙️ 설정 → 가족 공유에 Owner·Repository·토큰을 넣고 <b>연결 &amp; 동기화</b>를 누르면 사진·일정·메모가 폰끼리 모여요.</li>'
-      + '<li>이런 <b>연결 코드 설정은 아빠 프로필에서만</b> 보여요. 엄마·솜이·쭈니 폰에서는 저장된 설정으로 그대로 동작해요.</li>'
+      + '<li>이런 <b>연결 코드 설정은 관리자 모드(/admin)에서만</b> 보여요. 일반 화면에서는 저장된 설정으로 그대로 동작해요.</li>'
       + '</ul>'
       + '<h4>3. 실시간 가족톡 &amp; 이모티콘</h4>'
       + '<ul>'
@@ -4647,11 +4702,15 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
     var tc = themeColors();
     return '<div class="set-block">'
       + '<div class="set-block-head"><span class="em">🎨</span><div><b>이 폰 꾸미기</b><small>이 기기에만 저장 · 가족과 섞이지 않아요</small></div></div>'
-      + '<div class="field"><label>이 폰의 주인</label><div class="chips">'
-      + MEMBERS.map(function (m) {
-        return '<button type="button" class="chip ' + (meId() === m.id ? 'on' : '') + '" data-act="me:set" data-v="' + m.id + '">' + m.emoji + ' ' + esc(m.name) + '</button>';
-      }).join('')
-      + '</div><p class="hint" style="margin-top:7px">먹고 싶은 거·사진을 올릴 때 이 이름이 기본으로 선택되고, 인사말도 이 이름으로 나와요.</p></div>'
+      + '<div class="field"><label>이 폰의 주인</label>'
+      + (isAdmin()
+        ? '<div class="chips">' + MEMBERS.map(function (m) {
+            return '<button type="button" class="chip ' + (meId() === m.id ? 'on' : '') + '" data-act="me:set" data-v="' + m.id + '">' + m.emoji + ' ' + esc(m.name) + '</button>';
+          }).join('') + '</div>'
+        : '<div class="token-state">' + memberById(meId()).emoji + ' ' + esc(nickOf(meId())) + ' 전용 기기</div>')
+      + '<p class="hint" style="margin-top:7px">' + (isAdmin()
+        ? '관리자 모드예요 — 이 기기의 주인을 다시 고를 수 있어요.'
+        : '이 기기는 ' + esc(nickOf(meId())) + ' 전용이에요. 바꾸려면 관리자 모드(/admin)에서 해 주세요.') + '</p></div>'
       + '<div class="field" style="margin-top:12px"><label>배경 테마</label><div class="theme-grid">'
       + Object.keys(THEMES).map(function (k) {
         var t = THEMES[k];
@@ -4680,8 +4739,73 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       + '<p class="hint" style="margin-top:7px">알림을 켜면 폰이 알림 권한을 물어봐요. 앱을 완전히 꺼 두어도 알림은 도착해요.</p>'
       + '</div>';
   }
-  /* 연결 코드(GitHub·실시간 톡·AI 키)는 아빠 폰에서만 보여요 */
-  function isAdmin() { return meId() === 'dad'; }
+  /* ---------- 관리자 모드 (연결 코드는 여기서만 바꿔요) ---------- */
+  function adminUrlOn() {
+    try {
+      var q = String(location.search || '');
+      var h = String(location.hash || '');
+      if (/(^|[?&])admin=1(&|$)/.test(q)) return true;
+      if (/^#admin(\/|$)/.test(h) || /^#\/?admin=1/.test(h)) return true;
+    } catch (e) { }
+    return false;
+  }
+  function initAdmin() {
+    var on = false;
+    try { on = sessionStorage.getItem(ADMIN_KEY) === '1'; } catch (e) { }
+    if (adminUrlOn()) {
+      on = true;
+      try { sessionStorage.setItem(ADMIN_KEY, '1'); } catch (e) { }
+      /* 주소창의 ?admin=1 은 지워요 (관리자 모드 배지로 알려줘요) */
+      try {
+        if (history.replaceState) history.replaceState(null, '', location.pathname);
+      } catch (e) { }
+    }
+    adminMode = on;
+  }
+  function isAdmin() { return adminMode; }
+  function adminEnter() {
+    adminMode = true;
+    try { sessionStorage.setItem(ADMIN_KEY, '1'); } catch (e) { }
+    render();
+  }
+  function adminExit() {
+    adminMode = false;
+    try { sessionStorage.removeItem(ADMIN_KEY); } catch (e) { }
+    closeModal();
+    render();
+    toast('관리자 모드를 나왔어요');
+  }
+  function adminBadgeHtml() {
+    if (!isAdmin()) return '';
+    return '<div class="set-block admin-banner">'
+      + '<div class="set-block-head"><span class="em">🔧</span><div><b>관리자 모드</b><small>연결 코드·기기 주인 변경은 여기서만</small></div></div>'
+      + '<button class="btn ghost sm wide" type="button" data-act="admin:exit">관리자 모드 나가기</button>'
+      + '</div>';
+  }
+  /* ---------- 이 기기의 주인 (한 명만) ---------- */
+  function lockGet() {
+    try { return String(localStorage.getItem(LOCK_KEY) || ''); } catch (e) { return ''; }
+  }
+  function lockSet(id) {
+    deviceLock = id || '';
+    try {
+      if (id) localStorage.setItem(LOCK_KEY, id);
+      else localStorage.removeItem(LOCK_KEY);
+    } catch (e) { }
+  }
+  function deviceOwnerNote() {
+    return '<p class="hint" style="margin-top:7px">이 기기는 <b>' + esc(nickOf(meId())) + '</b> 전용으로 설정되어 있어요. 변경은 관리자 모드(/admin)에서 가능해요.</p>';
+  }
+  function profileSetupModal() {
+    var rows = MEMBERS.map(function (m) {
+      return '<button type="button" class="me-row" data-act="setup:pick" data-v="' + m.id + '">'
+        + '<span class="avatar sm">' + m.emoji + '</span>'
+        + '<span class="me-nm">' + esc(nickOf(m.id)) + '<i>' + esc(m.name) + '</i></span></button>';
+    }).join('');
+    openModal('<h3>📱 이 폰은 누구의 폰인가요?</h3>'
+      + '<p class="m-sub">한 번 고르면 이 폰은 그 사람 폰으로 저장돼요. 나중에 바꾸려면 관리자 모드(/admin)에서 할 수 있어요.</p>'
+      + '<div class="me-list">' + rows + '</div>', true);
+  }
   function openSettings() {
     var g = state.github || blankGithub();
     var connected = isConnected();
@@ -4689,8 +4813,8 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
     var statusCls = connected ? 'ok' : (g.token ? 'warn' : '');
     var admin = isAdmin();
     var lockNote = '<div class="set-block lock-note">'
-      + '<div class="set-block-head"><span class="em">🔒</span><div><b>연결 코드 설정</b><small>아빠 폰에서만 보여요</small></div></div>'
-      + '<p class="hint" style="margin-top:2px">연결 코드(GitHub·실시간 톡·AI 키) 설정은 <b>아빠 프로필</b>에서만 관리할 수 있어요. 이 폰에서는 이미 저장된 설정으로 가족 공유·가족톡·AI가 그대로 동작해요.</p>'
+      + '<div class="set-block-head"><span class="em">🔒</span><div><b>연결 코드 설정</b><small>관리자 모드에서만</small></div></div>'
+      + '<p class="hint" style="margin-top:2px">연결 코드(GitHub·실시간 톡·AI 키)는 관리자 모드(/admin)에서만 변경할 수 있어요. 일반 화면에서는 저장된 설정으로 가족 공유·가족톡·AI가 그대로 동작해요.</p>'
       + '</div>';
     var dataBlock = '<div class="set-block">'
       + '<div class="set-block-head"><span class="em">🧺</span><div><b>데이터</b><small>이 기기에 저장되는 기록</small></div></div>'
@@ -4698,6 +4822,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       + '<button class="btn danger sm wide" type="button" data-act="settings:reset">모든 데이터 지우기</button>'
       + '</div>';
     openModal('<h3>🏡 우리 가족 설정</h3><p class="m-sub">' + (admin ? '가족 공유와 앱 정보를 여기서 관리해요.' : '이 폰의 꾸미기와 알림을 여기서 바꿔요.') + '</p>'
+      + adminBadgeHtml()
       + (admin ? '' : lockNote)
       + (admin ? '<div class="set-block">'
       + '<div class="set-block-head"><span class="em">☁️</span><div><b>가족 공유</b><small>GitHub 비공개 저장소</small></div>'
@@ -4750,7 +4875,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       + '</div>'
       + (admin ? dataBlock : '')
       + helpBlockHtml()
-      + '<div class="note-box" style="margin-top:12px">이 앱은 가족용 프로토타입이에요. 기록은 이 브라우저(localStorage)에 저장되고, 가족 공유를 켜면 비공개 저장소의 <b>family-data.json</b>과 <b>photos/</b> 폴더로 함께 모여요. 사진첩은 폴더별로 <b>photos/album/{폴더}</b>에 저장돼요.<br>버전 ' + APP_VERSION + '</div>');
+      + '<div class="note-box" style="margin-top:12px">이 앱은 가족용 프로토타입이에요. 기록은 이 브라우저(localStorage)에 저장되고, 가족 공유를 켜면 비공개 저장소의 <b>family-data.json</b>과 <b>photos/</b> 폴더로 함께 모여요. 사진첩은 폴더별로 <b>photos/album/{폴더}</b>에 저장돼요.<br><span data-act="admin:tap" title="솜이쭈니">버전 ' + APP_VERSION + '</span></div>');
     paintSyncStatus();
     paintChatPill();
   }
@@ -5303,17 +5428,44 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
     'me:set': function (el) {
       var mev = el.getAttribute('data-v');
       if (!mev || !memberById(mev).id) return;
+      if (!isAdmin() && deviceLock && mev !== deviceLock) { toast('이 기기는 ' + nickOf(deviceLock) + ' 전용이에요. 변경은 관리자 모드(/admin)에서 할 수 있어요'); return; }
       personal.me = mev;
+      if (isAdmin()) lockSet(mev);
       savePersonal();
       render();
       openSettings();
       toast(meName() + '의 폰으로 설정했어요 ' + memberById(mev).emoji);
     },
     'me:menu': function () { meMenu(); },
+    'setup:pick': function (el) {
+      var sv = el.getAttribute('data-v');
+      if (!sv || !memberById(sv).id) return;
+      personal.me = sv;
+      lockSet(sv);
+      savePersonal();
+      closeModal(true);
+      render();
+      toast('이 폰을 ' + nickOf(sv) + ' 폰으로 설정했어요 ' + memberById(sv).emoji);
+    },
+    'admin:exit': function () { adminExit(); },
+    'admin:tap': function () {
+      /* 앱(웹뷰)에서는 주소창이 없어서, 버전 글자를 5번 빠르게 누르면 관리자 모드 */
+      ADMIN_TAPS += 1;
+      if (adminTapTimer) clearTimeout(adminTapTimer);
+      adminTapTimer = setTimeout(function () { ADMIN_TAPS = 0; }, 2500);
+      if (ADMIN_TAPS >= 5) {
+        ADMIN_TAPS = 0;
+        adminEnter();
+        openSettings();
+        toast('🔧 관리자 모드를 켰어요');
+      }
+    },
     'me:pick': function (el) {
       var v = el.getAttribute('data-v');
       if (!v || !memberById(v).id) return;
+      if (!isAdmin() && deviceLock && v !== deviceLock) { toast('이 기기는 ' + nickOf(deviceLock) + ' 전용이에요. 변경은 관리자 모드(/admin)에서 할 수 있어요'); return; }
       personal.me = v;
+      if (isAdmin()) lockSet(v);
       savePersonal();
       closeModal();
       render();
@@ -5490,7 +5642,11 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       return;
     }
     if (kind === 'nick:saveAll') {
-      MEMBERS.forEach(function (m) { setNick(m.id, fd.get('nick_' + m.id)); });
+      MEMBERS.forEach(function (m) {
+        if (!fd.has('nick_' + m.id)) return;
+        if (!isAdmin() && m.id !== meId()) return;
+        setNick(m.id, fd.get('nick_' + m.id));
+      });
       save();
       render();
       openSettings();
@@ -5521,6 +5677,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       var ntext = String(fd.get('text') || '').trim();
       if (!ntext) return;
       state.notes.push({ id: uid(), member: nmem, text: ntext, at: now, createdAt: now, updatedAt: now });
+      pruneNotes();
       save();
       render();
       toast(memberById(nmem).name + ' 메모를 붙였어요 📌');
@@ -5828,7 +5985,10 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
   /* ===================== 시작 ===================== */
   function init() {
     modalRoot = document.getElementById('modalRoot');
+    initAdmin();
+    deviceLock = lockGet();
     personal = loadPersonal();
+    if (!isAdmin() && deviceLock) personal.me = deviceLock;
     applyTheme();
     loadState();
     chatLoad();
@@ -5840,6 +6000,9 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
     refreshNotifPerm().then(function (p) {
       if (p === 'granted') setTimeout(function () { rescheduleNotifs(); }, 900);
     });
+    if (!isAdmin() && !deviceLock) {
+      setTimeout(function () { if (!deviceLock) profileSetupModal(); }, 420);
+    }
     if (isConnected()) {
       setTimeout(function () { syncNow({ silent: true }); }, 1200);
     }
@@ -5864,6 +6027,14 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
   }
 })();
 
+</script>
+<script>
+/* PWA: 설치 버튼이 뜨도록 서비스 워커를 등록해요 (https 에서만 동작) */
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js').catch(function () { });
+  });
+}
 </script>
 </body>
 </html>

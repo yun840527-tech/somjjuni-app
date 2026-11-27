@@ -252,6 +252,10 @@ img{display:block;max-width:100%}
 }
 .weather-top{display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative;z-index:1}
 .weather-title{display:flex;align-items:center;gap:7px;font-size:14.5px;font-weight:800;color:#8B6A57}
+.w-src{
+  font-size:9.5px;font-weight:800;letter-spacing:-.2px;padding:2px 6px;border-radius:7px;
+  background:#EAF6FF;color:#2F7FB8;border:1px solid #D3EAFB;white-space:nowrap;
+}
 .city-select{
   appearance:none;
   border:1px solid rgba(255,255,255,.9);
@@ -636,18 +640,29 @@ select.input{appearance:none;background-image:url("data:image/svg+xml;charset=ut
 .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .cal-day{
   position:relative;aspect-ratio:1/1.14;border:0;background:transparent;border-radius:14px;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
-  font-size:16px;font-weight:700;color:var(--ink);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  padding:2px 1px;font-size:16px;font-weight:700;color:var(--ink);
   transition:background .15s ease;
 }
+.cal-day .dnum{font-size:15.5px;line-height:1.15;font-weight:inherit}
+.cal-day .hol,.cal-day .anniv{
+  font-size:7.5px;font-weight:800;line-height:1.1;letter-spacing:-.3px;
+  max-width:100%;max-height:2.3em;overflow:hidden;text-align:center;word-break:keep-all;
+}
+.cal-day .hol{color:#DF5A5A}
+.cal-day .anniv{color:#B9855A}
 .cal-day.out{color:#D8C8BD;font-weight:600}
-.cal-day.sun{color:#CE8378}
-.cal-day.sat{color:#7E97C2}
+.cal-day.out .hol,.cal-day.out .anniv{display:none}
+.cal-day.sun,.cal-day.holiday{color:#DF5A5A}
+.cal-day.sat{color:#6E8FC4}
 .cal-day.today{background:var(--today-bg,#FFF0E6);color:var(--peach-ink);font-weight:800}
 .cal-day.sel{background:var(--sel,var(--ink));color:var(--sel-ink,#fff);box-shadow:0 10px 20px -14px rgba(74,58,51,.95)}
 .cal-day .dots{display:flex;gap:3px;height:6px;align-items:center}
 .cal-day .dots i{width:5.5px;height:5.5px;border-radius:50%;display:block}
 .cal-day.sel .dots i{box-shadow:0 0 0 1px rgba(255,255,255,.35)}
+.cal-day.sel .hol{color:#FFD5D5}
+.cal-day.sel .anniv{color:#FFE3C4}
+.field[hidden]{display:none}
 .dot-family{background:#F0916A}
 .dot-mom{background:#E88BAF}
 .dot-dad{background:#5FBE9E}
@@ -660,6 +675,12 @@ select.input{appearance:none;background-image:url("data:image/svg+xml;charset=ut
 .day-panel .dp-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 3px 10px}
 .day-panel .dp-head b{font-size:16px;font-weight:800;letter-spacing:-.3px}
 .day-panel .dp-head span{font-size:12.5px;color:var(--ink-3);font-weight:700}
+.day-marks{display:flex;flex-wrap:wrap;gap:6px;margin:0 2px 10px}
+.day-marks .dmark{
+  display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:800;
+  padding:4px 9px;border-radius:9px;background:#FFF0EE;color:#C9493F;
+}
+.day-marks .dmark.anniv{background:#FFF6E8;color:#A9762F}
 .ev{
   display:flex;align-items:center;gap:11px;
   background:var(--card,#fff);border:1px solid var(--line);border-left:5px solid var(--peach);
@@ -1204,6 +1225,47 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
 .mood-opt .mo-t{font-size:10.5px;font-weight:800;color:var(--ink-2);text-align:center;letter-spacing:-.2px}
 .mood-opt.on{border-color:var(--accent);background:var(--accent-soft,#FFE7DA)}
 .mood-opt:active{transform:scale(.95)}
+.mood-opt{position:relative}
+.mood-opt .mo-check{
+  position:absolute;top:4px;right:5px;width:15px;height:15px;border-radius:50%;
+  display:grid;place-items:center;font-size:9px;font-weight:900;line-height:1;
+  color:#fff;background:var(--accent-ink,var(--peach-ink));opacity:0;
+}
+.mood-opt.on .mo-check{opacity:1}
+.mood-default{
+  display:flex;align-items:center;gap:11px;width:100%;text-align:left;
+  margin:2px 0 10px;padding:11px 12px;border-radius:16px;
+  border:1.6px solid var(--line);background:var(--surface,#FFFDFA);
+  transition:border-color .14s ease,background .14s ease;
+}
+.mood-default.on{border-color:var(--accent);background:var(--accent-soft,#FFE7DA);box-shadow:0 0 0 2px rgba(255,177,139,.18)}
+.mood-default:active{transform:scale(.99)}
+.mood-default .md-e{font-size:21px;line-height:1;flex:0 0 auto}
+.mood-default .md-t{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.mood-default .md-t b{font-size:13.5px;font-weight:800;color:var(--ink);letter-spacing:-.2px}
+.mood-default .md-t i{font-style:normal;font-size:11px;font-weight:700;color:var(--ink-3)}
+.mood-default .md-check{
+  width:19px;height:19px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;
+  font-size:11px;font-weight:900;color:#fff;background:var(--accent-ink,var(--peach-ink));opacity:0;
+}
+.mood-default.on .md-check{opacity:1}
+/* 저장하기 버튼은 늘 화면 아래에 붙어 있어요 (작은 폰에서도 안 가려지게) */
+#modalRoot form[data-form="mood:save"] .modal-actions{
+  position:sticky;bottom:0;z-index:2;margin-top:14px;
+  padding:10px 0 4px;
+  background:linear-gradient(180deg,rgba(255,253,250,0),var(--surface,#FFFDFA) 34%);
+}
+@media (max-height:700px){
+  .mood-opt{padding:6px 3px 5px}
+  .mood-opt .mo-e{font-size:20px}
+  .mood-default{margin-bottom:8px;padding:9px 11px}
+}
+.mood-view{display:flex;align-items:center;gap:13px;padding:14px;border-radius:18px;background:var(--surface,#FBF1E8);border:1.4px solid var(--line)}
+.mood-view .mv-face{width:56px;height:56px;flex:0 0 auto;border-radius:18px;display:grid;place-items:center;font-size:30px;background:linear-gradient(150deg,#FFF1DC,#FFE6EF)}
+.mood-view .mv-body{display:flex;flex-direction:column;gap:3px;min-width:0}
+.mood-view .mv-body b{font-size:15px;font-weight:800;letter-spacing:-.2px}
+.mood-view .mv-body i{font-style:normal;font-size:12.5px;color:var(--ink-3);font-weight:700}
+.mood-chip .mc-body b .mc-me{font-style:normal;font-size:9.5px;font-weight:800;color:var(--accent-ink,var(--peach-ink));background:rgba(255,177,139,.18);border-radius:6px;padding:1px 4px;margin-left:3px}
 
 </style>
 </head>
@@ -1275,14 +1337,14 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
   var APP_KEY = 'familyApp.v2';
   var WKEY = 'familyApp.weather.v2.';
   var GH_API = 'https://api.github.com';
-  var APP_VERSION = '1.7.1';
+  var APP_VERSION = '1.7.3';
   var ADMIN_KEY = 'somjjuni_admin';            /* 관리자 모드 표시 (탭 단위) */
   var LOCK_KEY = 'somjjuni_profile_locked';    /* 이 기기의 주인 (한 명) */
   var ADMIN_TAPS = 0;                          /* 앱(웹뷰)에서 숨은 관리자 입구 */
 
   var MEMBERS = [
     { id: 'mom', name: '엄마', role: '엄마', emoji: '👩🏻' },
-    { id: 'dad', name: '아빠', role: '아빠', emoji: '👨🏻' },
+    { id: 'dad', name: '아빠', role: '아빠', emoji: '🧑🏻' },
     { id: 'somi', name: '솜이', role: '', emoji: '👧🏻' },
     { id: 'jjuni', name: '쭈니', role: '', emoji: '🧒🏻' }
   ];
@@ -1299,19 +1361,20 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
   };
   var WD = ['일', '월', '화', '수', '목', '금', '토'];
 
+  /* nx·ny 는 기상청 단기예보 격자 좌표 (기상청 API 키를 넣으면 실측값을 받아요) */
   var CITIES = [
-    { id: 'seoul', name: '서울', lat: 37.5665, lon: 126.9780 },
-    { id: 'busan', name: '부산', lat: 35.1796, lon: 129.0756 },
-    { id: 'daegu', name: '대구', lat: 35.8714, lon: 128.6014 },
-    { id: 'incheon', name: '인천', lat: 37.4563, lon: 126.7052 },
-    { id: 'suwon', name: '경기 · 수원', lat: 37.2636, lon: 127.0286 },
-    { id: 'daejeon', name: '대전', lat: 36.3504, lon: 127.3845 },
-    { id: 'gwangju', name: '광주', lat: 35.1595, lon: 126.8526 },
-    { id: 'ulsan', name: '울산', lat: 35.5384, lon: 129.3114 },
-    { id: 'cheongju', name: '청주', lat: 36.6424, lon: 127.4890 },
-    { id: 'jeonju', name: '전주', lat: 35.8242, lon: 127.1480 },
-    { id: 'chuncheon', name: '춘천', lat: 37.8813, lon: 127.7300 },
-    { id: 'jeju', name: '제주', lat: 33.4996, lon: 126.5312 }
+    { id: 'seoul', name: '서울', lat: 37.5665, lon: 126.9780, nx: 60, ny: 127 },
+    { id: 'busan', name: '부산', lat: 35.1796, lon: 129.0756, nx: 98, ny: 76 },
+    { id: 'daegu', name: '대구', lat: 35.8714, lon: 128.6014, nx: 89, ny: 90 },
+    { id: 'incheon', name: '인천', lat: 37.4563, lon: 126.7052, nx: 55, ny: 124 },
+    { id: 'suwon', name: '경기 · 수원', lat: 37.2636, lon: 127.0286, nx: 60, ny: 121 },
+    { id: 'daejeon', name: '대전', lat: 36.3504, lon: 127.3845, nx: 67, ny: 100 },
+    { id: 'gwangju', name: '광주', lat: 35.1595, lon: 126.8526, nx: 58, ny: 74 },
+    { id: 'ulsan', name: '울산', lat: 35.5384, lon: 129.3114, nx: 102, ny: 84 },
+    { id: 'cheongju', name: '청주', lat: 36.6424, lon: 127.4890, nx: 69, ny: 106 },
+    { id: 'jeonju', name: '전주', lat: 35.8242, lon: 127.1480, nx: 63, ny: 89 },
+    { id: 'chuncheon', name: '춘천', lat: 37.8813, lon: 127.7300, nx: 73, ny: 134 },
+    { id: 'jeju', name: '제주', lat: 33.4996, lon: 126.5312, nx: 52, ny: 38 }
   ];
 
   var INGREDIENTS = [
@@ -1946,6 +2009,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       }
       toast('저장 공간이 부족해요. 가족 공유를 켜면 사진은 저장소에 보관돼요.');
     }
+    hubSchedulePush();
   }
   function storageState() {
     var copy = Object.assign({}, state);
@@ -1960,6 +2024,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
   function save() {
     state.seeded = false;
     persist();
+    hubSchedulePush();
     scheduleSync();
     if (notifPermState === 'granted') {
       if (notifSaveTimer) clearTimeout(notifSaveTimer);
@@ -2031,6 +2096,10 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       geminiAt: 0,
       sharedGeminiKey: '',
       sharedGeminiAt: 0,
+      kmaKey: '',
+      kmaAt: 0,
+      sharedKmaKey: '',
+      sharedKmaAt: 0,
       chatUrl: DEFAULT_CHAT_URL,
       notif: { morning: true, morningTime: '07:30', plan: true, planTime: '08:00', news: true },
       feed: []
@@ -2049,6 +2118,10 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       if (saved.geminiAt) p.geminiAt = Number(saved.geminiAt) || 0;
       if (saved.sharedGeminiKey) p.sharedGeminiKey = String(saved.sharedGeminiKey);
       if (saved.sharedGeminiAt) p.sharedGeminiAt = Number(saved.sharedGeminiAt) || 0;
+      if (saved.kmaKey) p.kmaKey = String(saved.kmaKey).trim();
+      if (saved.kmaAt) p.kmaAt = Number(saved.kmaAt) || 0;
+      if (saved.sharedKmaKey) p.sharedKmaKey = String(saved.sharedKmaKey).trim();
+      if (saved.sharedKmaAt) p.sharedKmaAt = Number(saved.sharedKmaAt) || 0;
       if (typeof saved.chatUrl === 'string') p.chatUrl = saved.chatUrl;
       if (!p.bg && !p.accent && p.theme === 'custom') p.theme = 'peach';
       p.notif = Object.assign(p.notif, saved.notif || {});
@@ -2074,6 +2147,34 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
   }
   function sharedKeyAt() {
     return (personal && (personal.geminiAt || personal.sharedGeminiAt)) || 0;
+  }
+  /* 기상청 단기예보 API 키 — AI 키와 같은 방식으로 이 폰 + 비공개 저장소에만 보관해요 */
+  function kmaKey() { return String((personal && personal.kmaKey) || '').trim(); }
+  function sharedKmaOut() {
+    if (kmaKey()) return kmaKey();
+    return String((personal && personal.sharedKmaKey) || '').trim();
+  }
+  function sharedKmaAt() {
+    return (personal && (personal.kmaAt || personal.sharedKmaAt)) || 0;
+  }
+  function applySharedKmaKey(r) {
+    if (!r || !r.sharedKmaKey) return false;
+    var key = String(r.sharedKmaKey).trim();
+    if (!key) return false;
+    var at = Number(r.sharedKmaAt) || 0;
+    if (personal.sharedKmaAt && at && at < personal.sharedKmaAt && key === personal.sharedKmaKey) return false;
+    if (kmaKey() === key) {
+      personal.sharedKmaKey = key;
+      personal.sharedKmaAt = Math.max(at, personal.sharedKmaAt || 0);
+      try { localStorage.setItem(PKEY, JSON.stringify(personal)); } catch (e) { }
+      return false;
+    }
+    personal.kmaKey = key;
+    personal.sharedKmaKey = key;
+    personal.sharedKmaAt = at || Date.now();
+    personal.kmaAt = at || Date.now();
+    try { localStorage.setItem(PKEY, JSON.stringify(personal)); } catch (e) { }
+    return true;
   }
   /* 가족 비공개 저장소에서 받은 AI 키를 이 폰에 채워 넣어요 */
   function applySharedKey(r) {
@@ -2601,6 +2702,8 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       moods: state.moods || {},
       sharedGeminiKey: sharedKeyOut(),
       sharedGeminiAt: sharedKeyAt(),
+      sharedKmaKey: sharedKmaOut(),
+      sharedKmaAt: sharedKmaAt(),
       album: state.album.filter(function (p) { return !p.localOnly || !!p.path; }).map(albumForSync),
       deleted: state.deleted
     };
@@ -2654,6 +2757,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       }
     }
     applySharedKey(r);
+    applySharedKmaKey(r);
     if (r.moods) mergeMoods(r.moods);
     if (r.nicknames && typeof r.nicknames === 'object' && (Number(r.nicknamesAt) || 0) > (state.nicknamesAt || 0)) {
       state.nicknames = Object.assign({}, r.nicknames);
@@ -2679,6 +2783,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
     });
     state.receipt = r.receipt ? Object.assign({}, r.receipt) : null;
     applySharedKey(r);
+    applySharedKmaKey(r);
     if (r.moods) mergeMoods(r.moods);
     if (r.nicknames && typeof r.nicknames === 'object') {
       state.nicknames = Object.assign({}, r.nicknames);
@@ -2887,6 +2992,97 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
     if (dust.level === 'bad' || dust.level === 'verybad') parts.push('마스크');
     return parts.join(' · ');
   }
+  /* --- 기상청 단기예보 (선택 · API 키를 넣으면 실측 기온/습도/하늘을 받아요) --- */
+  function kmaDate(d) { return d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()); }
+  function kmaNcstBase(now) {
+    var d = new Date(now.getTime());
+    if (d.getMinutes() < 40) d.setHours(d.getHours() - 1);
+    return { date: kmaDate(d), time: p2(d.getHours()) + '00' };
+  }
+  function kmaVilageBase(now) {
+    var times = [2, 5, 8, 11, 14, 17, 20, 23];
+    var d = new Date(now.getTime());
+    var h = d.getHours(), m = d.getMinutes();
+    var pick = null;
+    for (var i = 0; i < times.length; i++) {
+      if (times[i] < h || (times[i] === h && m >= 10)) pick = times[i];
+    }
+    if (pick === null) { d.setDate(d.getDate() - 1); pick = 23; }
+    return { date: kmaDate(d), time: p2(pick) + '00' };
+  }
+  function kmaItems(j) {
+    var r = j && j.response;
+    if (!r) return null;
+    if (r.header && String(r.header.resultCode) !== '00') return null;
+    var items = r.body && r.body.items;
+    if (!items) return [];
+    var arr = items.item;
+    if (!arr) return [];
+    return Array.isArray(arr) ? arr : [arr];
+  }
+  /* Open-Meteo로 받은 7일 예보에 기상청 실측(기온·습도·하늘·최고/최저)을 덮어써요.
+     키가 없거나 기상청이 응답하지 않으면 Open-Meteo 값을 그대로 돌려줘요. */
+  function kmaEnrich(w, c) {
+    if (!w || !kmaKey() || !c || !c.nx) return Promise.resolve(w);
+    var now = new Date();
+    var nb = kmaNcstBase(now), vb = kmaVilageBase(now);
+    var base = 'https://apis.data.go.kr/1360000/VilageFcstInfoService_2.0/';
+    var rawKey = kmaKey();
+    var key = /%[0-9A-Fa-f]{2}/.test(rawKey) ? rawKey : encodeURIComponent(rawKey);   /* Encoding 키를 붙여넣어도 OK */
+    var ncstUrl = base + 'getUltraSrtNcst?serviceKey=' + key + '&numOfRows=20&pageNo=1&dataType=JSON'
+      + '&base_date=' + nb.date + '&base_time=' + nb.time + '&nx=' + c.nx + '&ny=' + c.ny;
+    var vilUrl = base + 'getVilageFcst?serviceKey=' + key + '&numOfRows=300&pageNo=1&dataType=JSON'
+      + '&base_date=' + vb.date + '&base_time=' + vb.time + '&nx=' + c.nx + '&ny=' + c.ny;
+    function get(u) {
+      return fetchWithTimeout(u, {}, 6500).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+    }
+    return Promise.all([get(ncstUrl), get(vilUrl)]).then(function (res) {
+      var nc = kmaItems(res[0]);
+      if (!nc || !nc.length) return w;
+      var t1 = null, reh = null, pty = 0;
+      nc.forEach(function (it) {
+        var cat = String(it.category || '').toUpperCase();
+        var v = Number(it.obsrValue);
+        if (cat === 'T1H' && isFinite(v)) t1 = v;
+        if (cat === 'REH' && isFinite(v)) reh = v;
+        if (cat === 'PTY' && isFinite(v)) pty = v;
+      });
+      var vf = kmaItems(res[1]) || [];
+      var today = todayISO().replace(/-/g, '');
+      var nowHM = p2(now.getHours()) + p2(now.getMinutes());
+      var tmn = null, tmx = null, skyNow = null, skyFirst = null, popNow = null, popFirst = null;
+      vf.forEach(function (it) {
+        if (String(it.fcstDate) !== today) return;
+        var cat = String(it.category || '').toUpperCase();
+        var v = Number(it.fcstValue);
+        if (!isFinite(v)) return;
+        var future = String(it.fcstTime || '') >= nowHM;
+        if (cat === 'TMN') tmn = v;
+        else if (cat === 'TMX') tmx = v;
+        else if (cat === 'SKY') { if (skyFirst === null) skyFirst = v; if (future) skyNow = v; }
+        else if (cat === 'POP') { if (popFirst === null) popFirst = v; if (future && (popNow === null || v > popNow)) popNow = v; }
+      });
+      var code = w.code;
+      if (pty && pty !== 0) code = (pty === 3 || pty === 7) ? 71 : 61;
+      else {
+        var sky = skyNow !== null ? skyNow : skyFirst;
+        if (sky !== null) code = sky === 1 ? 0 : (sky === 3 ? 2 : 3);
+      }
+      var pop = popNow !== null ? popNow : popFirst;
+      return {
+        city: w.city, cityName: w.cityName,
+        temp: t1 !== null ? Math.round(t1) : w.temp,
+        feels: w.feels,
+        humidity: reh !== null ? Math.round(reh) : w.humidity,
+        code: code, isDay: w.isDay,
+        high: tmx !== null ? Math.round(tmx) : w.high,
+        low: tmn !== null ? Math.round(tmn) : w.low,
+        pop: pop !== null ? Math.round(pop) : w.pop,
+        days: w.days, pm10: w.pm10, pm25: w.pm25,
+        at: Date.now(), live: true, status: '', source: '기상청 실측'
+      };
+    }).catch(function () { return w; });
+  }
   function fallbackWeather(c) {
     var m = new Date().getMonth() + 1;
     var base, hi, lo, code, pop, pm;
@@ -2923,9 +3119,10 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
     var opts = CITIES.map(function (x) {
       return '<option value="' + x.id + '"' + (x.id === state.settings.city ? ' selected' : '') + '>' + esc(x.name) + '</option>';
     }).join('');
-    var head = '<div class="weather-top"><div class="weather-title">🌤️ 우리 동네 날씨</div>'
-      + '<select class="city-select" id="citySelect" aria-label="동네 선택">' + opts + '</select></div>';
     var w = weather;
+    var src = (w && !w.loading && w.source) ? '<span class="w-src">' + esc(w.source) + '</span>' : '';
+    var head = '<div class="weather-top"><div class="weather-title">🌤️ 우리 동네 날씨' + src + '</div>'
+      + '<select class="city-select" id="citySelect" aria-label="동네 선택">' + opts + '</select></div>';
     if (!w || w.loading) {
       return head + '<div class="w-skel" style="margin-top:12px"></div>'
         + '<div class="w-foot"><span class="w-status"><i class="dot-live off"></i>날씨를 불러오는 중…</span></div>';
@@ -3030,7 +3227,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
         pop: pops.length && pops[0] !== null ? pops[0] : 0,
         days: days,
         pm10: null, pm25: null,
-        at: Date.now(), live: true, status: ''
+        at: Date.now(), live: true, status: '', source: 'Open-Meteo'
       };
       return fetchWithTimeout(aUrl, {}, 6000).then(function (r) {
         return r.ok ? r.json() : null;
@@ -3041,6 +3238,8 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
         }
         return w;
       });
+    }).then(function (w) {
+      return kmaEnrich(w, c);
     }).then(function (w) {
       if (tok !== weatherToken) return;
       weather = w;
@@ -3211,14 +3410,18 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
     if (!md || !md.emoji) return '';
     return md.emoji + ' ' + (md.label || MOOD_MAP[md.emoji] || '');
   }
+  /* 기분 합치기 — 'at'이 더 새로운 쪽이 이겨요. 빈 기분(기본으로 되돌림)도
+     at만 있으면 그대로 받아들여, 예전에 남긴 기분을 지울 수 있어요. */
   function mergeMoods(src) {
     if (!src || typeof src !== 'object') return;
     Object.keys(src).forEach(function (id) {
       if (!isMemberId(id)) return;
       var nw = src[id];
-      if (!nw || !nw.emoji) return;
-      var cur = moodOf(id);
-      if (!cur || (Number(nw.at) || 0) >= (Number(cur.at) || 0)) state.moods[id] = nw;
+      if (!nw || typeof nw !== 'object') return;
+      var cur = state.moods[id];
+      var nAt = Number(nw.at) || 0;
+      var cAt = cur ? (Number(cur.at) || 0) : -1;
+      if (!cur || nAt >= cAt) state.moods[id] = nw;
     });
     state.moodsAt = Date.now();
   }
@@ -3226,35 +3429,95 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
     state.moods[id] = { emoji: emoji, label: label || MOOD_MAP[emoji] || '', note: String(note === undefined ? ((moodOf(id) || {}).note || '') : note).slice(0, 24), at: Date.now() };
     state.moodsAt = Date.now();
   }
+  /* 기분 '기본'으로 되돌리기 — 지우지 않고 빈 값을 새 at과 함께 남겨요.
+     그래야 다른 폰에 예전에 남긴 기분이 남아 있어도 새 at이 이겨서 함께 지워져요. */
+  function clearMood(id) {
+    state.moods[id] = { mood: '', emoji: '', label: '', note: '', at: Date.now(), cleared: true };
+    state.moodsAt = Date.now();
+  }
   function moodStripHtml() {
     var chips = MEMBERS.map(function (m) {
       var md = moodOf(m.id) || {};
       var mine = m.id === meId();
-      return '<button class="mood-chip' + (mine ? ' me' : '') + (md.emoji ? ' has' : '') + '" type="button" data-act="mood:open" data-id="' + m.id + '">'
+      return '<button class="mood-chip' + (mine ? ' me' : '') + (md.emoji ? ' has' : '') + '" type="button" data-act="mood:open" data-id="' + m.id + '" aria-label="' + esc(nickOf(m.id)) + ' 기분 ' + (mine ? '바꾸기' : '보기') + '">'
         + '<span class="mc-face">' + (md.emoji || m.emoji) + '</span>'
-        + '<span class="mc-body"><b>' + esc(nickOf(m.id)) + '</b>'
-        + '<i>' + (md.emoji ? esc(md.label || MOOD_MAP[md.emoji] || '') : '눌러서 기분 남기기') + '</i>'
+        + '<span class="mc-body"><b>' + esc(nickOf(m.id)) + (mine ? ' <em class="mc-me">내 기분</em>' : '') + '</b>'
+        + '<i>' + (md.emoji ? esc(md.label || MOOD_MAP[md.emoji] || '') : (mine ? '눌러서 기분 남기기' : '아직 기분이 없어요')) + '</i>'
         + (md.note ? '<em>' + esc(md.note) + '</em>' : '') + '</span></button>';
     }).join('');
     return '<section class="sec"><div class="sec-head"><h2><span class="em">💗</span>오늘 우리 가족 기분</h2>'
-      + '<span class="side">눌러서 바꿔요</span></div>'
+      + '<span class="side">내 칩만 바꿀 수 있어요</span></div>'
       + '<div class="mood-strip">' + chips + '</div></section>';
   }
+  /* 기분 고르기 — 고른 뒤 '저장하기'를 눌러야 저장돼요.
+     ✨ 기본을 고르거나, 이미 고른 칩을 한 번 더 누르면 '기본'이 선택돼요. */
+  var moodDraft = null;
   function moodModal(id) {
     if (!isMemberId(id)) id = meId();
+    if (id !== meId()) { moodViewModal(id); return; }
     var md = moodOf(id) || {};
+    if (!moodDraft || moodDraft.id !== id) moodDraft = { id: id, emoji: md.emoji || '' };
+    var cur = moodDraft.emoji;
     var grid = MOODS.map(function (o) {
-      return '<button type="button" class="mood-opt' + (md.emoji === o.e ? ' on' : '') + '" data-act="mood:pick" data-id="' + id + '" data-e="' + o.e + '">'
-        + '<span class="mo-e">' + o.e + '</span><span class="mo-t">' + esc(o.t) + '</span></button>';
+      return '<button type="button" class="mood-opt' + (cur === o.e ? ' on' : '') + '" data-act="mood:pick" data-id="' + id + '" data-e="' + o.e + '">'
+        + '<span class="mo-e">' + o.e + '</span><span class="mo-t">' + esc(o.t) + '</span>'
+        + '<span class="mo-check">' + (cur === o.e ? '✓' : '') + '</span></button>';
     }).join('');
     openModal('<h3>' + memberById(id).emoji + ' ' + esc(nickOf(id)) + ' 기분</h3>'
-      + '<p class="m-sub">지금 마음에 가까운 걸 누르면 바로 가족 홈에 보여요.</p>'
+      + '<p class="m-sub">마음에 가까운 걸 고르고 아래 <b>저장하기</b>를 눌러 주세요.</p>'
+      + '<button type="button" id="moodDefault" class="mood-default' + (cur ? '' : ' on') + '" data-act="mood:pick" data-id="' + id + '" data-e="">'
+      + '<span class="md-e">✨</span><span class="md-t"><b>기본 (표시 안 함)</b><i>가족 홈에 기분을 보여주지 않아요</i></span>'
+      + '<span class="md-check">' + (cur ? '' : '✓') + '</span></button>'
       + '<div class="mood-grid">' + grid + '</div>'
       + '<form data-form="mood:save" data-id="' + id + '">'
-      + '<div class="field" style="margin-top:12px"><label>한 줄 상태 (선택)</label>'
-      + '<input class="input" name="note" value="' + esc(md.note || '') + '" maxlength="24" placeholder="예: 오늘 야근이야, 시험 잘 봤어!" autocomplete="off"></div>'
-      + '<div class="modal-actions"><button class="btn primary" type="submit">저장</button>'
-      + '<button class="btn ghost" type="button" data-act="mood:clear" data-id="' + id + '">기분 지우기</button></div></form>');
+      + '<div class="field" id="moodNoteField" style="margin-top:12px"' + (cur ? '' : ' hidden') + '><label>한 줄 상태 (선택)</label>'
+      + '<input class="input" name="note" data-nofocus value="' + esc(md.note || '') + '" maxlength="24" placeholder="예: 오늘 야근이야, 시험 잘 봤어!" autocomplete="off"></div>'
+      + '<div class="modal-actions" style="flex-wrap:wrap">'
+      + '<button class="btn primary" type="submit">저장하기</button>'
+      + (md.emoji ? '<button class="btn ghost" type="button" data-act="mood:reset" data-id="' + id + '">기본으로 바로 되돌리기</button>' : '')
+      + '</div></form>');
+  }
+  function moodPaintPick() {
+    if (!moodDraft) return;
+    var cur = moodDraft.emoji;
+    $$('#modalRoot .mood-opt').forEach(function (b) {
+      var on = b.getAttribute('data-e') === cur;
+      b.classList.toggle('on', on);
+      var chk = b.querySelector('.mo-check');
+      if (chk) chk.textContent = on ? '✓' : '';
+    });
+    var def = document.getElementById('moodDefault');
+    if (def) {
+      def.classList.toggle('on', !cur);
+      var dc = def.querySelector('.md-check');
+      if (dc) dc.textContent = cur ? '' : '✓';
+    }
+    var field = document.getElementById('moodNoteField');
+    if (field) {
+      field.hidden = !cur;
+      var inp = field.querySelector('input');
+      if (inp && !cur) inp.value = '';
+    }
+  }
+  function moodViewModal(id) {
+    var md = moodOf(id) || {};
+    var mt = moodText(md);
+    openModal('<h3>' + memberById(id).emoji + ' ' + esc(nickOf(id)) + ' 기분</h3>'
+      + '<p class="m-sub">기분은 각자 자기 것만 바꿀 수 있어요 😊 가족 기분은 이렇게 보기만 해요.</p>'
+      + '<div class="mood-view">'
+      + '<span class="mv-face">' + (md.emoji || memberById(id).emoji) + '</span>'
+      + '<div class="mv-body"><b>' + (mt ? esc(mt) : '아직 기분을 남기지 않았어요') + '</b>'
+      + (md.note ? '<i>' + esc(md.note) + '</i>' : '') + '</div></div>'
+      + '<div class="modal-actions"><button class="btn ghost" type="button" data-act="modal:close">닫기</button></div>');
+  }
+  function moodReset(id) {
+    if (!isMemberId(id)) id = meId();
+    if (id !== meId()) { toast('내 기분만 바꿀 수 있어요 😊'); return; }
+    clearMood(id);
+    moodDraft = null;
+    closeModal();
+    moodUpdate(id);
+    toast('기분을 기본으로 되돌렸어요 ✨');
   }
   function moodUpdate(id) {
     save();
@@ -3303,14 +3566,325 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
         if (!path) { if (d.data) moodApplyRemote(d.data); return; }
         var id = path.split('/')[0];
         if (!isMemberId(id)) return;
-        if (d.data === null) delete state.moods[id];
-        else state.moods[id] = d.data;
+        if (d.data === null) {
+          if (state.moods[id]) delete state.moods[id];
+        } else {
+          var curMd = state.moods[id];
+          if (!curMd || (Number(d.data.at) || 0) >= (Number(curMd.at) || 0)) state.moods[id] = d.data;
+        }
         state.moodsAt = Date.now();
         persist();
         if (canRepaint()) render();
       });
     } catch (e) { }
   }
+
+  /* ===================== ☁️ 실시간 가족 데이터 (/hub.json) =====================
+     가족톡·기분만 실시간이던 것을 모든 가족 기록으로 넓혀요.
+     · Firebase Realtime Database 의 /hub 에 기록을 '항목별'로 나눠 담아요.
+     · 사진·동영상 원본과 미리보기 base64, AI 키, GitHub 토큰은 절대 넣지 않아요.
+       사진·영상 파일은 지금처럼 GitHub 비공개 저장소(Family-hub-data)에만 올라가고,
+       /hub 에는 어느 폰이든 바로 알아채도록 메타데이터와 mediaTick 만 담아요.
+     · 항목마다 id + updatedAt(at)을 함께 보내고, 받을 때는 더 새로운 쪽만 남겨요.
+       PATCH 로 바뀐 항목만 보내서 두 폰이 동시에 고쳐도 서로 덮어쓰지 않아요. */
+  var HUB_MAP = [
+    { hub: 'notes', key: 'notes' },
+    { hub: 'wishlist', key: 'wishlist' },
+    { hub: 'shopping', key: 'shopping' },
+    { hub: 'fridge', key: 'fridge' },
+    { hub: 'events', key: 'events' },
+    { hub: 'academy', key: 'academy' },
+    { hub: 'prep', key: 'prep' },
+    { hub: 'school', key: 'school' },
+    { hub: 'missions', key: 'missions' },
+    { hub: 'rewards', key: 'rewards' },
+    { hub: 'albums', key: 'folders' },
+    { hub: 'albumItems', key: 'album' }
+  ];
+  var hubEs = null, hubTimer = null, hubSent = null, hubApplying = false, hubPushing = false, hubFails = 0;
+
+  function hubDb() {
+    var db = chatDb();
+    if (!db) return null;
+    return { base: db.base.replace(/\/chat$/i, '') + '/hub', query: db.query };
+  }
+  function hubEndpoint(db) { return db.base + '.json' + (db.query ? '?' + db.query : ''); }
+  function hubStamp(it) {
+    if (!it) return 0;
+    return Number(it.updatedAt) || Number(it.at) || Number(it.createdAt) || 0;
+  }
+  function hubKeyOk(id) { return !!id && !/[.#$\[\]\/]/.test(String(id)); }
+  function hubListMap(list) {
+    var m = {};
+    (list || []).forEach(function (it) { if (it && it.id) m[it.id] = it; });
+    return m;
+  }
+  /* 허브로 보내도 되는 값만 골라 담아요 (사진 원본·base64·토큰·AI 키 제외) */
+  function hubItemOut(key, it) {
+    if (!it || !hubKeyOk(it.id)) return null;
+    if (key === 'album') {
+      var a = albumForSync(it);
+      delete a.thumb;                       /* 미리보기 base64 는 Firebase 로 보내지 않아요 */
+      return a;
+    }
+    if (key === 'folders') {
+      return { id: it.id, name: String(it.name || '').slice(0, 24), emoji: String(it.emoji || '').slice(0, 8), createdAt: it.createdAt || 0, updatedAt: it.updatedAt || 0 };
+    }
+    var o = {};
+    Object.keys(it).forEach(function (k) {
+      var v = it[k];
+      if (v === undefined) return;
+      if (/token|gemini|sharedKey|dataUrl|objectUrl/i.test(k)) return;
+      if (typeof v === 'string' && v.length > 600) return;
+      o[k] = v;
+    });
+    return o;
+  }
+  /* 서버(/hub)에 있는 값을 '이미 이만큼은 서버에 있다'로 표시해 두고,
+     이 폰에서 더 새로워진 항목만 골라 올려요. */
+  function hubSentFrom(doc) {
+    var s = { deleted: {}, nicknamesAt: 0, receiptAt: 0, mediaTick: 0 };
+    HUB_MAP.forEach(function (m) {
+      s[m.key] = {};
+      var box = doc && doc[m.hub];
+      if (box && typeof box === 'object') {
+        Object.keys(box).forEach(function (id) {
+          if (box[id] && typeof box[id] === 'object') s[m.key][id] = hubStamp(box[id]) || 1;
+        });
+      }
+    });
+    if (doc && doc.deleted && typeof doc.deleted === 'object') {
+      Object.keys(doc.deleted).forEach(function (id) { s.deleted[id] = Number(doc.deleted[id]) || 0; });
+    }
+    if (doc && doc.nicknames && typeof doc.nicknames === 'object') s.nicknamesAt = Number(doc.nicknames.at) || 0;
+    if (doc && doc.receipt && typeof doc.receipt === 'object') s.receiptAt = Number(doc.receipt.at) || 0;
+    s.mediaTick = Number(doc && doc.mediaTick) || 0;
+    return s;
+  }
+  function hubDocToRemote(doc) {
+    if (!doc || typeof doc !== 'object') return null;
+    var r = {};
+    HUB_MAP.forEach(function (m) {
+      var box = doc[m.hub];
+      if (box && typeof box === 'object') {
+        r[m.key] = Object.keys(box).map(function (k) { return box[k]; })
+          .filter(function (v) { return v && typeof v === 'object'; });
+      }
+    });
+    if (doc.nicknames && typeof doc.nicknames === 'object' && doc.nicknames.map) {
+      r.nicknames = doc.nicknames.map;
+      r.nicknamesAt = Number(doc.nicknames.at) || 0;
+    }
+    if (doc.receipt && typeof doc.receipt === 'object' && doc.receipt.data) r.receipt = doc.receipt.data;
+    if (doc.deleted && typeof doc.deleted === 'object') r.deleted = doc.deleted;
+    return r;
+  }
+  /* 사진·영상이 새로 올라왔는지 알려 주는 값 (올린 시각 중 가장 최근) */
+  function hubMediaTick() {
+    var t = 0;
+    (state.album || []).forEach(function (p) {
+      if (p && p.path) t = Math.max(t, hubStamp(p));
+    });
+    return t;
+  }
+  function hubApplyRoot(doc, initial) {
+    var remote = hubDocToRemote(doc);
+    if (remote) applyRemote(remote);
+    /* 영수증을 비웠을 때도 다른 폰에서 사라지게 */
+    if (doc && doc.receipt && typeof doc.receipt === 'object' && !doc.receipt.data) {
+      var rAt = Number(doc.receipt.at) || 0;
+      var lAt = state.receipt ? hubStamp(state.receipt) : 0;
+      var cAt = Number(state.receiptClearedAt) || 0;
+      if (rAt && rAt > lAt && rAt > cAt) { state.receipt = null; state.receiptClearedAt = rAt; }
+    }
+    hubSent = hubSentFrom(doc);
+    persist();
+    if (canRepaint()) render();
+    if (!initial && remote && remote.album) setTimeout(function () { hydrateMedia(); }, 80);
+  }
+  function hubApplyPath(path, data) {
+    var parts = String(path).split('/').filter(Boolean);
+    var top = parts[0];
+    if (!top) return;
+    if (top === 'deleted') {
+      var did = parts[1];
+      var ts = Number(data) || 0;
+      if (!did || !ts) return;
+      state.deleted = state.deleted || {};
+      if (ts >= (state.deleted[did] || 0)) {
+        state.deleted[did] = ts;
+        applyRemote({ deleted: state.deleted });
+        if (hubSent) hubSent.deleted[did] = ts;
+      }
+    } else if (top === 'nicknames') {
+      if (!data || typeof data !== 'object') return;
+      var nat = Number(data.at) || 0;
+      if (nat && nat >= (state.nicknamesAt || 0)) {
+        state.nicknames = Object.assign({}, data.map || {});
+        state.nicknamesAt = nat;
+        if (hubSent) hubSent.nicknamesAt = nat;
+      }
+    } else if (top === 'receipt') {
+      if (!data || typeof data !== 'object') return;
+      var rat = Number(data.at) || 0;
+      var lat = state.receipt ? hubStamp(state.receipt) : 0;
+      if (!rat || rat < Math.max(lat, Number(state.receiptClearedAt) || 0)) return;
+      var keepPhoto = state.receipt ? state.receipt.photo : '';
+      var keepPath = state.receipt ? state.receipt.photoPath : '';
+      state.receipt = data.data ? Object.assign({}, data.data) : null;
+      if (state.receipt) {
+        if (keepPhoto && !state.receipt.photo) state.receipt.photo = keepPhoto;
+        if (keepPath && !state.receipt.photoPath) state.receipt.photoPath = keepPath;
+      } else {
+        state.receiptClearedAt = rat;
+      }
+      if (hubSent) hubSent.receiptAt = rat;
+    } else if (top === 'mediaTick') {
+      if (canRepaint()) { render(); setTimeout(function () { hydrateMedia(); }, 80); }
+      return;                      /* mediaTick 자체는 합칠 값이 아니에요 */
+    } else {
+      var hit = null;
+      for (var i = 0; i < HUB_MAP.length; i++) { if (HUB_MAP[i].hub === top) { hit = HUB_MAP[i]; break; } }
+      if (!hit) return;
+      var id = parts[1];
+      if (!id || !data || typeof data !== 'object') return;
+      var partial = {};
+      partial[hit.key] = [data];
+      applyRemote(partial);
+      if (hubSent) hubSent[hit.key][id] = hubStamp(data) || 1;
+      if (hit.key === 'album' && canRepaint()) setTimeout(function () { hydrateMedia(); }, 80);
+    }
+    persist();
+    if (canRepaint()) render();
+  }
+  function hubOnEvent(ev) {
+    var d;
+    try { d = JSON.parse(ev.data); } catch (e) { return; }
+    if (!d) return;
+    var path = String(d.path || '/');
+    var isPatch = ev.type === 'patch';
+    hubApplying = true;
+    try {
+      if (path === '/' || path === '') {
+        if (isPatch) {
+          var body = d.data && typeof d.data === 'object' ? d.data : {};
+          Object.keys(body).forEach(function (p) { hubApplyPath(p, body[p]); });
+        } else if (d.data && typeof d.data === 'object') {
+          hubApplyRoot(d.data, false);
+        }
+      } else {
+        hubApplyPath(path.replace(/^\/+/, ''), d.data);
+      }
+    } catch (e2) { }
+    hubApplying = false;
+    paintHubPill();
+  }
+  function hubListen(db) {
+    if (hubEs) { try { hubEs.close(); } catch (e) { } hubEs = null; }
+    if (typeof EventSource === 'undefined') return;
+    try {
+      var es = new EventSource(hubEndpoint(db));
+      hubEs = es;
+      es.addEventListener('open', function () { paintHubPill(); });
+      es.addEventListener('error', function () { paintHubPill(); });
+      es.addEventListener('put', hubOnEvent);
+      es.addEventListener('patch', hubOnEvent);
+    } catch (e2) { }
+  }
+  function hubConnect() {
+    if (hubEs) { try { hubEs.close(); } catch (e) { } hubEs = null; }
+    var db = hubDb();
+    if (!db) { hubSent = null; paintHubPill(); return; }
+    hubSent = null;
+    fetch(hubEndpoint(db)).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (doc) {
+        hubSent = hubSentFrom(doc);
+        hubListen(db);
+        if (doc) hubApplyRoot(doc, true);
+        hubFlush();                       /* 이 폰에만 있던, 더 새로운 기록을 올려요 */
+        paintHubPill();
+      }).catch(function () {
+        hubSent = hubSentFrom(null);
+        hubListen(db);
+        paintHubPill();
+      });
+  }
+  function hubFlush() {
+    hubTimer = null;
+    var db = hubDb();
+    if (!db || !hubSent || hubPushing) return;
+    var patch = {};
+    var next = { deleted: Object.assign({}, hubSent.deleted), nicknamesAt: hubSent.nicknamesAt, receiptAt: hubSent.receiptAt, mediaTick: hubSent.mediaTick };
+    HUB_MAP.forEach(function (m) { next[m.key] = Object.assign({}, hubSent[m.key] || {}); });
+    HUB_MAP.forEach(function (m) {
+      var sent = hubSent[m.key] || {};
+      var cur = hubListMap(state[m.key]);
+      Object.keys(cur).forEach(function (id) {
+        var st = hubStamp(cur[id]);
+        if (!st || !hubKeyOk(id)) return;
+        if (id in sent && st <= sent[id]) return;
+        var out = hubItemOut(m.key, cur[id]);
+        if (!out) return;
+        patch[m.hub + '/' + id] = out;
+        next[m.key][id] = st;
+      });
+    });
+    var deleted = state.deleted || {};
+    Object.keys(deleted).forEach(function (id) {
+      var ts = Number(deleted[id]) || 0;
+      if (!ts || !hubKeyOk(id)) return;
+      if (ts > (hubSent.deleted[id] || 0)) {
+        patch['deleted/' + id] = ts;
+        next.deleted[id] = ts;
+      }
+    });
+    if ((state.nicknamesAt || 0) > (hubSent.nicknamesAt || 0)) {
+      patch.nicknames = { map: state.nicknames || {}, at: state.nicknamesAt };
+      next.nicknamesAt = state.nicknamesAt;
+    }
+    var localRAt = Math.max(state.receipt ? hubStamp(state.receipt) : 0, Number(state.receiptClearedAt) || 0);
+    if (localRAt > (hubSent.receiptAt || 0)) {
+      patch.receipt = { data: state.receipt ? receiptForSync(state.receipt) : null, at: localRAt };
+      next.receiptAt = localRAt;
+    }
+    var mt = hubMediaTick();
+    if (mt > (hubSent.mediaTick || 0)) { patch.mediaTick = mt; next.mediaTick = mt; }
+    if (!Object.keys(patch).length) return;
+    hubPushing = true;
+    fetch(hubEndpoint(db), {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(patch)
+    }).then(function (r) {
+      hubPushing = false;
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      hubSent = next;
+      hubFails = 0;
+      paintHubPill();
+    }).catch(function () {
+      hubPushing = false;
+      hubFails = Math.min(6, hubFails + 1);
+      paintHubPill();
+      clearTimeout(hubTimer);
+      hubTimer = setTimeout(hubFlush, 3000 * hubFails);   /* 잠시 뒤 다시 올려요 */
+    });
+  }
+  /* save()/persist() 뒤에 조용히 실시간 공유 (0.15초 모아서 한 번에) */
+  function hubSchedulePush() {
+    if (hubApplying || !hubSent) return;
+    if (!hubDb()) return;
+    clearTimeout(hubTimer);
+    hubTimer = setTimeout(hubFlush, 150);
+  }
+  function paintHubPill() {
+    var el = document.getElementById('hubStatus');
+    if (!el) return;
+    var db = hubDb();
+    var live = !!(db && hubEs && hubEs.readyState === 1);
+    el.className = 'sync-pill ' + (live ? 'ok' : (db ? 'warn' : ''));
+    el.textContent = !db ? '이 기기에서만' : (live ? '실시간 공유 중' : '연결 중…');
+  }
+
 
   function viewHome() {
     var now = new Date();
@@ -3914,6 +4488,48 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
   }
 
   /* ===================== 가족 일정 ===================== */
+  /* 공휴일(빨간 날) — 2026~2028 · 관공서의 공휴일에 관한 규정 + 한국천문연구원 월력요항
+     (2026년 5월부터 노동절 5/1 · 제헌절 7/17도 공휴일이에요. 2028년은 월력요항 확정 전 잠정치.) */
+  var HOLIDAYS = {
+    '2026-01-01': '신정',
+    '2026-02-16': '설 연휴', '2026-02-17': '설날', '2026-02-18': '설 연휴',
+    '2026-03-01': '삼일절', '2026-03-02': '대체공휴일',
+    '2026-05-01': '노동절', '2026-05-05': '어린이날',
+    '2026-05-24': '부처님오신날', '2026-05-25': '대체공휴일',
+    '2026-06-03': '지방선거일', '2026-06-06': '현충일',
+    '2026-07-17': '제헌절',
+    '2026-08-15': '광복절', '2026-08-17': '대체공휴일',
+    '2026-09-24': '추석 연휴', '2026-09-25': '추석', '2026-09-26': '추석 연휴',
+    '2026-10-03': '개천절', '2026-10-05': '대체공휴일', '2026-10-09': '한글날',
+    '2026-12-25': '크리스마스',
+
+    '2027-01-01': '신정',
+    '2027-02-06': '설 연휴', '2027-02-07': '설날', '2027-02-08': '설 연휴', '2027-02-09': '대체공휴일',
+    '2027-03-01': '삼일절',
+    '2027-05-01': '노동절', '2027-05-03': '대체공휴일', '2027-05-05': '어린이날', '2027-05-13': '부처님오신날',
+    '2027-06-06': '현충일',
+    '2027-07-17': '제헌절', '2027-07-19': '대체공휴일',
+    '2027-08-15': '광복절', '2027-08-16': '대체공휴일',
+    '2027-09-14': '추석 연휴', '2027-09-15': '추석', '2027-09-16': '추석 연휴',
+    '2027-10-03': '개천절', '2027-10-04': '대체공휴일', '2027-10-09': '한글날', '2027-10-11': '대체공휴일',
+    '2027-12-25': '크리스마스', '2027-12-27': '대체공휴일',
+
+    '2028-01-01': '신정',
+    '2028-01-26': '설 연휴', '2028-01-27': '설날', '2028-01-28': '설 연휴',
+    '2028-03-01': '삼일절', '2028-04-12': '국회의원선거일',
+    '2028-05-01': '노동절', '2028-05-02': '부처님오신날', '2028-05-05': '어린이날',
+    '2028-06-06': '현충일', '2028-07-17': '제헌절', '2028-08-15': '광복절',
+    '2028-10-02': '추석 연휴', '2028-10-03': '추석·개천절', '2028-10-04': '추석 연휴', '2028-10-05': '대체공휴일',
+    '2028-10-09': '한글날', '2028-12-25': '크리스마스'
+  };
+  /* 기념일 — 해마다 같은 날 */
+  var ANNIVERSARIES = {
+    '02-14': '밸런타인데이', '03-14': '화이트데이', '05-08': '어버이날', '05-15': '스승의날',
+    '11-11': '빼빼로데이', '12-24': '크리스마스 이브', '12-31': '연말'
+  };
+  function holidayName(ds) { return HOLIDAYS[ds] || ''; }
+  function annivName(ds) { return ANNIVERSARIES[String(ds).slice(5)] || ''; }
+
   function viewCalendar() {
     var base = state.settings.calMonth ? parseISO(state.settings.calMonth + '-01') : new Date();
     var y = base.getFullYear();
@@ -3944,9 +4560,16 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       var ds = iso(c.date);
       var tags = tagSet[ds] || [];
       var dots = tags.slice(0, 3).map(function (t) { return '<i class="dot-' + t + '"></i>'; }).join('');
-      var cls = 'cal-day' + (c.out ? ' out' : '') + (c.date.getDay() === 0 ? ' sun' : '') + (c.date.getDay() === 6 ? ' sat' : '') + (ds === today ? ' today' : '') + (ds === sel ? ' sel' : '');
-      return '<button type="button" class="' + cls + '" data-act="cal:pick" data-date="' + ds + '" aria-label="' + ds + '">'
-        + '<span>' + c.date.getDate() + '</span><span class="dots">' + dots + '</span></button>';
+      var hol = c.out ? '' : holidayName(ds);
+      var ann = c.out ? '' : annivName(ds);
+      var sun = c.date.getDay() === 0;
+      var cls = 'cal-day' + (c.out ? ' out' : '') + (sun ? ' sun' : '') + (c.date.getDay() === 6 ? ' sat' : '')
+        + (hol ? ' holiday' : '') + (ds === today ? ' today' : '') + (ds === sel ? ' sel' : '');
+      var mark = hol ? '<span class="hol">' + esc(hol) + '</span>'
+        : (ann ? '<span class="anniv">' + esc(ann) + '</span>' : '');
+      var lab = ds + (hol ? ' · ' + hol : '') + (ann ? ' · ' + ann : '');
+      return '<button type="button" class="' + cls + '" data-act="cal:pick" data-date="' + ds + '" aria-label="' + esc(lab) + '">'
+        + '<span class="dnum">' + c.date.getDate() + '</span>' + mark + '<span class="dots">' + dots + '</span></button>';
     }).join('');
 
     var filters = ['all'].concat(Object.keys(TAGS)).map(function (id) {
@@ -3959,6 +4582,12 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
     }).sort(function (a, b) { return String(a.time || '').localeCompare(String(b.time || '')); });
     var dayList = dayEvents.length ? dayEvents.map(eventRow).join('')
       : '<div style="padding:6px 2px 2px;font-size:11.5px;color:var(--ink-3)">이 날은 일정이 없어요. 여유로운 하루 🌿</div>';
+    var selHol = holidayName(sel), selAnn = annivName(sel);
+    var dayMarks = (selHol || selAnn)
+      ? '<div class="day-marks">'
+        + (selHol ? '<span class="dmark hol">🔴 ' + esc(selHol) + '</span>' : '')
+        + (selAnn ? '<span class="dmark anniv">🎀 ' + esc(selAnn) + '</span>' : '')
+        + '</div>' : '';
 
     var upcoming = state.events.filter(function (e) { return e.date >= today; })
       .sort(function (a, b) {
@@ -3985,7 +4614,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       + '<section class="card day-panel" style="margin-top:12px">'
       + '<div class="dp-head"><b>' + esc(fmtDateLong(sel)) + '</b>'
       + '<button class="link-btn" type="button" data-act="event:add" data-date="' + sel + '">＋ 일정 추가</button></div>'
-      + '<div>' + dayList + '</div></section>'
+      + dayMarks + '<div>' + dayList + '</div></section>'
       + '<section class="card"><div class="sec-head" style="margin:0 0 8px"><h2><span class="em">⏳</span>다가오는 일정</h2><span class="side">' + upcoming.length + '개</span></div>'
       + upcomingHtml + '</section>'
       + albumCard()
@@ -4194,6 +4823,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
   function chatConnect() {
     if (chat.es) { try { chat.es.close(); } catch (e) { } chat.es = null; }
     try { moodConnect(); } catch (e) { }
+    try { hubConnect(); } catch (e) { }
     var db = chatDb();
     if (!db) { chat.status = 'local'; paintChatPill(); return; }
     if (typeof EventSource === 'undefined') { chat.status = 'error'; paintChatPill(); return; }
@@ -4485,7 +5115,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       + '<div class="modal-wrap"><div class="modal-card">' + html + '</div></div>';
     modalRoot.classList.add('open');
     document.body.style.overflow = 'hidden';
-    var first = modalRoot.querySelector('input:not([type=hidden]):not([hidden]),select,textarea');
+    var first = modalRoot.querySelector('input:not([type=hidden]):not([hidden]):not([data-nofocus]),select,textarea');
     if (first) setTimeout(function () { try { first.focus(); } catch (e) { } }, 140);
   }
   function closeModal(force) {
@@ -4676,6 +5306,35 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       + (has ? '<button class="btn ghost sm" type="button" data-act="ai:clear">키 지우기</button>' : '')
       + '<button class="btn ghost sm" type="button" data-act="ai:help">키 발급 방법</button></div>'
       + '</form></div>';
+  }
+  function kmaBlockHtml() {
+    var has = !!kmaKey();
+    var shared = has && !!personal.sharedKmaKey && personal.sharedKmaKey === kmaKey() && isConnected();
+    var pill = has ? (shared ? '가족 공유됨' : '이 폰만') : '선택';
+    return '<div class="set-block">'
+      + '<div class="set-block-head"><span class="em">🌤️</span><div><b>기상청 단기예보 (선택)</b><small>실측 기온·습도·하늘</small></div>'
+      + '<span class="sync-pill ' + (has ? 'ok' : '') + '">' + pill + '</span></div>'
+      + '<form data-form="kma:save">'
+      + '<div class="field"><label>기상청 단기예보 API 키</label>'
+      + '<div class="pw-wrap"><input class="input" name="key" id="kmaKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="' + (has ? '저장됨 · ' + esc(maskToken(kmaKey())) + ' (새 키를 넣으면 교체)' : '공공데이터포털 인증키(Decoding)') + '">'
+      + '<button class="pw-eye" type="button" data-act="kma:eye" aria-label="키 보기" title="키 보기/숨기기">👁️</button></div></div>'
+      + '<p class="hint" style="margin-top:7px">🔒 키는 이 폰에 저장되고, 가족 공유가 켜져 있으면 <b>가족 비공개 저장소(family-data.json)</b>로만 함께 모여요. Firebase 가족톡·허브에는 올라가지 않아요. 비워 두면 지금처럼 Open-Meteo 날씨로 보여요.</p>'
+      + '<div class="modal-actions" style="margin-top:10px"><button class="btn primary sm" type="submit">키 저장</button>'
+      + (has ? '<button class="btn ghost sm" type="button" data-act="kma:clear">키 지우기</button>' : '')
+      + '<button class="btn ghost sm" type="button" data-act="kma:help">발급 방법</button></div>'
+      + '</form></div>';
+  }
+  function kmaHelpModal() {
+    openModal('<h3>🌤️ 기상청 API 키 받기</h3>'
+      + '<p class="m-sub">공공데이터포털에서 무료로 발급받을 수 있어요 (하루 1만 회).</p>'
+      + '<ol class="help-list">'
+      + '<li><b>data.go.kr</b> 에 로그인해요</li>'
+      + '<li><b>기상청_단기예보 조회서비스</b> 를 검색해 <b>활용신청</b>해요 (바로 승인)</li>'
+      + '<li>마이페이지 → 인증키에서 <b>일반 인증키(Decoding)</b> 를 복사해요</li>'
+      + '<li>설정 → 기상청 단기예보 칸에 붙여넣고 <b>키 저장</b></li>'
+      + '</ol>'
+      + '<p class="hint">키가 없거나 잠시 연결이 안 되면 Open-Meteo 날씨로 자동으로 보여줘요. 날씨 카드 아래 <b>기상청 실측</b> 표시로 확인할 수 있어요.</p>'
+      + '<div class="modal-actions"><button class="btn primary" type="button" data-act="settings:open">설정으로</button></div>');
   }
   function aiHelpModal() {
     openModal('<h3>🔍 영수증 AI 키 받기</h3>'
@@ -4945,6 +5604,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       + '</div>'
       : '')
       + (admin ? aiBlockHtml() : '')
+      + (admin ? kmaBlockHtml() : '')
       + themeBlockHtml()
       + nickBlockHtml()
       + notifBlockHtml()
@@ -4960,6 +5620,8 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       + '<button class="btn ghost" type="button" data-act="chat:retry">지금 다시 연결</button></div>'
       + '</form>'
       + '<div class="set-row"><span class="k">상태</span><span class="v" id="chatStateText">—</span></div>'
+      + '<div class="set-row" style="margin-top:6px"><span class="k">가족 기록 실시간</span><span class="v"><span id="hubStatus" class="sync-pill">—</span></span></div>'
+      + '<p class="hint" style="margin-top:6px">메모·먹고 싶은 거·장보기·냉장고·일정·학원·준비물·학교·미션·애칭·영수증이 <b>같은 Firebase 주소</b>로 0.5초 안에 모든 폰에 함께 보여요. 사진·동영상 파일은 GitHub 비공개 저장소에만 올라가고, AI 키는 Firebase에 넣지 않아요.</p>'
       + '</div>' : '')
       + '<div class="set-block">'
       + '<div class="set-block-head"><span class="em">👨‍👩‍👧‍👦</span><div><b>우리 가족</b><small>4명이 함께 쓰는 앱</small></div></div>'
@@ -4973,6 +5635,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       + '<div class="note-box" style="margin-top:12px">이 앱은 가족용 프로토타입이에요. 기록은 이 브라우저(localStorage)에 저장되고, 가족 공유를 켜면 비공개 저장소의 <b>family-data.json</b>과 <b>photos/</b> 폴더로 함께 모여요. 사진첩은 폴더별로 <b>photos/album/{폴더}</b>에 저장돼요.<br><span data-act="admin:tap" title="솜이쭈니">버전 ' + APP_VERSION + '</span></div>');
     paintSyncStatus();
     paintChatPill();
+    paintHubPill();
   }
 
   /* ===================== 액션 ===================== */
@@ -5254,6 +5917,26 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       repaintStickerGrid();
       chatScrollBottom();
     },
+    'kma:eye': function () {
+      var inp = document.getElementById('kmaKeyInput');
+      if (!inp) return;
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    },
+    'kma:clear': function () {
+      askConfirm('기상청 키를 지울까요?', '날씨는 Open-Meteo로 다시 보여요.', '지우기', function () {
+        personal.kmaKey = '';
+        personal.kmaAt = Date.now();
+        personal.sharedKmaKey = '';
+        personal.sharedKmaAt = Date.now();
+        savePersonal();
+        weather = null;
+        closeModal();
+        loadWeather(true);
+        render();
+        toast('기상청 키를 지웠어요 · Open-Meteo로 보여요');
+      });
+    },
+    'kma:help': function () { kmaHelpModal(); },
     'chat:retry': function () {
       chatConnect();
       toast('가족톡 연결을 다시 확인해요 💬');
@@ -5345,6 +6028,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       if (!state.receipt) return;
       askConfirm('영수증을 비울까요?', '재료 목록과 사진이 함께 사라져요.', '비우기', function () {
         state.receipt = null;
+        state.receiptClearedAt = Date.now();
         save();
         closeModal();
         render();
@@ -5567,24 +6251,24 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       toast('이 폰의 주인을 ' + nickOf(v) + ' 으로 바꿨어요 ' + memberById(v).emoji);
     },
     'nick:open': function (el) { nickModal(el.getAttribute('data-id') || meId()); },
-    'mood:open': function (el) { moodModal(el.getAttribute('data-id') || meId()); },
+    'mood:open': function (el) {
+      var mid = el.getAttribute('data-id') || meId();
+      if (!isMemberId(mid)) mid = meId();
+      if (mid !== meId()) { moodViewModal(mid); return; }
+      moodDraft = null;
+      moodModal(mid);
+    },
     'mood:pick': function (el) {
       var mid = el.getAttribute('data-id') || meId();
-      var em = el.getAttribute('data-e');
-      if (!isMemberId(mid) || !em) return;
-      setMood(mid, em, MOOD_MAP[em] || '', undefined);
-      closeModal();
-      moodUpdate(mid);
-      toast(nickOf(mid) + ' 기분 · ' + em + ' ' + (MOOD_MAP[em] || '') + ' 💗');
+      if (!isMemberId(mid)) return;
+      if (mid !== meId()) { moodViewModal(mid); return; }
+      var em = el.getAttribute('data-e') || '';
+      if (!moodDraft || moodDraft.id !== mid) moodDraft = { id: mid, emoji: '' };
+      moodDraft.emoji = (em && moodDraft.emoji === em) ? '' : em;   /* 같은 칩을 한 번 더 누르면 '기본'으로 */
+      moodPaintPick();
     },
-    'mood:clear': function (el) {
-      var cid = el.getAttribute('data-id') || meId();
-      delete state.moods[cid];
-      state.moodsAt = Date.now();
-      closeModal();
-      moodUpdate(cid);
-      toast('기분 표시를 지웠어요');
-    },
+    'mood:reset': function (el) { moodReset(el.getAttribute('data-id') || meId()); },
+    'mood:clear': function (el) { moodReset(el.getAttribute('data-id') || meId()); },
     'nick:pick': function (el) {
       var inp = document.querySelector('#modalRoot input[name=nick]');
       if (inp) { inp.value = el.getAttribute('data-v') || ''; try { inp.focus(); } catch (e) { } }
@@ -5727,13 +6411,15 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
     if (kind === 'mood:save') {
       var mid2 = form.getAttribute('data-id') || meId();
       if (!isMemberId(mid2)) return;
-      var cur = moodOf(mid2);
+      if (mid2 !== meId()) { closeModal(); toast('내 기분만 바꿀 수 있어요 😊'); return; }
+      var em2 = moodDraft && moodDraft.id === mid2 ? moodDraft.emoji : '';
       var note = String(fd.get('note') || '').trim();
-      if (!cur) setMood(mid2, '😊', '행복해요', note);
-      else setMood(mid2, cur.emoji, cur.label, note);
+      if (!em2) clearMood(mid2);            /* ✨ 기본 — 예전 기분도 새 at으로 지워요 */
+      else setMood(mid2, em2, MOOD_MAP[em2] || '', note);
+      moodDraft = null;
       closeModal();
       moodUpdate(mid2);
-      toast('기분을 저장했어요 💗');
+      toast(em2 ? '기분을 저장했어요 💗' : '기분을 기본으로 되돌렸어요 ✨');
       return;
     }
     if (kind === 'nick:save') {
@@ -5764,6 +6450,21 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       chatSend(ctext, '');
       if (cinput) cinput.value = '';
       chatScrollBottom();
+      return;
+    }
+    if (kind === 'kma:save') {
+      var kk = String(fd.get('key') || '').trim();
+      if (!kk) { toast('기상청 API 키를 넣어 주세요'); return; }
+      personal.kmaKey = kk;
+      personal.kmaAt = Date.now();
+      personal.sharedKmaKey = kk;
+      personal.sharedKmaAt = Date.now();
+      savePersonal();
+      weather = null;
+      closeModal();
+      loadWeather(true);
+      render();
+      toast('기상청 실측 날씨로 바꿨어요 🌤️');
       return;
     }
     if (kind === 'chat:save') {
@@ -6120,6 +6821,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       }
       if (document.visibilityState === 'visible' && chatDb()) {
         if (!chat.es || chat.es.readyState === 2) chatConnect();
+        if (!hubEs || hubEs.readyState === 2) hubConnect();
       }
     });
   }

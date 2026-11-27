@@ -183,6 +183,7 @@ img{display:block;max-width:100%}
 }
 .sec-head h2 .em{font-size:18px}
 .sec-head .side{font-size:12.5px;color:var(--ink-3);font-weight:700;white-space:nowrap}
+.sec-head .side.notes-side{white-space:normal;text-align:right;line-height:1.35;font-size:11.5px;flex:0 1 auto;max-width:60%}
 .link-btn{
   border:0;background:none;padding:5px 2px;
   font-size:13.5px;font-weight:800;color:var(--peach-ink);
@@ -3407,7 +3408,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
         + '<em>' + esc(timeAgo(n.at || Date.now())) + '</em></div>';
     }).join('');
     return '<section class="card notes-card" style="margin-top:4px">'
-      + '<div class="sec-head" style="margin:0 0 9px"><h2><span class="em">📌</span>가족 메모판</h2><span class="side">한 줄이면 충분해요 · 24시간 뒤 자동 정리</span></div>'
+      + '<div class="sec-head" style="margin:0 0 9px"><h2><span class="em">📌</span>가족 메모판</h2><span class="side notes-side">한 줄이면 충분해요 · 24시간 뒤 자동 정리</span></div>'
       + (list.length ? '<div class="pnotes">' + notes + '</div>' : '<div class="empty-mini">오늘의 한마디를 남겨 보세요 · 「아빠 오늘 회식!」</div>')
       + '<form class="add-row" data-form="note:add" style="margin-top:10px">'
       + '<select class="input" name="member" aria-label="누가 남기는지">' + MEMBERS.map(function (m) {

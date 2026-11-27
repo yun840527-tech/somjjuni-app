@@ -892,11 +892,25 @@ select.input{appearance:none;background-image:url("data:image/svg+xml;charset=ut
 .media-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .media-tile{position:relative;aspect-ratio:1;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:linear-gradient(140deg,#FFEBDD,#E7EEFF);padding:0}
 .media-tile img{width:100%;height:100%;object-fit:cover}
+.media-tile video,.media-tile .mt-vid{width:100%;height:100%;object-fit:cover;display:block}
+.fc-vid{width:100%;height:100%;object-fit:cover}
 .mt-empty{position:absolute;inset:0;display:grid;place-items:center;font-size:26px}
 .mt-play{position:absolute;inset:0;display:grid;place-items:center}
 .mt-play i{width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.9);display:grid;place-items:center;font-style:normal;font-size:17px;color:#5A4238;box-shadow:0 8px 18px -8px rgba(0,0,0,.45);padding-left:4px}
 .mt-local{position:absolute;top:8px;right:8px;background:#FFF0D2;color:#996B09;font-size:10px;font-weight:800;padding:3px 7px;border-radius:8px}
+.mt-src{position:absolute;top:8px;left:8px;background:rgba(45,30,24,.72);color:#fff;font-size:10px;font-weight:800;padding:3px 7px;border-radius:8px;letter-spacing:-.1px;max-width:68%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.media-tile.mt-link .mt-play i{background:rgba(255,255,255,.94);color:#C0392B}
+.mt-linksrc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;background:linear-gradient(145deg,#FFE7D6,#E7EEFF)}
+.mt-linksrc.youtube{background:linear-gradient(145deg,#FFE3E0,#FFF3E6)}
+.mt-linksrc.drive,.mt-linksrc.gdrive{background:linear-gradient(145deg,#E4F1E6,#FFF7DC)}
+.mt-linksrc .e{font-size:26px;line-height:1}
+.mt-linksrc .t{font-size:11.5px;font-weight:800;color:#7A5B4B}
 .mt-cap{position:absolute;inset:auto 0 0 0;padding:7px 9px;background:linear-gradient(transparent,rgba(45,30,24,.65));color:#fff;font-size:11.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.album-actions{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.album-actions-row{display:flex;gap:8px}
+.album-actions-row .btn{flex:1;min-width:0;font-size:13.5px}
+.album-actions .btn.wide{width:100%}
+.fc-vid{background:#1c1512}
 .album-strip .media-tile{width:128px;height:128px;flex:0 0 auto;aspect-ratio:auto}
 .preview-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%}
 .pv-tile{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--surface,#F4E9DF)}
@@ -906,6 +920,50 @@ select.input{appearance:none;background-image:url("data:image/svg+xml;charset=ut
 .pv-more,.pv-total{font-size:11.5px;color:var(--ink-3);font-weight:700;margin-top:7px;width:100%;text-align:center}
 .viewer-video{width:100%;border-radius:20px;background:#1c1512;max-height:56dvh;object-fit:contain}
 .video-wrap{position:relative}
+.video-embed{position:relative;width:100%;aspect-ratio:16/9;border-radius:20px;overflow:hidden;background:#150f0c;border:1px solid var(--line)}
+.video-embed iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.video-embed.vertical{aspect-ratio:9/16;max-height:62dvh;width:auto;max-width:340px;margin:0 auto}
+.video-embed.web{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;aspect-ratio:auto;padding:26px 18px;background:linear-gradient(145deg,#FFE7D6,#E7EEFF);text-align:center}
+.video-embed.web .we{font-size:30px}
+.video-embed.web b{font-size:15px;font-weight:800;color:#5A4238}
+.video-embed.web .wu{font-size:11.5px;color:var(--ink-3);word-break:break-all;max-height:3.6em;overflow:hidden}
+.video-embed + .btn{margin-top:10px}
+.up-progress{display:flex;align-items:center;gap:9px;margin-top:4px}
+.up-progress[hidden]{display:none}
+.up-bar{flex:1;height:9px;border-radius:999px;background:#F0E3D8;overflow:hidden}
+.up-bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#FFB18B,#FF8E6B);transition:width .18s ease}
+.up-bar i.indet{animation:upIndet 1.15s ease-in-out infinite;transition:none}
+@keyframes upIndet{0%{width:18%;margin-left:0}50%{width:58%;margin-left:24%}100%{width:18%;margin-left:82%}}
+.up-progress span{font-size:11.5px;font-weight:800;color:var(--ink-3);min-width:36px;text-align:right}
+.link-preview{margin-top:2px;border-radius:18px;border:1px dashed #EBD8C7;background:var(--surface,#FFFDFA);padding:12px;min-height:64px;display:flex;align-items:center;justify-content:center}
+.link-preview .ph{font-size:12px;color:var(--ink-3);text-align:center;line-height:1.5}
+.lp-card{display:flex;align-items:center;gap:11px;width:100%}
+.lp-card img{width:74px;height:52px;border-radius:12px;object-fit:cover;background:#1c1512;flex:0 0 auto}
+.lp-card .lp-e{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:#FFF0E4;flex:0 0 auto}
+.lp-card.drive .lp-e{background:#E7F4E8}
+.lp-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.lp-b b{font-size:13.5px;font-weight:800;letter-spacing:-.2px}
+.lp-b span{font-size:11.5px;color:var(--ink-3);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lp-ok{font-size:10.5px;font-weight:800;color:#2E8E6B;background:#E4F6ED;border-radius:8px;padding:3px 7px;flex:0 0 auto}
+.lp-bad{font-size:12px;color:#C0563A;font-weight:700;line-height:1.5;text-align:left}
+
+/* ---------- 🔍 사진 크게 보기 (전체 화면 라이트박스) ---------- */
+.lightbox{position:fixed;inset:0;z-index:80;display:none;background:rgba(0,0,0,.96);overscroll-behavior:contain;user-select:none;-webkit-user-select:none}
+.lightbox.open{display:block}
+.lb-stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none;cursor:zoom-in}
+.lb-stage img{max-width:100vw;max-height:100dvh;width:auto;height:auto;object-fit:contain;will-change:transform;transition:transform .16s ease;-webkit-user-drag:none}
+.lb-stage img.zoomed{transition:none;cursor:grab}
+.lightbox.is-zoomed .lb-stage{background:rgba(0,0,0,.2)}
+.lb-top{position:absolute;top:0;left:0;right:0;z-index:3;display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top, 0px) + 10px) 12px 16px;background:linear-gradient(rgba(0,0,0,.66),rgba(0,0,0,0))}
+.lb-title{flex:1;min-width:0;color:#fff;font-size:12.5px;font-weight:700;line-height:1.4;text-shadow:0 1px 8px rgba(0,0,0,.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb-btn{width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.17);color:#fff;font-size:16px;display:grid;place-items:center;flex:0 0 auto;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 6px 18px -10px rgba(0,0,0,.8)}
+.lb-btn:active{transform:scale(.93)}
+.lb-close{font-size:18px;font-weight:800;background:rgba(255,255,255,.24)}
+.lb-del{background:rgba(214,84,60,.75)}
+.lb-tools{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom, 0px) + 20px);transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:999px;background:rgba(30,22,19,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.12)}
+.lb-tools .lb-btn{background:rgba(255,255,255,.14)}
+.lb-reset{width:auto;padding:0 16px;border-radius:999px;font-size:13px;font-weight:800;letter-spacing:-.2px}
+body.theme-dark .lb-stage{background:rgba(0,0,0,.96)}
 .video-note{position:absolute;left:50%;bottom:52px;transform:translateX(-50%);background:rgba(74,58,51,.84);color:#fff;font-size:12px;font-weight:700;padding:8px 13px;border-radius:999px;white-space:nowrap}
 .video-missing{display:flex;flex-direction:column;gap:10px}
 .video-missing span{font-size:12.5px;color:var(--ink-3);text-align:center;line-height:1.55}
@@ -1338,7 +1396,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
   var APP_KEY = 'familyApp.v2';
   var WKEY = 'familyApp.weather.v2.';
   var GH_API = 'https://api.github.com';
-  var APP_VERSION = '1.7.3';
+  var APP_VERSION = '1.7.4';
   var ADMIN_KEY = 'somjjuni_admin';            /* 관리자 모드 표시 (탭 단위) */
   var LOCK_KEY = 'somjjuni_profile_locked';    /* 이 기기의 주인 (한 명) */
   var ADMIN_TAPS = 0;                          /* 앱(웹뷰)에서 숨은 관리자 입구 */
@@ -1755,7 +1813,10 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
   var mediaCache = {};
   var pendingMedia = [];
   var pendingUrls = [];
-  var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
+  var MAX_VIDEO_BYTES = 20 * 1024 * 1024;            /* GitHub 저장소 백업 한도(Storage 준비 전 작은 영상) */
+  var MAX_STORAGE_VIDEO_BYTES = 100 * 1024 * 1024;   /* Firebase Storage 동영상 한도 */
+  var MAX_DRIVE_BYTES = 35 * 1024 * 1024;            /* 구글 드라이브(Apps Script) 한 번에 올릴 수 있는 크기 */
+  var STORAGE_API = 'https://firebasestorage.googleapis.com/v0/b/';
   var modalRoot = null;
   var modalLocked = false;
   var notifSaveTimer = null;
@@ -1873,7 +1934,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
         kid: 'somi',
         martTab: 'wish',
         wishFilter: 'all',
-        calFilter: 'all',
+        calFilter: 'family',
         calMonth: now.getFullYear() + '-' + p2(now.getMonth() + 1),
         calSel: iso(now)
       },
@@ -2102,6 +2163,11 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       sharedKmaKey: '',
       sharedKmaAt: 0,
       chatUrl: DEFAULT_CHAT_URL,
+      driveScriptUrl: '',
+      driveScriptAt: 0,
+      sharedDriveScriptUrl: '',
+      sharedDriveScriptAt: 0,
+      storageBucket: '',
       notif: { morning: true, morningTime: '07:30', plan: true, planTime: '08:00', news: true },
       feed: []
     };
@@ -2124,6 +2190,11 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       if (saved.sharedKmaKey) p.sharedKmaKey = String(saved.sharedKmaKey).trim();
       if (saved.sharedKmaAt) p.sharedKmaAt = Number(saved.sharedKmaAt) || 0;
       if (typeof saved.chatUrl === 'string') p.chatUrl = saved.chatUrl;
+      if (typeof saved.driveScriptUrl === 'string') p.driveScriptUrl = saved.driveScriptUrl.trim();
+      if (saved.driveScriptAt) p.driveScriptAt = Number(saved.driveScriptAt) || 0;
+      if (typeof saved.sharedDriveScriptUrl === 'string') p.sharedDriveScriptUrl = saved.sharedDriveScriptUrl.trim();
+      if (saved.sharedDriveScriptAt) p.sharedDriveScriptAt = Number(saved.sharedDriveScriptAt) || 0;
+      if (typeof saved.storageBucket === 'string') p.storageBucket = saved.storageBucket.trim();
       if (!p.bg && !p.accent && p.theme === 'custom') p.theme = 'peach';
       p.notif = Object.assign(p.notif, saved.notif || {});
       p.feed = Array.isArray(saved.feed) ? saved.feed.slice(0, 60) : [];
@@ -2177,6 +2248,37 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
     try { localStorage.setItem(PKEY, JSON.stringify(personal)); } catch (e) { }
     return true;
   }
+  /* 📁 구글 드라이브 업로드 주소(Apps Script 웹 앱) — 아빠 드라이브로 바로 올려요.
+     · 이 폰 localStorage + 가족 비공개 저장소(Family-hub-data)에만 저장해요.
+     · 공개 Firebase(/hub)에는 절대 넣지 않아요. */
+  function driveScript() { return String((personal && personal.driveScriptUrl) || '').trim(); }
+  function sharedDriveOut() {
+    if (driveScript()) return driveScript();
+    return String((personal && personal.sharedDriveScriptUrl) || '').trim();
+  }
+  function sharedDriveAt() {
+    return (personal && (personal.driveScriptAt || personal.sharedDriveScriptAt)) || 0;
+  }
+  function applySharedDriveUrl(r) {
+    if (!r || !r.sharedDriveScriptUrl) return false;
+    var url = String(r.sharedDriveScriptUrl).trim();
+    if (!url) return false;
+    var at = Number(r.sharedDriveScriptAt) || 0;
+    if (personal.sharedDriveScriptAt && at && at < personal.sharedDriveScriptAt && url === personal.sharedDriveScriptUrl) return false;
+    if (driveScript() === url) {
+      personal.sharedDriveScriptUrl = url;
+      personal.sharedDriveScriptAt = Math.max(at, personal.sharedDriveScriptAt || 0);
+      try { localStorage.setItem(PKEY, JSON.stringify(personal)); } catch (e) { }
+      return false;
+    }
+    personal.driveScriptUrl = url;
+    personal.sharedDriveScriptUrl = url;
+    personal.sharedDriveScriptAt = at || Date.now();
+    personal.driveScriptAt = at || Date.now();
+    try { localStorage.setItem(PKEY, JSON.stringify(personal)); } catch (e) { }
+    return true;
+  }
+
   /* 가족 비공개 저장소에서 받은 AI 키를 이 폰에 채워 넣어요 */
   function applySharedKey(r) {
     if (!r || !r.sharedGeminiKey) return false;
@@ -2480,7 +2582,10 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       out.push({ id: uid(), at: Date.now(), emoji: emoji, who: who(k, it), title: title, text: text, read: false });
     }
     (state.wishlist || []).forEach(function (w) { push('wishlist', w, '🍓', who('wishlist', w) + '가 먹고 싶은 걸 담았어요', w.text); });
-    (state.album || []).forEach(function (p) { push('album', p, p.kind === 'video' ? '🎬' : '📸', who('album', p) + '가 사진을 올렸어요', p.caption || (folderById(p.folderId) || {}).name || '가족 사진첩'); });
+    (state.album || []).forEach(function (p) {
+      var isVid = isVideoEntry(p);
+      push('album', p, isVid ? '🎬' : '📸', who('album', p) + '가 ' + (isVid ? '영상' : '사진') + '을 올렸어요', entryLabel(p) || (folderById(p.folderId) || {}).name || '가족 사진첩');
+    });
     (state.events || []).forEach(function (e) { push('events', e, '📅', '새 가족 일정', e.title + ' · ' + fmtDateLong(e.date) + (e.time ? ' ' + e.time : '')); });
     (state.shopping || []).forEach(function (s) { push('shopping', s, '🛒', '장보기 목록에 담겼어요', s.text); });
     (state.prep || []).forEach(function (p) { push('prep', p, '🎒', who('prep', p) + ' 준비물이 추가됐어요', memberById(p.kid).name + ' · ' + p.text); });
@@ -2705,6 +2810,8 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       sharedGeminiAt: sharedKeyAt(),
       sharedKmaKey: sharedKmaOut(),
       sharedKmaAt: sharedKmaAt(),
+      sharedDriveScriptUrl: sharedDriveOut(),
+      sharedDriveScriptAt: sharedDriveAt(),
       album: state.album.filter(function (p) { return !p.localOnly || !!p.path; }).map(albumForSync),
       deleted: state.deleted
     };
@@ -2721,6 +2828,9 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       id: p.id, folderId: p.folderId || 'f_daily', kind: p.kind || 'photo',
       caption: p.caption || '', member: p.member || 'mom',
       path: p.path || '', thumb: p.thumb || '',
+      url: p.url || '', provider: p.provider || '', videoId: p.videoId || '',
+      fileId: p.fileId || '', embedUrl: p.embedUrl || '', title: p.title || '',
+      vertical: !!p.vertical, storage: p.storage || '', bucket: p.bucket || '', object: p.object || '',
       mime: p.mime || '', size: p.size || 0,
       at: p.at, createdAt: p.createdAt || p.at, updatedAt: p.updatedAt || p.at
     };
@@ -2759,6 +2869,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
     }
     applySharedKey(r);
     applySharedKmaKey(r);
+    applySharedDriveUrl(r);
     if (r.moods) mergeMoods(r.moods);
     if (r.nicknames && typeof r.nicknames === 'object' && (Number(r.nicknamesAt) || 0) > (state.nicknamesAt || 0)) {
       state.nicknames = Object.assign({}, r.nicknames);
@@ -2785,6 +2896,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
     state.receipt = r.receipt ? Object.assign({}, r.receipt) : null;
     applySharedKey(r);
     applySharedKmaKey(r);
+    applySharedDriveUrl(r);
     if (r.moods) mergeMoods(r.moods);
     if (r.nicknames && typeof r.nicknames === 'object') {
       state.nicknames = Object.assign({}, r.nicknames);
@@ -3287,7 +3399,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
   }
   function mediaCountLabel(id) {
     var items = folderItems(id);
-    var vids = items.filter(function (p) { return p.kind === 'video'; }).length;
+    var vids = items.filter(isVideoEntry).length;
     var pics = items.length - vids;
     if (!items.length) return '비어 있어요';
     var out = '';
@@ -3302,18 +3414,275 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
     if (b < 1024 * 1024) return Math.max(1, Math.round(b / 1024)) + 'KB';
     return (b / (1024 * 1024)).toFixed(1) + 'MB';
   }
+
+  /* ---------- 사진첩 항목: 사진 · 동영상 파일 · 동영상 링크 ----------
+     · kind 'photo'      : 사진 (GitHub 비공개 저장소)
+     · kind 'video'      : 동영상 파일 — url(Firebase Storage) 또는 path(GitHub 백업)
+     · kind 'video_link' : 유튜브·구글 드라이브·일반 링크 (파일 없이 바로 재생) */
+  function isVideoEntry(p) { return !!p && (p.kind === 'video' || p.kind === 'video_link'); }
+  function isLinkEntry(p) { return !!p && p.kind === 'video_link'; }
+  function entryLabel(p) { return String((p && (p.caption || p.title)) || ''); }
+  function ytThumbUrl(id) {
+    var v = String(id || '').replace(/[^A-Za-z0-9_-]/g, '');
+    return v ? 'https://i.ytimg.com/vi/' + v + '/hqdefault.jpg' : '';
+  }
+  function entryThumb(p) {
+    if (!p) return '';
+    if (p.thumb) return p.thumb;
+    if (p.kind === 'video_link' && p.provider === 'youtube' && p.videoId) return ytThumbUrl(p.videoId);
+    return '';
+  }
+  function linkHostOf(url) {
+    try { return new URL(url).hostname.replace(/^www\./i, ''); } catch (e) { return ''; }
+  }
+  function providerLabel(p) {
+    if (!p) return '링크';
+    if (p.provider === 'youtube') return '유튜브';
+    if (p.provider === 'drive' || p.provider === 'gdrive') return '드라이브';
+    return linkHostOf(p.url) || '링크';
+  }
+  function providerEmoji(p) {
+    if (!p) return '🔗';
+    if (p.provider === 'youtube') return '▶';
+    if (p.provider === 'drive' || p.provider === 'gdrive') return '🎬';
+    return '🔗';
+  }
+  /* 붙여넣은 주소를 읽어 유튜브 영상 ID / 드라이브 파일 ID 를 뽑아요 */
+  function parseMediaLink(raw) {
+    var text = String(raw || '').trim();
+    if (!text) return { ok: false, reason: 'empty' };
+    if (!/^[a-z][a-z0-9+.\-]*:\/\//i.test(text)) text = 'https://' + text;
+    var u;
+    try { u = new URL(text); } catch (e) { return { ok: false, reason: 'url' }; }
+    if (!/^https?:$/i.test(u.protocol)) return { ok: false, reason: 'url' };
+    var host = u.hostname.toLowerCase().replace(/^www\./, '');
+    var path = u.pathname || '/';
+    var segs = path.split('/').filter(Boolean);
+    var seg = function (i) { return segs[i] || ''; };
+    var YT = /^[A-Za-z0-9_-]{6,}$/;
+    var DRIVE = /^[A-Za-z0-9_-]{10,}$/;
+    var ytHost = /(^|\.)youtube\.com$/.test(host) || host === 'youtube-nocookie.com' || host === 'm.youtube.com';
+    if (host === 'youtu.be') {
+      var shortId = seg(0);
+      if (YT.test(shortId)) return { ok: true, url: u.href, provider: 'youtube', videoId: shortId, vertical: false };
+      return { ok: false, reason: 'youtube' };
+    }
+    if (ytHost) {
+      if (seg(0) === 'shorts' && YT.test(seg(1))) return { ok: true, url: u.href, provider: 'youtube', videoId: seg(1), vertical: true };
+      if ((seg(0) === 'embed' || seg(0) === 'live' || seg(0) === 'v') && YT.test(seg(1))) return { ok: true, url: u.href, provider: 'youtube', videoId: seg(1), vertical: false };
+      var qid = u.searchParams.get('v') || '';
+      if (YT.test(qid)) return { ok: true, url: u.href, provider: 'youtube', videoId: qid, vertical: false };
+      return { ok: false, reason: 'youtube' };
+    }
+    if (host === 'drive.google.com' || host === 'docs.google.com' || host === 'drive.usercontent.google.com') {
+      var dm = path.match(/\/(?:file\/)?d\/([^/]+)/);
+      var fid = (dm && dm[1]) || u.searchParams.get('id') || '';
+      if (DRIVE.test(fid)) return { ok: true, url: u.href, provider: 'drive', fileId: fid, videoId: '', vertical: false };
+      return { ok: false, reason: 'drive' };
+    }
+    return { ok: true, url: u.href, provider: 'link', videoId: '', fileId: '', vertical: false };
+  }
+  function linkErrMsg(p) {
+    if (!p) return '링크를 확인해 주세요';
+    if (p.reason === 'empty') return '링크를 붙여넣어 주세요';
+    if (p.reason === 'youtube') return '유튜브 주소에서 영상 ID를 찾지 못했어요. youtu.be/… 또는 youtube.com/watch?v=… 주소를 붙여넣어 주세요';
+    if (p.reason === 'drive') return '드라이브 주소에서 파일 ID를 찾지 못했어요. drive.google.com/file/d/… 주소를 붙여넣어 주세요';
+    return 'https:// 로 시작하는 주소를 붙여넣어 주세요';
+  }
+
+  /* ---------- Firebase Storage (동영상 파일) ----------
+     Realtime Database 주소(somjjuni-default-rtdb…)에서 프로젝트 ID를 읽어
+     {프로젝트}.firebasestorage.app → {프로젝트}.appspot.com 순서로 시도해요. */
+  function firebaseProjectId() {
+    var raw = String((personal && personal.chatUrl) || '').trim();
+    if (!raw) return '';
+    var host = '';
+    try { host = new URL(/^https?:\/\//i.test(raw) ? raw : 'https://' + raw).hostname.toLowerCase(); } catch (e) { return ''; }
+    var m = host.match(/^([a-z0-9][a-z0-9-]*)-default-rtdb(\.[a-z0-9-]+)*\.firebase(database|io)\.(app|com)$/);
+    if (m) return m[1];
+    if (/\.firebaseio\.com$/.test(host) || /\.firebasedatabase\.app$/.test(host)) return host.split('.')[0];
+    return '';
+  }
+  function storageBuckets() {
+    var out = [];
+    var add = function (b) {
+      var v = String(b || '').trim().replace(/^gs:\/\//, '').replace(/\/+$/, '');
+      if (v && out.indexOf(v) < 0) out.push(v);
+    };
+    if (personal && personal.storageBucket) add(personal.storageBucket);
+    var pid = firebaseProjectId();
+    if (pid) { add(pid + '.firebasestorage.app'); add(pid + '.appspot.com'); }
+    return out;
+  }
+  function storageObjectName(id, fileName) {
+    var safe = String(fileName || 'video.mp4').replace(/[^A-Za-z0-9._-]+/g, '_');
+    if (safe.length > 60) safe = safe.slice(-60);
+    return 'videos/' + id + '_' + safe;
+  }
+  function storageDownloadUrl(bucket, name, token) {
+    return STORAGE_API + encodeURIComponent(bucket) + '/o/' + encodeURIComponent(name)
+      + '?alt=media' + (token ? '&token=' + encodeURIComponent(token) : '');
+  }
+  function storagePut(bucket, name, file, onProgress) {
+    return new Promise(function (resolve, reject) {
+      var url = STORAGE_API + encodeURIComponent(bucket) + '/o?uploadType=media&name=' + encodeURIComponent(name);
+      var xhr = new XMLHttpRequest();
+      xhr.open('POST', url, true);
+      xhr.setRequestHeader('Content-Type', file.type || 'video/mp4');
+      xhr.timeout = 20 * 60 * 1000;
+      if (xhr.upload && onProgress) {
+        xhr.upload.onprogress = function (e) {
+          if (e && e.lengthComputable && e.total) onProgress(Math.round((e.loaded / e.total) * 100));
+        };
+      }
+      xhr.onload = function () {
+        var body = null;
+        try { body = JSON.parse(xhr.responseText || 'null'); } catch (e) { body = null; }
+        if (xhr.status >= 200 && xhr.status < 300 && body && body.name) {
+          resolve({ bucket: bucket, name: body.name, token: String(body.downloadTokens || '').split(',')[0] });
+          return;
+        }
+        var msg = body && body.error && body.error.message ? body.error.message : ('HTTP ' + xhr.status);
+        var err = new Error(msg);
+        err.status = xhr.status;
+        reject(err);
+      };
+      xhr.onerror = function () { var e = new Error('network'); e.status = 0; reject(e); };
+      xhr.ontimeout = function () { var e = new Error('timeout'); e.status = 0; reject(e); };
+      xhr.send(file);
+    });
+  }
+  function uploadVideoToStorage(file, id, onProgress) {
+    var buckets = storageBuckets();
+    if (!buckets.length) {
+      var e0 = new Error('버킷을 찾지 못했어요');
+      e0.status = 404;
+      return Promise.reject(e0);
+    }
+    var name = storageObjectName(id, file.name);
+    var idx = 0;
+    function attempt() {
+      var bucket = buckets[idx];
+      return storagePut(bucket, name, file, onProgress).catch(function (err) {
+        if (err && err.status === 404 && idx < buckets.length - 1) { idx++; return attempt(); }
+        throw err;
+      });
+    }
+    return attempt().then(function (res) {
+      return { bucket: res.bucket, name: res.name, url: storageDownloadUrl(res.bucket, res.name, res.token) };
+    });
+  }
+  function storageErrMsg(err) {
+    var s = err && err.status;
+    if (s === 401 || s === 403) return 'Firebase Storage 쓰기가 막혀 있어요 · Firebase 콘솔 → Storage → 규칙에서 read/write를 허용해 주세요';
+    if (s === 404) return 'Firebase Storage가 아직 준비되지 않았어요 · Firebase 콘솔 → Storage → 시작하기를 한 번만 눌러 주세요';
+    if (s === 412) return 'Firebase Storage를 먼저 시작해 주세요 · Firebase 콘솔 → Storage → 시작하기';
+    if (!s) return '동영상 저장소에 연결하지 못했어요 · 인터넷을 확인하고 잠시 뒤 다시 시도해 주세요';
+    return '동영상을 올리지 못했어요 · ' + (err.message || '다시 시도해 주세요');
+  }
+  function storageDelete(bucket, name) {
+    if (!bucket || !name) return;
+    try {
+      fetch(STORAGE_API + encodeURIComponent(bucket) + '/o/' + encodeURIComponent(name), { method: 'DELETE' }).catch(function () { });
+    } catch (e) { }
+  }
+
+  /* ---------- 📁 구글 드라이브 업로드 (Apps Script 웹 앱) ----------
+     아빠 드라이브로 바로 올라가서 엄마·아이들 폰은 로그인 없이 볼 수 있어요.
+     · POST text/plain(간단 요청 = CORS preflight 없음)
+     · { name, mimeType, folder, data(base64) } → { ok, id, embedUrl, viewUrl } */
+  function readFileBase64(file) {
+    return new Promise(function (resolve, reject) {
+      var r = new FileReader();
+      r.onload = function () {
+        var s = String(r.result || '');
+        var i = s.indexOf(',');
+        resolve(i >= 0 ? s.slice(i + 1) : s);
+      };
+      r.onerror = function () { reject(new Error('파일을 읽지 못했어요')); };
+      r.readAsDataURL(file);
+    });
+  }
+  function driveUpload(file, folderName, onProgress) {
+    var url = driveScript();
+    if (!url) { var e0 = new Error('드라이브 주소가 없어요'); e0.code = 'nodrive'; return Promise.reject(e0); }
+    /* fetch + text/plain = 간단 요청(CORS preflight 없음). XHR upload 진행률을 달면
+       Chrome 이 preflight 를 보내서 Apps Script 가 막히기 때문에 fetch 로 보내요. */
+    if (onProgress) onProgress(-1);
+    return readFileBase64(file).then(function (b64) {
+      return fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          name: file.name || 'video.mp4',
+          mimeType: file.type || 'video/mp4',
+          folder: folderName || '가족 동영상',
+          data: b64
+        })
+      }).then(function (res) {
+        return res.text().then(function (text) {
+          var body = null;
+          try { body = JSON.parse(text || 'null'); } catch (e) { body = null; }
+          if (body && (body.ok || body.id)) {
+            var fid = String(body.id || '');
+            if (onProgress) onProgress(100);
+            return {
+              id: fid,
+              embedUrl: String(body.embedUrl || (fid ? 'https://drive.google.com/file/d/' + fid + '/preview' : '')),
+              viewUrl: String(body.viewUrl || (fid ? 'https://drive.google.com/file/d/' + fid + '/view' : ''))
+            };
+          }
+          var err = new Error(body && body.error ? String(body.error) : ('HTTP ' + res.status));
+          err.status = res.status;
+          throw err;
+        });
+      });
+    }).catch(function (err) {
+      if (!err.status) err.status = 0;
+      throw err;
+    });
+  }
+  function driveErrMsg(err) {
+    var s = err && err.status;
+    if (s === 401 || s === 403) return '구글 드라이브 업로드 주소의 액세스를 확인해 주세요 · Apps Script 배포 → 액세스: 모든 사용자';
+    if (!s) return '구글 드라이브로 연결하지 못했어요 · 인터넷을 확인하거나 잠시 뒤 다시 시도해 주세요';
+    return '구글 드라이브에 올리지 못했어요 · ' + (err && err.message ? err.message : '다시 시도해 주세요');
+  }
+  function testStorage() {
+    var buckets = storageBuckets();
+    if (!buckets.length) { toast('먼저 Firebase Storage 버킷을 넣어 주세요'); return; }
+    toast('동영상 저장소를 확인하는 중…');
+    var idx = 0;
+    function tryOne() {
+      var bucket = buckets[idx];
+      var url = STORAGE_API + encodeURIComponent(bucket) + '/o?maxResults=1';
+      return fetch(url).then(function (r) {
+        if (r.status === 404 && idx < buckets.length - 1) { idx++; return tryOne(); }
+        if (r.ok) toast('동영상 저장소가 준비됐어요 🎬 ' + bucket);
+        else if (r.status === 401 || r.status === 403) toast('Storage는 있지만 규칙에서 막혀 있어요 · Firebase 콘솔 → Storage → 규칙에서 read/write를 허용해 주세요');
+        else if (r.status === 404) toast('Storage가 아직 없어요 · Firebase 콘솔 → Storage → 시작하기를 눌러 주세요');
+        else toast('Storage 확인 실패 · HTTP ' + r.status);
+      });
+    }
+    tryOne().catch(function () { toast('Storage에 연결하지 못했어요 · 인터넷을 확인해 주세요'); });
+  }
   function mediaTile(p) {
-    var isVideo = p.kind === 'video';
-    var src = p.thumb || p.dataUrl || '';
+    var isVideo = isVideoEntry(p);
+    var link = isLinkEntry(p);
+    var cap = entryLabel(p);
+    var src = entryThumb(p);
     var inner;
-    if (src) inner = '<img src="' + src + '" alt="' + esc(p.caption || '가족 사진') + '" loading="lazy">';
+    if (src) inner = '<img src="' + esc(src) + '" alt="' + esc(cap || '가족 사진') + '" loading="lazy"' + (link ? ' referrerpolicy="no-referrer"' : '') + '>';
+    else if (link) inner = '<div class="mt-linksrc ' + esc(p.provider || 'link') + '"><span class="e">' + providerEmoji(p) + '</span><span class="t">' + esc(providerLabel(p)) + '</span></div>';
+    else if (p.kind === 'video' && p.url) inner = '<video class="mt-vid" src="' + esc(p.url) + '#t=0.1" muted playsinline preload="metadata"></video>';
     else if (p.path) inner = '<div class="mt-empty">🔒</div>';
     else inner = '<div class="mt-empty">' + (isVideo ? '🎞️' : '🖼️') + '</div>';
-    return '<button class="media-tile" type="button" data-act="media:open" data-id="' + p.id + '" aria-label="' + esc(p.caption || (isVideo ? '동영상 보기' : '사진 보기')) + '">'
+    return '<button class="media-tile' + (link ? ' mt-link' : '') + '" type="button" data-act="media:open" data-id="' + p.id + '" aria-label="' + esc(cap || (isVideo ? '동영상 보기' : '사진 보기')) + '">'
       + inner
       + (isVideo ? '<span class="mt-play"><i>▶</i></span>' : '')
+      + (link ? '<span class="mt-src">' + esc(providerLabel(p)) + '</span>' : '')
       + (p.localOnly ? '<span class="mt-local">' + (isVideo ? '이번 세션' : '이 기기만') + '</span>' : '')
-      + (p.caption ? '<span class="mt-cap">' + esc(p.caption) + '</span>' : '')
+      + (cap ? '<span class="mt-cap">' + esc(cap) + '</span>' : '')
       + '</button>';
   }
   function albumAddTile() {
@@ -3325,12 +3694,18 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
     var cards = state.folders.map(function (f) {
       var items = folderItems(f.id);
       var cover = null;
-      for (var i = 0; i < items.length; i++) { if (items[i].thumb && items[i].kind !== 'video') { cover = items[i]; break; } }
+      for (var i = 0; i < items.length; i++) { if (entryThumb(items[i]) && !isVideoEntry(items[i])) { cover = items[i]; break; } }
       if (!cover) {
-        for (var j = 0; j < items.length; j++) { if (items[j].thumb) { cover = items[j]; break; } }
+        for (var j = 0; j < items.length; j++) { if (entryThumb(items[j])) { cover = items[j]; break; } }
+      }
+      if (!cover) {
+        for (var k = 0; k < items.length; k++) { if (items[k].kind === 'video' && items[k].url) { cover = items[k]; break; } }
       }
       var coverHtml = cover
-        ? '<img src="' + cover.thumb + '" alt="' + esc(f.name) + '">' + (cover.kind === 'video' ? '<span class="fc-play">▶</span>' : '')
+        ? (entryThumb(cover)
+          ? '<img src="' + entryThumb(cover) + '" alt="' + esc(f.name) + '">'
+          : '<video class="fc-vid" src="' + esc(String(cover.url).split('#')[0]) + '#t=0.1" muted playsinline preload="metadata"></video>')
+          + (isVideoEntry(cover) ? '<span class="fc-play">▶</span>' : '')
         : '<span class="fc-emoji">' + esc(f.emoji) + '</span>';
       return '<button class="folder-card" type="button" data-act="album:folder" data-id="' + f.id + '">'
         + '<span class="fc-cover">' + coverHtml + '</span>'
@@ -3344,8 +3719,8 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       + '<button class="link-btn" type="button" data-act="album:add">＋ 담기</button></div>'
       + '<div class="folder-grid">' + cards + '</div>'
       + '<p class="mini-note">' + (isConnected()
-        ? '사진과 영상은 비공개 저장소의 photos/album/{폴더}에 보관돼요.'
-        : '가족 공유를 켜면 사진·영상이 비공개 저장소에 올라가요.') + '</p>'
+        ? '사진은 비공개 저장소에, 동영상은 가족 구글 드라이브에 보관돼요.'
+        : '사진은 비공개 저장소에, 동영상은 가족 구글 드라이브에 자동으로 저장돼요.') + '</p>'
       + '</section>';
   }
   function syncBanner() {
@@ -3684,7 +4059,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
   function hubMediaTick() {
     var t = 0;
     (state.album || []).forEach(function (p) {
-      if (p && p.path) t = Math.max(t, hubStamp(p));
+      if (p && (p.path || p.url)) t = Math.max(t, hubStamp(p));
     });
     return t;
   }
@@ -4196,9 +4571,9 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       + '<button type="button" class="' + (t === 'shop' ? 'on' : '') + '" data-act="mart:tab" data-v="shop">장보기</button>'
       + '<button type="button" class="' + (t === 'receipt' ? 'on' : '') + '" data-act="mart:tab" data-v="receipt">영수증</button>'
       + '</div>';
-    var quick = t === 'receipt' ? '' : receiptCaptureHtml('Top');
+    /* 영수증 사진·앨범 버튼은 영수증 탭 안에서만 보여요 (먹고 싶은 거·장보기 화면을 가리지 않도록) */
     var body = t === 'shop' ? viewShop() : (t === 'receipt' ? viewReceipt() : viewWish());
-    return '<div class="view">' + quick + seg + body + '</div>';
+    return '<div class="view">' + seg + body + '</div>';
   }
 
   // 📷 카메라로 바로 찍기 + 🖼️ 앨범에서 고르기 (안드로이드 크롬·웹뷰 공통)
@@ -4557,11 +4932,14 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
 
     var today = todayISO();
     var sel = state.settings.calSel || today;
-    var filter = state.settings.calFilter || 'all';
+    /* 가족 = 온 가족 일정 모두 보기 (예전 '전체' 칩은 없애고 가족을 기본값으로) */
+    var filter = state.settings.calFilter || 'family';
+    if (filter === 'all') filter = 'family';
+    state.settings.calFilter = filter;
 
     var tagSet = {};
     state.events.forEach(function (e) {
-      if (filter !== 'all' && e.tag !== filter) return;
+      if (filter !== 'family' && e.tag !== filter) return;
       if (!tagSet[e.date]) tagSet[e.date] = [];
       if (tagSet[e.date].indexOf(e.tag) < 0) tagSet[e.date].push(e.tag);
     });
@@ -4582,13 +4960,12 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
         + '<span class="dnum">' + c.date.getDate() + '</span>' + mark + '<span class="dots">' + dots + '</span></button>';
     }).join('');
 
-    var filters = ['all'].concat(Object.keys(TAGS)).map(function (id) {
-      var label = id === 'all' ? '전체' : TAGS[id].label;
-      return '<button type="button" class="chip ' + (filter === id ? 'on' : '') + '" data-act="cal:filter" data-v="' + id + '">' + esc(label) + '</button>';
+    var filters = Object.keys(TAGS).map(function (id) {
+      return '<button type="button" class="chip ' + (filter === id ? 'on' : '') + '" data-act="cal:filter" data-v="' + id + '">' + esc(TAGS[id].label) + '</button>';
     }).join('');
 
     var dayEvents = state.events.filter(function (e) {
-      return e.date === sel && (filter === 'all' || e.tag === filter);
+      return e.date === sel && (filter === 'family' || e.tag === filter);
     }).sort(function (a, b) { return String(a.time || '').localeCompare(String(b.time || '')); });
     var dayList = dayEvents.length ? dayEvents.map(eventRow).join('')
       : '<div style="padding:6px 2px 2px;font-size:11.5px;color:var(--ink-3)">이 날은 일정이 없어요. 여유로운 하루 🌿</div>';
@@ -4639,6 +5016,33 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
   /* ===================== 💬 가족톡 (실시간) ===================== */
   var CHAT_KEY = 'familyApp.chat.v1';
   var chat = { msgs: [], map: {}, pending: {}, es: null, status: 'local', unseen: 0, at: 0 };
+  var CHAT_SEEN_KEY = 'familyApp.chatSeen.v1';   /* 이 폰에서 마지막으로 읽은 톡 시각 */
+  function chatSeenGet() {
+    try { return Number(localStorage.getItem(CHAT_SEEN_KEY)) || 0; } catch (e) { return 0; }
+  }
+  function chatSeenSet(at) {
+    at = Number(at) || 0;
+    if (at <= 0) return chatSeenGet();
+    var cur = chatSeenGet();
+    if (at <= cur) return cur;
+    try { localStorage.setItem(CHAT_SEEN_KEY, String(at)); } catch (e) { }
+    return at;
+  }
+  function chatLatestAt() {
+    var t = 0;
+    Object.keys(chat.map).forEach(function (k) {
+      var m = chat.map[k];
+      if (m && (m.at || 0) > t) t = m.at;
+    });
+    return t;
+  }
+  /* 가족톡을 보고 있을 때는 새 톡을 '읽은 것'으로 처리해서 배지를 즉시 지워요 */
+  function chatMarkSeen() {
+    chat.unseen = 0;
+    var at = chatLatestAt();
+    if (at) { chat.at = Math.max(chat.at || 0, at); chatSeenSet(at); }
+    paintChatDot();
+  }
 
   /* --- 움직이는 이모티콘 37종 (🐶 코아 19 · 🐱 냥이 18) --- */
   /* 그림: 코아 앱 아이콘과 같은 수채화 화풍의 스티커 이미지 (stickers/*.webp) */
@@ -4800,6 +5204,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       });
     }
     chatRebuild(false);
+    chat.at = Math.max(chat.at || 0, chatLatestAt(), chatSeenGet());
   }
   function chatSave() {
     try {
@@ -4925,10 +5330,15 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       var m = chat.map[k];
       if (!last || (m.at || 0) > (last.at || 0)) last = m;
     });
-    if (last && last.by !== meId() && (last.at || 0) > (chat.at || 0)) {
+    var seen = Math.max(chatSeenGet(), chat.at || 0);
+    if (last && last.by !== meId() && (last.at || 0) > seen) {
       chat.at = last.at;
       if ((state.settings.tab || 'home') !== 'chat') {
         chat.unseen = Math.min(99, (chat.unseen || 0) + 1);
+        paintChatDot();
+      } else {
+        chatSeenSet(last.at);        /* 보고 있는 중이면 바로 읽음 처리 */
+        chat.unseen = 0;
         paintChatDot();
       }
     }
@@ -5106,8 +5516,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
     paintChatDot();
     hydrateMedia();
     if (tab === 'chat') {
-      chat.unseen = 0;
-      paintChatDot();
+      chatMarkSeen();
       chatRebuild(true);
     }
     if (tab === 'home') {
@@ -5190,12 +5599,12 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
   }
   function openFolderPicker() {
     var rows = state.folders.map(function (f) {
-      return '<button class="folder-row" type="button" data-act="album:uploadStart" data-folder="' + f.id + '">'
+      return '<button class="folder-row" type="button" data-act="album:folder" data-id="' + f.id + '">'
         + '<span class="fr-emoji">' + esc(f.emoji) + '</span>'
         + '<span class="fr-body"><b>' + esc(f.name) + '</b><span>' + esc(mediaCountLabel(f.id)) + '</span></span>'
         + '<span class="fr-go">›</span></button>';
     }).join('');
-    openModal('<h3>📤 어디에 담을까요?</h3><p class="m-sub">폴더를 고르면 사진과 동영상을 올릴 수 있어요.</p>'
+    openModal('<h3>📤 어디에 담을까요?</h3><p class="m-sub">폴더를 고르면 사진·동영상을 담을 수 있어요.</p>'
       + '<div class="folder-rows">' + rows + '</div>'
       + '<button class="btn ghost wide" type="button" data-act="album:newFolder" style="margin-top:14px">＋ 새 폴더 만들기</button>');
   }
@@ -5205,15 +5614,20 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
     var items = folderItems(id);
     var grid = items.length
       ? '<div class="media-grid">' + items.map(mediaTile).join('') + '</div>'
-      : emptyBox('📷', '아직 비어 있어요', '이 폴더에 사진이나 짧은 영상을 담아 보세요.');
+      : emptyBox('📷', '아직 비어 있어요', '사진을 올리거나, 유튜브·드라이브 동영상 링크를 담아 보세요.');
     openModal('<div class="folder-head"><span class="folder-emoji">' + esc(f.emoji) + '</span>'
       + '<div style="flex:1;min-width:0"><h3>' + esc(f.name) + '</h3>'
       + '<p class="m-sub">' + esc(mediaCountLabel(id)) + '</p></div></div>'
-      + '<div class="modal-actions" style="margin-top:16px"><button class="btn primary" type="button" data-act="album:uploadStart" data-folder="' + id + '">📤 사진·영상 올리기</button></div>'
+      + '<div class="album-actions">'
+      + '<button class="btn primary wide" type="button" data-act="album:uploadStart" data-folder="' + id + '">🎬 동영상 올리기</button>'
+      + '<div class="album-actions-row">'
+      + '<button class="btn ghost" type="button" data-act="album:uploadPhoto" data-folder="' + id + '">📷 사진 올리기</button>'
+      + '<button class="btn ghost" type="button" data-act="album:linkAdd" data-folder="' + id + '">🔗 링크로 추가</button>'
+      + '</div></div>'
+      + '<p class="hint" style="margin-top:9px">동영상은 버튼만 누르면 가족 구글 드라이브에 자동 저장돼요 · 유튜브(일부공개)·드라이브 링크도 담을 수 있어요.</p>'
       + '<div style="margin-top:14px">' + grid + '</div>'
-      + '<p class="hint" style="margin-top:12px">사진은 1200px로 줄여서, 동영상은 20MB까지 담을 수 있어요.</p>'
-      + (items.some(function (p) { return p.localOnly && !p.path; }) && !isConnected()
-        ? '<p class="hint" style="margin-top:6px">가족 공유를 켜기 전에는 동영상이 이 화면(세션)에서만 재생돼요.</p>' : '')
+      + (items.some(function (p) { return p.kind === 'video' && p.localOnly && !p.path && !p.url; })
+        ? '<p class="hint" style="margin-top:6px">예전에 이 화면에서만 보던 동영상이에요. 다시 올리면 가족 모두 볼 수 있어요.</p>' : '')
       + '<button class="btn danger sm wide" type="button" data-act="album:folderDel" data-id="' + id + '" style="margin-top:10px">폴더 지우기</button>');
   }
   function openNewFolderModal() {
@@ -5230,41 +5644,283 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       + '<button class="btn primary" type="submit">폴더 만들기</button></div>'
       + '</form>');
   }
-  function openMediaUpload(folderId) {
+  function openMediaUpload(folderId, mode) {
     var f = folderById(folderId) || state.folders[0];
     if (!f) { openNewFolderModal(); return; }
+    var video = mode !== 'photo';
     pendingMedia = [];
     clearPendingUrls();
-    openModal('<h3>📤 ' + esc(f.emoji) + ' ' + esc(f.name) + '에 담기</h3>'
-      + '<p class="m-sub">사진은 자동으로 줄여서 올리고, 동영상은 20MB까지 담을 수 있어요. (아이폰 .mov는 기기에 따라 재생이 어려울 수 있어요)</p>'
-      + '<form data-form="media:upload" data-folder="' + f.id + '">'
-      + '<label class="upload compact" for="albumFile"><div class="up-emoji">🖼️🎬</div><b>사진 · 동영상 고르기</b><span>여러 개를 한 번에 골라도 돼요</span></label>'
-      + '<input id="albumFile" type="file" accept="image/*,video/*" multiple data-change="album:file" hidden>'
+    var memberOpts = MEMBERS.map(function (m) { return '<option value="' + m.id + '"' + (m.id === meId() ? ' selected' : '') + '>' + esc(m.name) + '</option>'; }).join('');
+    openModal('<h3>' + (video ? '🎬 동영상 올리기' : '📷 사진 올리기') + '</h3>'
+      + '<p class="m-sub">' + esc(f.emoji) + ' ' + esc(f.name) + ' 폴더에 담아요. '
+      + (video ? '휴대폰에 있는 동영상이 가족 구글 드라이브에 그대로 저장돼요.' : '사진은 자동으로 줄여서 올려요. 여러 장을 한 번에 골라도 돼요.') + '</p>'
+      + '<form data-form="media:upload" data-folder="' + f.id + '" data-mode="' + (video ? 'video' : 'photo') + '">'
+      + '<label class="upload compact" for="albumFile"><div class="up-emoji">' + (video ? '🎬' : '🖼️') + '</div><b>' + (video ? '동영상 고르기' : '사진 고르기') + '</b><span>' + (video ? '갤러리에서 영상을 골라 주세요' : '여러 장을 한 번에 골라도 돼요') + '</span></label>'
+      + '<input id="albumFile" type="file" accept="' + (video ? 'video/*' : 'image/*') + '"' + (video ? '' : ' multiple') + ' data-change="album:file" data-mode="' + (video ? 'video' : 'photo') + '" hidden>'
       + '<div class="preview" id="albumPreview"><span class="ph">아직 고른 파일이 없어요</span></div>'
-      + '<div class="field"><label>한 줄 설명 (선택 · 한 개만 올릴 때)</label><input class="input" name="caption" placeholder="예: 제주도 첫날" maxlength="40"></div>'
-      + '<div class="field"><label>누가 올렸나요?</label><select class="input" name="member">'
-      + MEMBERS.map(function (m) { return '<option value="' + m.id + '"' + (m.id === meId() ? ' selected' : '') + '>' + esc(m.name) + '</option>'; }).join('')
-      + '</select></div>'
+      + '<div class="field"><label>' + (video ? '영상 제목 (선택)' : '한 줄 설명 (선택 · 한 개만 올릴 때)') + '</label><input class="input" name="title" placeholder="' + (video ? '예: 솜이 발표회' : '예: 제주도 첫날') + '" maxlength="40"></div>'
+      + '<div class="field"><label>누가 올렸나요?</label><select class="input" name="member">' + memberOpts + '</select></div>'
+      + '<div class="up-progress" id="uploadProgress" hidden><div class="up-bar"><i id="albumBar"></i></div><span id="albumPct">0%</span></div>'
+      + (video ? '<button class="btn ghost wide" type="button" data-act="album:linkAdd" data-folder="' + f.id + '">🔗 유튜브·드라이브 링크로 담기</button>' : '')
       + '<div class="modal-actions"><button class="btn ghost" type="button" data-act="modal:close">취소</button>'
       + '<button class="btn primary" type="submit">담기</button></div>'
       + '</form>');
+  }
+  /* ---------- 🔗 동영상 링크 담기 ---------- */
+  function linkPreviewHtml(p) {
+    if (p.provider === 'youtube' && p.videoId) {
+      return '<div class="lp-card youtube"><img src="' + esc(ytThumbUrl(p.videoId)) + '" alt="미리보기" referrerpolicy="no-referrer">'
+        + '<div class="lp-b"><b>유튜브 동영상</b><span>youtu.be/' + esc(p.videoId) + '</span></div><span class="lp-ok">담기 OK</span></div>';
+    }
+    if (p.provider === 'drive' && p.fileId) {
+      return '<div class="lp-card drive"><span class="lp-e">🎬</span>'
+        + '<div class="lp-b"><b>구글 드라이브 동영상</b><span>파일 …' + esc(String(p.fileId).slice(-8)) + '</span></div><span class="lp-ok">담기 OK</span></div>';
+    }
+    return '<div class="lp-card link"><span class="lp-e">🔗</span>'
+      + '<div class="lp-b"><b>동영상 링크</b><span>' + esc(linkHostOf(p.url) || p.url) + '</span></div><span class="lp-ok">담기 OK</span></div>';
+  }
+  function paintLinkPreview(raw) {
+    var box = document.getElementById('linkPreview');
+    if (!box) return;
+    if (!String(raw || '').trim()) { box.innerHTML = '<span class="ph">링크를 붙여넣으면 미리보기가 나와요</span>'; return; }
+    var p = parseMediaLink(raw);
+    if (!p.ok) { box.innerHTML = '<div class="lp-bad">⚠️ ' + esc(linkErrMsg(p)) + '</div>'; return; }
+    box.innerHTML = linkPreviewHtml(p);
+  }
+  function openVideoLinkModal(folderId) {
+    var f = folderById(folderId) || state.folders[0];
+    if (!f) { openNewFolderModal(); return; }
+    var memberOpts = MEMBERS.map(function (m) { return '<option value="' + m.id + '"' + (m.id === meId() ? ' selected' : '') + '>' + esc(m.name) + '</option>'; }).join('');
+    openModal('<h3>🔗 동영상 링크 추가</h3>'
+      + '<p class="m-sub">유튜브(일부공개) 또는 구글 드라이브 공유 링크를 붙여넣으세요. 용량 제한 없이 가족끼리 바로 볼 수 있어요!</p>'
+      + '<form data-form="album:linkSave" data-folder="' + f.id + '">'
+      + '<div class="field"><label>동영상 링크</label>'
+      + '<input class="input" name="url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://youtu.be/… 또는 https://drive.google.com/file/d/…" maxlength="400" data-input="album:link" required></div>'
+      + '<div class="link-preview" id="linkPreview"><span class="ph">링크를 붙여넣으면 미리보기가 나와요</span></div>'
+      + '<div class="field"><label>제목 (선택)</label><input class="input" name="title" placeholder="예: 할머니 생신 영상" maxlength="40"></div>'
+      + '<div class="field"><label>누가 올렸나요?</label><select class="input" name="member">' + memberOpts + '</select></div>'
+      + '<p class="hint">' + esc(f.emoji) + ' ' + esc(f.name) + ' 폴더에 담겨요 · 유튜브는 <b>일부공개</b> 링크도 그대로 보여요.</p>'
+      + '<div class="modal-actions"><button class="btn ghost" type="button" data-act="modal:close">취소</button>'
+      + '<button class="btn primary" type="submit">담기</button></div>'
+      + '</form>');
+  }
+  function linkPlayerHtml(p) {
+    var openLabel = p.provider === 'youtube' ? '유튜브에서 열기 ↗' : (p.provider === 'drive' || p.provider === 'gdrive') ? '새 창에서 열기 ↗' : '링크 열기 ↗';
+    var open = '<button class="btn ghost wide" type="button" data-act="media:external" data-url="' + esc(p.url) + '">' + openLabel + '</button>';
+    var driveId = p.fileId || (p.provider === 'gdrive' ? p.videoId : '');
+    if (p.provider === 'youtube' && p.videoId) {
+      return '<div class="video-embed' + (p.vertical ? ' vertical' : '') + '">'
+        + '<iframe src="https://www.youtube-nocookie.com/embed/' + esc(p.videoId) + '?autoplay=1&rel=0&playsinline=1&modestbranding=1"'
+        + ' title="유튜브 동영상" frameborder="0" loading="lazy" allowfullscreen'
+        + ' allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"></iframe></div>'
+        + '<p class="hint" style="margin-top:8px">유튜브에서 재생되지 않으면 아래 버튼으로 열어 보세요.</p>' + open;
+    }
+    if ((p.provider === 'drive' || p.provider === 'gdrive') && driveId) {
+      return '<div class="video-embed">'
+        + '<iframe src="https://drive.google.com/file/d/' + esc(driveId) + '/preview"'
+        + ' title="구글 드라이브 동영상" frameborder="0" loading="lazy" allowfullscreen'
+        + ' allow="autoplay; encrypted-media; fullscreen"></iframe></div>'
+        + '<p class="hint" style="margin-top:8px">드라이브에서 재생되지 않으면 아래 버튼으로 열어 보세요.</p>' + open;
+    }
+    return '<div class="video-embed web"><span class="we">🔗</span><b>' + esc(providerLabel(p)) + '</b>'
+      + '<span class="wu">' + esc(p.url) + '</span></div>' + open;
+  }
+  /* ---------- 🔍 사진 크게 보기 (전체 화면 · 확대/이동/꼬집기) ---------- */
+  var lb = { open: false, id: '', scale: 1, x: 0, y: 0, lastTap: 0, moved: false, dragging: false, startX: 0, startY: 0, ox: 0, oy: 0, pinch: 0, pinchDist: 0, pinchBase: 1 };
+
+  function lbNode() { return document.getElementById('lightbox'); }
+  function lbDist(t) {
+    var dx = t[0].clientX - t[1].clientX, dy = t[0].clientY - t[1].clientY;
+    return Math.sqrt(dx * dx + dy * dy) || 1;
+  }
+  function lbMid(t) { return { x: (t[0].clientX + t[1].clientX) / 2, y: (t[0].clientY + t[1].clientY) / 2 }; }
+  function buildLightbox() {
+    var node = document.createElement('div');
+    node.id = 'lightbox';
+    node.className = 'lightbox';
+    node.setAttribute('role', 'dialog');
+    node.setAttribute('aria-modal', 'true');
+    node.innerHTML = '<div class="lb-top">'
+      + '<span class="lb-title" id="lbTitle"></span>'
+      + '<button class="lb-btn lb-del" type="button" data-act="lightbox:del" aria-label="사진 삭제" title="사진 삭제">🗑</button>'
+      + '<button class="lb-btn lb-close" type="button" data-act="lightbox:close" aria-label="닫기" title="닫기">✕</button>'
+      + '</div>'
+      + '<div class="lb-stage" id="lbStage"><img id="lbImg" src="" alt="가족 사진" draggable="false"></div>'
+      + '<div class="lb-tools">'
+      + '<button class="lb-btn" type="button" data-act="lightbox:zoomOut" aria-label="작게 보기" title="작게">🔍−</button>'
+      + '<button class="lb-btn lb-reset" type="button" data-act="lightbox:reset" aria-label="원래 크기"><span id="lbZoom">1x</span></button>'
+      + '<button class="lb-btn" type="button" data-act="lightbox:zoomIn" aria-label="크게 보기" title="크게">🔍+</button>'
+      + '</div>';
+    document.body.appendChild(node);
+    bindLightbox(node);
+    return node;
+  }
+  function applyLb() {
+    var img = document.getElementById('lbImg');
+    var node = lbNode();
+    if (!img || !node) return;
+    if (lb.scale <= 1.001) { lb.scale = 1; lb.x = 0; lb.y = 0; }
+    var limX = (lb.scale - 1) * window.innerWidth / 2;
+    var limY = (lb.scale - 1) * window.innerHeight / 2;
+    if (lb.x > limX) lb.x = limX;
+    if (lb.x < -limX) lb.x = -limX;
+    if (lb.y > limY) lb.y = limY;
+    if (lb.y < -limY) lb.y = -limY;
+    img.style.transform = lb.scale === 1 ? '' : 'translate3d(' + Math.round(lb.x) + 'px,' + Math.round(lb.y) + 'px,0) scale(' + lb.scale + ')';
+    img.classList.toggle('zoomed', lb.scale > 1.001);
+    node.classList.toggle('is-zoomed', lb.scale > 1.001);
+    var lab = document.getElementById('lbZoom');
+    if (lab) lab.textContent = (Math.round(lb.scale * 10) / 10) + 'x';
+  }
+  function lbScaleTo(next, fx, fy) {
+    next = Math.max(1, Math.min(5, next));
+    if (Math.abs(next - lb.scale) < 0.001) return;
+    var node = lbNode();
+    if (!node) return;
+    var r = node.getBoundingClientRect();
+    var px = (fx == null ? r.left + r.width / 2 : fx) - (r.left + r.width / 2);
+    var py = (fy == null ? r.top + r.height / 2 : fy) - (r.top + r.height / 2);
+    var ratio = next / lb.scale;
+    lb.x = px - ratio * (px - lb.x);
+    lb.y = py - ratio * (py - lb.y);
+    lb.scale = next;
+    applyLb();
+  }
+  function lbToggleZoom(fx, fy) {
+    lbScaleTo(lb.scale > 1.2 ? 1 : 2.2, fx, fy);
+  }
+  function bindLightbox(node) {
+    var stage = node.querySelector('#lbStage');
+    if (!stage) return;
+    stage.addEventListener('pointerdown', function (e) {
+      if (lb.pinch) return;
+      lb.dragging = true;
+      lb.moved = false;
+      lb.startX = e.clientX; lb.startY = e.clientY;
+      lb.ox = lb.x; lb.oy = lb.y;
+    });
+    stage.addEventListener('pointermove', function (e) {
+      if (!lb.dragging || lb.pinch || lb.scale <= 1.001) return;
+      var dx = e.clientX - lb.startX, dy = e.clientY - lb.startY;
+      if (Math.abs(dx) > 3 || Math.abs(dy) > 3) lb.moved = true;
+      lb.x = lb.ox + dx;
+      lb.y = lb.oy + dy;
+      applyLb();
+    });
+    var endDrag = function () { lb.dragging = false; };
+    stage.addEventListener('pointerup', endDrag);
+    stage.addEventListener('pointercancel', endDrag);
+    stage.addEventListener('click', function (e) {
+      if (lb.moved) { lb.moved = false; return; }
+      var now = Date.now();
+      var onImg = e.target && e.target.id === 'lbImg';
+      if (now - lb.lastTap < 340) {
+        lb.lastTap = 0;
+        lbToggleZoom(e.clientX, e.clientY);
+        return;
+      }
+      lb.lastTap = now;
+      if (!onImg && lb.scale <= 1.001) closeLightbox();
+    });
+    stage.addEventListener('wheel', function (e) {
+      e.preventDefault();
+      lbScaleTo(lb.scale * (e.deltaY < 0 ? 1.18 : 1 / 1.18), e.clientX, e.clientY);
+    }, { passive: false });
+    stage.addEventListener('touchstart', function (e) {
+      if (e.touches.length === 2) {
+        lb.pinch = 1;
+        lb.dragging = false;
+        lb.pinchDist = lbDist(e.touches);
+        lb.pinchBase = lb.scale;
+      }
+    }, { passive: true });
+    stage.addEventListener('touchmove', function (e) {
+      if (e.touches.length === 2 && lb.pinch) {
+        if (lb.pinchDist > 0) {
+          var m = lbMid(e.touches);
+          lbScaleTo(lb.pinchBase * (lbDist(e.touches) / lb.pinchDist), m.x, m.y);
+        }
+        if (e.cancelable) e.preventDefault();
+      }
+    }, { passive: false });
+    stage.addEventListener('touchend', function (e) {
+      if (e.touches.length < 2) { lb.pinch = 0; lb.pinchBase = lb.scale; }
+    }, { passive: true });
+  }
+  function openLightbox(id) {
+    var p = findById(state.album, id);
+    if (!p) return;
+    var f = folderById(p.folderId) || { name: '사진첩', emoji: '📸' };
+    var m = memberById(p.member);
+    var node = lbNode() || buildLightbox();
+    var img = document.getElementById('lbImg');
+    img.removeAttribute('data-gh-path');
+    img.removeAttribute('src');
+    if (p.dataUrl) img.src = p.dataUrl;
+    else if (p.path) { if (p.thumb) img.src = p.thumb; img.setAttribute('data-gh-path', p.path); }
+    else if (p.thumb) img.src = p.thumb;
+    img.alt = entryLabel(p) || '가족 사진';
+    document.getElementById('lbTitle').textContent = (entryLabel(p) || '가족 사진') + ' · ' + f.emoji + ' ' + f.name + ' · ' + m.name;
+    lb.open = true; lb.id = id; lb.scale = 1; lb.x = 0; lb.y = 0; lb.lastTap = 0; lb.moved = false;
+    applyLb();
+    node.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    hydrateMedia();
+  }
+  function closeLightbox() {
+    var node = lbNode();
+    if (node) node.classList.remove('open');
+    lb.open = false; lb.id = '';
+    lb.scale = 1; lb.x = 0; lb.y = 0; lb.pinch = 0; lb.dragging = false;
+    applyLb();
+    if (modalRoot && modalRoot.classList.contains('open')) return;
+    document.body.style.overflow = '';
+  }
+  function deleteMediaEntry(id, after) {
+    var p = findById(state.album, id);
+    if (!p) return;
+    var folderId = p.folderId;
+    var isVideo = isVideoEntry(p);
+    askConfirm(isVideo ? '이 동영상을 지울까요?' : '이 사진을 지울까요?', '사진첩에서 사라지고, 저장소의 파일도 함께 정리돼요.', '삭제', function () {
+      var path = p.path;
+      var storeBucket = p.bucket;
+      var storeName = p.object;
+      if (p.objectUrl) { try { URL.revokeObjectURL(p.objectUrl); } catch (e) { } }
+      removeById('album', id);
+      save();
+      closeModal();
+      render();
+      if (path && ghReady()) {
+        ghGetFile(path).then(function (f) {
+          if (f && f.sha) return ghDeleteFile(path, '미디어 삭제 · ' + id, f.sha);
+        }).catch(function () { });
+      }
+      if (storeBucket && storeName) storageDelete(storeBucket, storeName);
+      if (after) after(folderId);
+      toast('지웠어요');
+    });
   }
   function openMediaViewer(id) {
     var p = findById(state.album, id);
     if (!p) return;
     var f = folderById(p.folderId) || { name: '사진첩', emoji: '📸' };
     var m = memberById(p.member);
-    var isVideo = p.kind === 'video';
+    var link = isLinkEntry(p);
+    var isVideo = isVideoEntry(p);
     var body;
-    if (isVideo) {
+    if (link) {
+      body = linkPlayerHtml(p);
+    } else if (isVideo) {
       if (p.objectUrl) {
         body = '<video class="viewer-video" src="' + p.objectUrl + '" poster="' + (p.thumb || '') + '" controls playsinline preload="metadata"></video>';
+      } else if (p.url) {
+        body = '<div class="video-wrap"><video class="viewer-video" src="' + esc(p.url) + '" poster="' + esc(p.thumb || '') + '" controls playsinline preload="metadata"></video></div>';
       } else if (p.path) {
         body = '<div class="video-wrap"><video class="viewer-video" data-gh-path="' + esc(p.path) + '" poster="' + (p.thumb || '') + '" controls playsinline preload="none"></video><span class="video-note" id="videoNote">영상을 불러오는 중…</span></div>';
       } else {
         body = '<div class="video-missing">'
           + (p.thumb ? '<img class="viewer-img" src="' + p.thumb + '" alt="동영상 미리보기">' : '<div class="viewer-img ph-empty">🎞️</div>')
-          + '<span>이 동영상은 올린 화면에서만 재생돼요.<br>가족 공유를 켜면 저장소에 보관돼요.</span></div>';
+          + '<span>이 동영상은 올린 화면에서만 재생돼요.<br>🎬 동영상 올리기로 다시 올리면 가족 모두 볼 수 있어요.</span></div>';
       }
     } else if (p.dataUrl) {
       body = '<img class="viewer-img" src="' + p.dataUrl + '" alt="' + esc(p.caption || '가족 사진') + '">';
@@ -5275,15 +5931,19 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
     } else {
       body = '<div class="viewer-img ph-empty">🔒</div>';
     }
-    openModal('<h3>' + (p.caption ? esc(p.caption) : (isVideo ? '가족 동영상' : '가족 사진')) + '</h3>'
+    openModal('<h3>' + (p.caption || p.title ? esc(p.caption || p.title) : (isVideo ? '가족 동영상' : '가족 사진')) + '</h3>'
       + '<p class="m-sub">' + esc(f.emoji) + ' ' + esc(f.name) + ' · ' + esc(m.name)
       + (p.at ? ' · ' + esc(fmtDateLong(iso(new Date(p.at)))) : '') + '</p>'
       + body
-      + '<p class="ph-meta">' + (p.path
-        ? '🔒 비공개 저장소 · photos/album/' + esc(p.folderId)
-        : (p.localOnly ? (isVideo ? '📱 이번 화면에만 있음' : '📱 이 기기에만 저장됨') : '📱 이 기기에 저장됨'))
+      + '<p class="ph-meta">' + (link
+        ? (p.provider === 'gdrive' ? '📁 구글 드라이브에 올림 · 가족 모두 볼 수 있어요' : '🔗 ' + esc(providerLabel(p)) + ' 링크')
+        : (p.storage === 'firebase' && p.url
+          ? '☁️ Firebase Storage'
+          : (p.path
+            ? '🔒 비공개 저장소 · photos/album/' + esc(p.folderId)
+            : (p.localOnly ? (isVideo ? '📱 이번 화면에만 있음' : '📱 이 기기에만 저장됨') : '📱 이 기기에 저장됨'))))
       + (p.size ? ' · ' + esc(fmtSize(p.size)) : '') + '</p>'
-      + '<div class="modal-actions"><button class="btn ghost" type="button" data-act="modal:close">닫기</button>'
+      + '<div class="modal-actions"><button class="btn ghost" type="button" data-act="media:close" data-folder="' + esc(p.folderId || '') + '">닫기</button>'
       + '<button class="btn danger" type="button" data-act="media:del" data-id="' + p.id + '">삭제</button></div>');
     hydrateMedia();
   }
@@ -5432,6 +6092,8 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       + '<li><b>상단 왼쪽 얼굴</b>을 누르면 이 폰의 주인을 바꿀 수 있어요.</li>'
       + '<li>홈 인사말 옆 <b>✏️</b> 를 누르면 애칭을 바로 바꿔요 (예: 록이님 → 멋쟁이아빠). ⚙️ 설정 → <b>가족 애칭 설정</b>에서 네 명 모두 한 번에 바꿀 수도 있어요.</li>'
       + '<li>아래 <b>5개 탭</b> — 🏠 홈(오늘 요약·날씨·메모) · 🛒 마트(먹고 싶은 거·장보기·영수증·냉장고) · 💬 가족톡 · 💗 아이들(학원·준비물·칭찬 스티커) · 🗓️ 일정(가족 달력·사진첩).</li>'
+      + '<li>사진첩에서 <b>사진을 누르면 화면 꽉 차게 크게</b> 보여요. 🔍+ / 🔍− 로 확대·축소, 두 번 톡톡 누르면 1x↔2.2x, 손가락 두 개로 꼬집어도 돼요. ✕ 로 닫아요.</li>'
+      + '<li>동영상은 <b>🎬 동영상 올리기</b>만 누르면 <b>가족 구글 드라이브에 자동 저장</b>돼요(로그인 필요 없음). 유튜브·구글 드라이브 링크를 붙여넣는 🔗 링크로 추가도 있어요.</li>'
       + '</ul>'
       + '<h4>2. 가족 공유 (GitHub 연결)</h4>'
       + '<ul>'
@@ -5633,6 +6295,19 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       + '<div class="set-row" style="margin-top:6px"><span class="k">가족 기록 실시간</span><span class="v"><span id="hubStatus" class="sync-pill">—</span></span></div>'
       + '<p class="hint" style="margin-top:6px">메모·먹고 싶은 거·장보기·냉장고·일정·학원·준비물·학교·미션·애칭·영수증이 <b>같은 Firebase 주소</b>로 0.5초 안에 모든 폰에 함께 보여요. 사진·동영상 파일은 GitHub 비공개 저장소에만 올라가고, AI 키는 Firebase에 넣지 않아요.</p>'
       + '</div>' : '')
+      + (admin ? '<div class="set-block">'
+      + '<div class="set-block-head"><span class="em">🎬</span><div><b>동영상 올리기</b><small>구글 드라이브 · Firebase Storage</small></div>'
+      + '<span class="sync-pill ' + (driveScript() ? 'ok' : '') + '">' + (driveScript() ? '드라이브 연결됨' : '드라이브 미설정') + '</span></div>'
+      + '<form data-form="storage:save">'
+      + '<div class="field"><label>📁 구글 드라이브 업로드 주소 (Apps Script URL)</label>'
+      + '<input class="input" name="driveUrl" value="' + esc(personal.driveScriptUrl || '') + '" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" spellcheck="false" style="font-size:12.5px"></div>'
+      + '<p class="hint" style="margin-top:7px">아빠 구글 계정으로 만든 <b>Apps Script 웹 앱</b> 주소를 넣어 두면, 엄마·솜이·쭈니 폰은 <b>로그인 없이</b> 동영상을 아빠 드라이브로 바로 올려요. 주소는 이 폰과 <b>가족 비공개 저장소</b>에만 저장되고 공개 Firebase에는 올라가지 않아요.</p>'
+      + '<p class="hint" style="margin-top:5px">Apps Script: <b>배포 → 새 배포 → 웹 앱</b> · 실행: <b>나</b> · 액세스: <b>모든 사용자</b> → 주소 복사. (스크립트 예시는 README에 있어요 · 파일은 아빠 드라이브 「솜이쭈니 가족앨범」 폴더에 저장돼요)</p>'
+      + '<div class="field" style="margin-top:10px"><label>☁️ Firebase Storage 버킷 (드라이브가 없을 때 · 비워 두면 자동)</label>'
+      + '<input class="input" name="bucket" value="' + esc(personal.storageBucket || '') + '" placeholder="' + esc(storageBuckets()[0] || 'somjjuni.firebasestorage.app') + '" autocomplete="off" spellcheck="false" style="font-size:12.5px"></div>'
+      + '<div class="modal-actions" style="margin-top:10px"><button class="btn primary" type="submit">저장</button>'
+      + '<button class="btn ghost" type="button" data-act="storage:test">연결 확인</button></div>'
+      + '</form></div>' : '')
       + '<div class="set-block">'
       + '<div class="set-block-head"><span class="em">👨‍👩‍👧‍👦</span><div><b>우리 가족</b><small>4명이 함께 쓰는 앱</small></div></div>'
       + MEMBERS.map(function (m) {
@@ -5752,9 +6427,10 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
     pendingUrls.forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) { } });
     pendingUrls = [];
   }
-  function onAlbumFiles(input) {
+  function onAlbumFiles(input, mode) {
     var files = Array.prototype.slice.call(input.files || []);
     if (!files.length) return;
+    var video = mode !== 'photo';
     clearPendingUrls();
     pendingMedia = [];
     var big = 0;
@@ -5762,15 +6438,18 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
     files.forEach(function (f) {
       var isImg = /^image\//.test(f.type);
       var isVid = /^video\//.test(f.type);
-      if (!isImg && !isVid) { bad++; return; }
-      if (isVid && f.size > MAX_VIDEO_BYTES) { big++; return; }
+      if (video) {
+        if (!isVid) { bad++; return; }
+        if (f.size > MAX_STORAGE_VIDEO_BYTES) { big++; return; }
+      } else if (!isImg) { bad++; return; }
       pendingMedia.push(f);
     });
-    if (big) toast('동영상은 20MB까지만 담을 수 있어요 (GitHub 저장소 기준)');
-    else if (bad) toast('사진과 동영상만 담을 수 있어요');
-    renderMediaPreview();
+    if (video && files.length > 1) pendingMedia = pendingMedia.slice(0, 1);
+    if (big) toast('영상이 너무 커요 · 조금 짧은 영상이나 유튜브 링크로 담아 주세요');
+    else if (bad) toast(video ? '동영상만 고를 수 있어요' : '사진만 고를 수 있어요');
+    renderMediaPreview(mode);
   }
-  function renderMediaPreview() {
+  function renderMediaPreview(mode) {
     var box = document.getElementById('albumPreview');
     if (!box) return;
     if (!pendingMedia.length) {
@@ -5786,9 +6465,15 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
         : '<img src="' + url + '" alt="' + esc(f.name) + '">';
       return '<div class="pv-tile">' + media + '<span class="pv-name">' + esc(f.name) + '</span></div>';
     }).join('');
+    var note = pendingMedia.length + '개 선택';
+    if (mode !== 'photo') {
+      note += ' · ' + fmtSize(pendingMedia[0].size);
+      if (pendingMedia[0].size > MAX_DRIVE_BYTES && driveScript()) note += ' · 35MB 넘어서 저장소로 올려요';
+      else if (driveScript()) note += ' · 구글 드라이브로 올라가요';
+    }
     box.innerHTML = '<div class="preview-grid">' + tiles + '</div>'
       + (pendingMedia.length > 6 ? '<div class="pv-more">외 ' + (pendingMedia.length - 6) + '개</div>' : '')
-      + '<div class="pv-total">' + pendingMedia.length + '개 선택 · 동영상은 20MB까지</div>';
+      + '<div class="pv-total">' + note + '</div>';
   }
   function videoPoster(url) {
     return new Promise(function (resolve) {
@@ -5852,44 +6537,94 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
     state.album.push(entry);
     persist();
   }
-  async function addVideoFile(file, folderId, caption, member) {
-    var url = URL.createObjectURL(file);
-    var poster = await videoPoster(url);
+  async function addVideoFile(file, folderId, title, member, onProgress) {
     var id = uid();
+    var folderName = (folderById(folderId) || {}).name || '가족 동영상';
+    var poster = '';
+    try {
+      var ourl = URL.createObjectURL(file);
+      poster = await videoPoster(ourl);
+      try { URL.revokeObjectURL(ourl); } catch (e0) { }
+    } catch (e) { poster = ''; }
     var now = Date.now();
     var entry = {
-      id: id, folderId: folderId, kind: 'video', caption: caption, member: member,
+      id: id, folderId: folderId, kind: 'video', caption: title, title: title, member: member,
       at: now, createdAt: now, updatedAt: now, thumb: poster,
-      mime: file.type || 'video/mp4', size: file.size, objectUrl: url
+      mime: file.type || 'video/mp4', size: file.size
     };
-    if (ghReady()) {
+    var errDrive = null;
+    var errStore = null;
+
+    /* 1) 📁 구글 드라이브 (아빠 드라이브 · 가족 폰은 로그인 없이 재생) */
+    if (driveScript() && file.size <= MAX_DRIVE_BYTES) {
+      try {
+        var upD = await driveUpload(file, folderName, onProgress);
+        entry.kind = 'video_link';
+        entry.provider = 'gdrive';
+        entry.videoId = upD.id;
+        entry.fileId = upD.id;
+        entry.embedUrl = upD.embedUrl;
+        entry.url = upD.viewUrl || upD.embedUrl;
+        entry.storage = 'drive';
+      } catch (e1) { errDrive = e1; }
+    }
+    /* 2) ☁️ Firebase Storage (있으면 100MB까지) */
+    if (!entry.provider && !entry.url && file.size <= MAX_STORAGE_VIDEO_BYTES) {
+      try {
+        var upS = await uploadVideoToStorage(file, id, onProgress);
+        entry.url = upS.url;
+        entry.storage = 'firebase';
+        entry.bucket = upS.bucket;
+        entry.object = upS.name;
+      } catch (e2) { errStore = e2; }
+    }
+    /* 3) 🔒 GitHub 비공개 저장소 (작은 영상만 · 예전 방식) */
+    if (!entry.url && !entry.path && ghReady() && file.size <= MAX_VIDEO_BYTES) {
       try {
         var dataUrl = await readFileAsDataUrl(file);
         entry.path = await ghUploadMedia('video', folderId, dataUrl, id, extForFile(file));
-      } catch (e) {
-        entry.localOnly = true;
+        entry.storage = 'github';
+      } catch (e3) { }
+    }
+    if (!entry.url && !entry.path) {
+      var msg;
+      if (driveScript() && file.size > MAX_DRIVE_BYTES) {
+        msg = '영상이 너무 커서 한 번에 올리지 못했어요 · 조금 짧은 영상이나 유튜브(일부공개) 링크로 담아 주세요';
+      } else if (driveScript()) {
+        msg = driveErrMsg(errDrive);
+      } else if (errStore) {
+        msg = storageErrMsg(errStore) + ' · 아빠에게 /admin → 📁 구글 드라이브 업로드 주소를 부탁해요';
+      } else {
+        msg = '아빠에게 부탁해요 · /admin(관리자 설정) → 📁 구글 드라이브 업로드 주소(Apps Script)를 넣으면 동영상이 드라이브에 자동 저장돼요';
       }
-    } else {
-      entry.localOnly = true;
+      var err = new Error(msg);
+      err.friendly = msg;
+      throw err;
     }
     state.album.push(entry);
-    persist();
+    save();
+    return entry;
   }
-  async function processMediaFiles(files, folderId, caption, member) {
-    var ok = 0, fail = 0, localOnly = 0;
+  async function processMediaFiles(files, folderId, title, member, onProgress) {
+    var ok = 0, fail = 0, errors = [], last = null;
     for (var i = 0; i < files.length; i++) {
       var f = files[i];
       try {
-        if (/^video\//.test(f.type)) await addVideoFile(f, folderId, caption, member);
-        else await addPhotoFile(f, folderId, caption, member);
+        if (/^video\//.test(f.type)) {
+          /* eslint-disable no-loop-func */
+          last = await addVideoFile(f, folderId, title, member, (function (idx) {
+            return function (pct) { if (onProgress) onProgress(pct, idx, files.length); };
+          })(i));
+        } else {
+          await addPhotoFile(f, folderId, title, member);
+        }
         ok++;
-        var last = state.album[state.album.length - 1];
-        if (last && last.localOnly) localOnly++;
       } catch (e) {
         fail++;
+        errors.push(e);
       }
     }
-    return { ok: ok, fail: fail, localOnly: localOnly };
+    return { ok: ok, fail: fail, errors: errors, last: last };
   }
   var ACTIONS = {
     'tab:switch': function (el) {
@@ -6137,8 +6872,23 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       openFolderModal(el.getAttribute('data-id'));
     },
     'album:uploadStart': function (el) {
-      openMediaUpload(el.getAttribute('data-folder'));
+      openMediaUpload(el.getAttribute('data-folder'), 'video');
     },
+    'album:uploadPhoto': function (el) {
+      openMediaUpload(el.getAttribute('data-folder'), 'photo');
+    },
+    'album:linkAdd': function (el) {
+      openVideoLinkModal(el.getAttribute('data-folder'));
+    },
+    'media:external': function (el) {
+      openExternal(el.getAttribute('data-url'));
+    },
+    'media:close': function (el) {
+      var fid = el.getAttribute('data-folder');
+      closeModal();
+      if (fid && folderById(fid)) openFolderModal(fid);
+    },
+    'storage:test': function () { testStorage(); },
     'album:folderDel': function (el) {
       var id = el.getAttribute('data-id');
       var f = folderById(id);
@@ -6159,28 +6909,23 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       });
     },
     'media:open': function (el) {
-      openMediaViewer(el.getAttribute('data-id'));
+      var mid = el.getAttribute('data-id');
+      var item = findById(state.album, mid);
+      if (item && !isVideoEntry(item)) { openLightbox(mid); return; }
+      openMediaViewer(mid);
+    },
+    'lightbox:close': function () { closeLightbox(); },
+    'lightbox:zoomIn': function () { lbScaleTo(lb.scale * 1.5); },
+    'lightbox:zoomOut': function () { lbScaleTo(lb.scale / 1.5); },
+    'lightbox:reset': function () { lbScaleTo(1); },
+    'lightbox:del': function () {
+      var lid = lb.id;
+      closeLightbox();
+      deleteMediaEntry(lid, function (fid) { if (folderById(fid)) openFolderModal(fid); });
     },
     'media:del': function (el) {
-      var id = el.getAttribute('data-id');
-      var p = findById(state.album, id);
-      if (!p) return;
-      var folderId = p.folderId;
-      var isVideo = p.kind === 'video';
-      askConfirm(isVideo ? '이 동영상을 지울까요?' : '이 사진을 지울까요?', '사진첩에서 사라지고, 저장소의 파일도 함께 정리돼요.', '삭제', function () {
-        var path = p.path;
-        if (p.objectUrl) { try { URL.revokeObjectURL(p.objectUrl); } catch (e) { } }
-        removeById('album', id);
-        save();
-        closeModal();
-        render();
-        if (path && ghReady()) {
-          ghGetFile(path).then(function (f) {
-            if (f && f.sha) return ghDeleteFile(path, '미디어 삭제 · ' + id, f.sha);
-          }).catch(function () { });
-        }
+      deleteMediaEntry(el.getAttribute('data-id'), function (folderId) {
         if (folderById(folderId)) openFolderModal(folderId);
-        toast('지웠어요');
       });
     },
     'settings:open': function () { openSettings(); },
@@ -6693,23 +7438,76 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
     }
     if (kind === 'media:upload') {
       var folderId = form.getAttribute('data-folder') || 'f_daily';
-      var caption = String(fd.get('caption') || '').trim();
-      var mem = String(fd.get('member') || 'mom');
+      var mode = form.getAttribute('data-mode') || 'photo';
+      var caption = String(fd.get('title') || fd.get('caption') || '').trim();
+      var mem = String(fd.get('member') || meId());
       var files = pendingMedia.slice();
-      if (!files.length) { toast('사진이나 동영상을 먼저 골라 주세요'); return; }
+      if (!files.length) { toast(mode === 'video' ? '동영상을 먼저 골라 주세요' : '사진을 먼저 골라 주세요'); return; }
       var submitBtn = form.querySelector('button[type=submit]');
+      var progBox = document.getElementById('uploadProgress');
       if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = '올리는 중…'; }
-      processMediaFiles(files, folderId, files.length === 1 ? caption : '', mem).then(function (res) {
+      if (progBox) progBox.hidden = false;
+      var paintPct = function (pct) {
+        var bar = document.getElementById('albumBar');
+        var lab = document.getElementById('albumPct');
+        var v = Number(pct);
+        if (bar) {
+          bar.classList.toggle('indet', v < 0);
+          bar.style.width = v < 0 ? '100%' : Math.max(0, Math.min(100, v)) + '%';
+        }
+        if (lab) lab.textContent = v < 0 ? '올리는 중' : Math.max(0, Math.min(100, v)) + '%';
+        if (submitBtn) submitBtn.textContent = v < 0 ? '올리는 중…' : '올리는 중… ' + Math.max(0, Math.min(100, v)) + '%';
+      };
+      processMediaFiles(files, folderId, files.length === 1 ? caption : '', mem, paintPct).then(function (res) {
         save();
         closeModal();
         render();
         if (folderById(folderId)) openFolderModal(folderId);
         if (res.ok) {
-          toast(res.ok + '개를 담았어요 ' + (res.localOnly ? '· 동영상은 가족 공유를 켜면 저장돼요' : '📸'));
+          if (res.last && res.last.storage === 'github') toast('동영상을 GitHub 비공개 저장소에 올렸어요 · 큰 영상은 아빠 드라이브(Apps Script)로 올려 주세요');
+          else if (res.last && res.last.provider === 'gdrive') toast('동영상을 구글 드라이브에 올렸어요 📁 가족 모두 바로 볼 수 있어요');
+          else toast(res.ok + '개를 담았어요 ' + (mode === 'video' ? '🎬' : '📸'));
         } else {
-          toast('담지 못했어요. 다른 파일로 해보세요');
+          toast((res.errors[0] && res.errors[0].friendly) || '담지 못했어요. 다른 파일로 해보세요');
         }
       });
+      return;
+    }
+    if (kind === 'album:linkSave') {
+      var lfid = form.getAttribute('data-folder') || 'f_daily';
+      var parsed = parseMediaLink(fd.get('url'));
+      if (!parsed.ok) { toast(linkErrMsg(parsed)); return; }
+      var ltitle = String(fd.get('title') || '').trim();
+      var lmem = String(fd.get('member') || meId());
+      var dup = state.album.some(function (x) { return x.folderId === lfid && x.kind === 'video_link' && x.url === parsed.url; });
+      if (dup) { toast('이미 이 폴더에 담은 링크예요'); return; }
+      var lnow = Date.now();
+      var lentry = {
+        id: uid(), folderId: lfid, kind: 'video_link',
+        provider: parsed.provider, url: parsed.url,
+        videoId: parsed.videoId || '', fileId: parsed.fileId || '',
+        vertical: !!parsed.vertical,
+        caption: ltitle, title: ltitle, member: lmem,
+        at: lnow, createdAt: lnow, updatedAt: lnow, thumb: ''
+      };
+      state.album.push(lentry);
+      save();
+      closeModal();
+      render();
+      if (folderById(lfid)) openFolderModal(lfid);
+      toast(parsed.provider === 'youtube' ? '유튜브 동영상을 담았어요 ▶' : parsed.provider === 'drive' ? '드라이브 동영상을 담았어요 🎬' : '동영상 링크를 담았어요 🔗');
+      return;
+    }
+    if (kind === 'storage:save') {
+      personal.driveScriptUrl = String(fd.get('driveUrl') || '').trim();
+      personal.driveScriptAt = Date.now();
+      personal.sharedDriveScriptUrl = personal.driveScriptUrl;
+      personal.sharedDriveScriptAt = personal.driveScriptAt;
+      personal.storageBucket = String(fd.get('bucket') || '').trim();
+      savePersonal();
+      scheduleSync();
+      openSettings();
+      toast(personal.driveScriptUrl ? '구글 드라이브 업로드 주소를 저장했어요 📁' : '구글 드라이브 주소를 비웠어요 · Firebase Storage로 올라가요');
       return;
     }
   }
@@ -6781,9 +7579,16 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       return;
     }
     if (ch === 'album:file') {
-      onAlbumFiles(t);
+      onAlbumFiles(t, t.getAttribute('data-mode') || 'photo');
       t.value = '';
     }
+  });
+
+  /* 🔗 링크 입력하는 동안 바로 미리보기 */
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+    if (!t || !t.getAttribute) return;
+    if (t.getAttribute('data-input') === 'album:link') paintLinkPreview(t.value);
   });
 
   document.addEventListener('click', function (e) {
@@ -6794,7 +7599,9 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
   });
 
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') closeModal();
+    if (e.key !== 'Escape') return;
+    if (lb.open) { closeLightbox(); return; }
+    closeModal();
   });
 
   /* ===================== 시작 ===================== */
@@ -6825,6 +7632,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       if (isConnected()) syncNow({ silent: true });
     });
     document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible' && (state.settings.tab || 'home') === 'chat') chatMarkSeen();
       if (document.visibilityState === 'visible' && isConnected()) {
         var g = state.github;
         if (!g.lastSync || Date.now() - g.lastSync > 60000) syncNow({ silent: true });

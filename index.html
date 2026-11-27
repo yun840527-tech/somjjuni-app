@@ -467,6 +467,34 @@ select.input{appearance:none;background-image:url("data:image/svg+xml;charset=ut
 .upload b{display:block;font-size:15.5px;margin-top:7px;letter-spacing:-.2px}
 .upload span{display:block;font-size:12.5px;color:var(--ink-3);margin-top:5px;line-height:1.5}
 .upload.compact{padding:18px}
+
+/* ---------- 📷 영수증 빨리 찍기 (마트 탭 상단) ---------- */
+.rq-card{display:flex;flex-direction:column;gap:8px;margin:12px 0 0}
+.rq-cam,.rq-alb{
+  display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;
+  border-radius:18px;padding:13px 14px;cursor:pointer;text-align:left;
+  transition:transform .14s ease,box-shadow .14s ease;
+}
+.rq-cam:active,.rq-alb:active{transform:scale(.985)}
+.rq-cam{background:linear-gradient(135deg,#FFE7D6,#FFD9E6);border:1px solid #FFD3BE;box-shadow:0 8px 18px -14px rgba(196,110,80,.95)}
+.rq-alb{background:var(--surface,#FFFBF6);border:1.4px dashed #EFD8C6;padding:10px 14px}
+.rq-em{font-size:23px;line-height:1;flex:0 0 auto}
+.rq-tx{display:flex;flex-direction:column;min-width:0;flex:1}
+.rq-tx b{font-size:15px;font-weight:800;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rq-cam .rq-tx b{color:#A9502B;font-size:16px}
+.rq-tx small{font-size:11.5px;font-weight:700;color:#A2806C;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rq-alb .rq-em{font-size:18px}
+.rq-alb .rq-tx b{font-size:13.5px;color:var(--ink-2)}
+.rq-go{flex:0 0 auto;font-size:15px;color:#C08A6C;font-weight:800}
+
+@media (max-width:360px){
+  .card{padding:16px}
+  .seg button{padding:11px 4px;font-size:13.5px}
+  .week-list .wday{gap:8px}
+  .week-list .wday .d{width:32px;height:32px;font-size:12.5px}
+  .cls{font-size:12.5px;padding:5px 9px;gap:5px}
+  .cls .t{font-size:11px}
+}
 .receipt-photo{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--line)}
 .receipt-photo img{width:100%;max-height:260px;object-fit:cover;background:var(--surface,#FAF3EA)}
 .receipt-photo .ph-bar{position:absolute;inset:auto 0 0 0;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:9px 11px;background:linear-gradient(transparent,rgba(40,25,18,.55))}
@@ -551,24 +579,24 @@ select.input{appearance:none;background-image:url("data:image/svg+xml;charset=ut
 .kid-hero .stat span{font-size:12px;font-weight:800;background:rgba(255,255,255,.78);border-radius:9px;padding:4px 9px;color:#6E5C80}
 
 .week-list{display:flex;flex-direction:column;gap:0}
-.wday{display:flex;gap:11px;padding:11px 0;border-top:1px dashed var(--line);align-items:flex-start}
-.wday:first-child{border-top:0}
-.wday .d{
+.week-list .wday{display:flex;gap:11px;padding:11px 0;border-top:1px dashed var(--line);align-items:flex-start;width:100%}
+.week-list .wday:first-child{border-top:0}
+.week-list .wday .d{
   flex:0 0 auto;width:36px;height:36px;border-radius:12px;
   display:grid;place-items:center;font-size:13.5px;font-weight:800;
   background:var(--surface,#F8F1E9);color:var(--ink-3);
 }
-.wday.today .d{background:var(--peach);color:#A9502B}
-.wday .classes{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:7px;padding-top:3px}
+.week-list .wday.today .d{background:var(--peach);color:#A9502B}
+.week-list .wday .classes{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:7px;padding-top:3px}
 .cls{
-  display:inline-flex;align-items:center;gap:6px;
+  display:inline-flex;align-items:center;gap:6px;max-width:100%;
   background:var(--surface,#FCF4EC);border:1px solid #F5E7DA;border-radius:12px;
   padding:6px 10px;font-size:13px;font-weight:700;color:var(--ink-2);
 }
-.cls b{font-weight:800;color:var(--ink)}
-.cls .t{font-size:11.5px;color:var(--ink-3);font-weight:700}
-.cls .x{border:0;background:none;color:#C6AC9D;font-size:13px;padding:0 0 0 3px}
-.wday .none{font-size:12.5px;color:#C7B6AA;padding-top:9px;font-weight:700}
+.cls b{font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.cls .t{font-size:11.5px;color:var(--ink-3);font-weight:700;white-space:nowrap;flex:0 0 auto}
+.cls .x{border:0;background:none;color:#C6AC9D;font-size:13px;padding:0 0 0 3px;flex:0 0 auto}
+.week-list .wday .none{font-size:12.5px;color:#C7B6AA;padding-top:9px;font-weight:700}
 
 .mini-list{display:flex;flex-direction:column}
 .mini-item{display:flex;align-items:flex-start;gap:10px;padding:12px 0;border-top:1px dashed var(--line)}
@@ -1123,12 +1151,12 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
 .wk-head span{font-size:10.5px;font-weight:700;color:#AC8E78}
 .wk-strip{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;padding-bottom:1px}
 .wk-strip::-webkit-scrollbar{display:none}
-.wday{
+.wk-day{
   flex:0 0 auto;width:55px;display:flex;flex-direction:column;align-items:center;gap:1px;
   padding:7px 2px 6px;border-radius:14px;background:rgba(255,255,255,.8);
   border:1px solid rgba(255,255,255,.95);scroll-snap-align:start;
 }
-.wday.now{background:linear-gradient(165deg,#FFE6D2,#FFD8E2);border-color:#FFE9DC;box-shadow:0 7px 14px -12px rgba(200,120,90,.9)}
+.wk-day.now{background:linear-gradient(165deg,#FFE6D2,#FFD8E2);border-color:#FFE9DC;box-shadow:0 7px 14px -12px rgba(200,120,90,.9)}
 .wd-d{font-size:10.5px;font-weight:800;color:#6E5445;letter-spacing:-.2px}
 .wd-w{font-size:9px;font-weight:700;color:#AC8E78}
 .wd-i{font-size:18px;line-height:1.2;margin:1px 0}
@@ -1329,6 +1357,22 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       ]
     }
   ];
+
+  // 처음 설치할 때 넣어 두던 예시(가짜) 자료 서명. 이제는 자동으로 넣지 않고
+  // 관리자 모드의 '샘플 데이터 다시 넣기'에서만 쓰며, '가짜 일정 지우기'는 아래 서명과
+  // 똑같은 것만 골라 지운다(직접 추가한 기록은 건드리지 않는다).
+  var SAMPLE_SIGS = {
+    wishlist: [['jjuni', '딸기'], ['somi', '마라탕 밀키트'], ['dad', '삼겹살'], ['jjuni', '초코우유'], ['mom', '생크림 케이크']],
+    shopping: [['대파', '1단'], ['계란', '10구'], ['두부', '1모'], ['돼지고기', '500g'], ['양파', '2개'], ['김치', '1통']],
+    prep: [['somi', '수학 문제집'], ['somi', '영어 단어장'], ['somi', '체육복'], ['somi', '미술 도화지'],
+      ['jjuni', '리코더'], ['jjuni', '알림장'], ['jjuni', '실내화'], ['jjuni', '줄넘기'], ['jjuni', '물통']],
+    academy: [['somi', '영어학원'], ['somi', '수학학원'], ['somi', '피아노'],
+      ['jjuni', '태권도'], ['jjuni', '피아노'], ['jjuni', '미술']],
+    school: [['somi', '2학기 기말고사'], ['somi', '현장 체험학습'], ['jjuni', '과학관 현장학습'],
+      ['jjuni', '받아쓰기 급수 시험'], ['jjuni', '학부모 공개수업']],
+    events: ['가족 저녁 삼겹살', '솜이 기말 대비 보충수업', '쭈니 태권도 승품심사',
+      '엄마 미용실', '가족 나들이 · 눈썰매장', '아빠 회식', '할머니 생신']
+  };
 
   var RECIPES = [
     {
@@ -1682,6 +1726,36 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       { emoji: '🧸', title: '장난감 정리하기' }
     ]
   };
+  function isSampleItem(kind, it) {
+    if (!it) return false;
+    var sigs = SAMPLE_SIGS[kind];
+    if (!sigs) return false;
+    var name = String(it.text || it.title || '').trim();
+    if (kind === 'events') return sigs.indexOf(name) >= 0;
+    return sigs.some(function (s) {
+      if (kind === 'wishlist') return it.member === s[0] && name === s[1];
+      if (kind === 'shopping') return name === s[0] && String(it.qty || '').trim() === s[1];
+      return it.kid === s[0] && name === s[1];
+    });
+  }
+  function clearSampleData() {
+    var n = 0;
+    if (!state.deleted || typeof state.deleted !== 'object') state.deleted = {};
+    ['wishlist', 'shopping', 'prep', 'academy', 'school', 'events'].forEach(function (k) {
+      var keep = [];
+      (state[k] || []).forEach(function (it) {
+        if (isSampleItem(k, it)) {
+          n++;
+          state.deleted[it.id] = Date.now();
+        } else {
+          keep.push(it);
+        }
+      });
+      state[k] = keep;
+    });
+    if (state.receipt && state.receipt.source === 'sample') state.receipt = null;
+    return n;
+  }
   function ensureFamilyExtras() {
     if (!Array.isArray(state.fridge)) state.fridge = [];
     if (!Array.isArray(state.notes)) state.notes = [];
@@ -1900,7 +1974,8 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       if (raw) loaded = JSON.parse(raw);
     } catch (e) { loaded = null; }
     if (!loaded || !loaded.settings) {
-      state = seedState();
+      // 새 기기는 빈 기록으로 시작한다(예시 일정·장보기·학원을 넣지 않음).
+      state = blankState();
       ensureFamilyExtras();
       persist();
       return;
@@ -2885,7 +2960,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       var big = daysAway === 0 ? '오늘' : daysAway === 1 ? '내일' : (dt.getMonth() + 1) + '/' + dt.getDate();
       var wi = weatherInfo(d.code, true);
       var pop = Number(d.pop) || 0;
-      return '<div class="wday' + (daysAway === 0 ? ' now' : '') + '">'
+      return '<div class="wk-day' + (daysAway === 0 ? ' now' : '') + '">'
         + '<span class="wd-d">' + esc(big) + '</span>'
         + '<span class="wd-w">' + WD[dt.getDay()] + '</span>'
         + '<span class="wd-i" aria-hidden="true">' + wi.emoji + '</span>'
@@ -3535,10 +3610,29 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
     var seg = '<div class="seg" role="tablist">'
       + '<button type="button" class="' + (t === 'wish' ? 'on' : '') + '" data-act="mart:tab" data-v="wish">먹고 싶은 거</button>'
       + '<button type="button" class="' + (t === 'shop' ? 'on' : '') + '" data-act="mart:tab" data-v="shop">장보기</button>'
-      + '<button type="button" class="' + (t === 'receipt' ? 'on' : '') + '" data-act="mart:tab" data-v="receipt">요리 추천</button>'
+      + '<button type="button" class="' + (t === 'receipt' ? 'on' : '') + '" data-act="mart:tab" data-v="receipt">영수증</button>'
       + '</div>';
+    var quick = t === 'receipt' ? '' : receiptCaptureHtml('Top');
     var body = t === 'shop' ? viewShop() : (t === 'receipt' ? viewReceipt() : viewWish());
-    return '<div class="view">' + seg + body + '</div>';
+    return '<div class="view">' + quick + seg + body + '</div>';
+  }
+
+  // 📷 카메라로 바로 찍기 + 🖼️ 앨범에서 고르기 (안드로이드 크롬·웹뷰 공통)
+  function receiptCaptureHtml(where) {
+    return '<div class="rq-card" data-rq="' + where + '">'
+      + '<label class="rq-cam">'
+      + '<span class="rq-em" aria-hidden="true">📷</span>'
+      + '<span class="rq-tx"><b>영수증 사진 찍기</b><small>카메라로 찍으면 재료를 읽어 드려요</small></span>'
+      + '<span class="rq-go" aria-hidden="true">›</span>'
+      + '<input id="receiptCam' + where + '" type="file" accept="image/*" capture="environment" data-change="receipt:photo" hidden>'
+      + '</label>'
+      + '<label class="rq-alb">'
+      + '<span class="rq-em" aria-hidden="true">🖼️</span>'
+      + '<span class="rq-tx"><b>앨범에서 고르기</b><small>찍어 둔 영수증 사진을 고를 수 있어요</small></span>'
+      + '<span class="rq-go" aria-hidden="true">›</span>'
+      + '<input id="receiptAlb' + where + '" type="file" accept="image/*" data-change="receipt:photo" hidden>'
+      + '</label>'
+      + '</div>';
   }
 
   function viewWish() {
@@ -3623,13 +3717,11 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
         ? '<img src="' + r.photo + '" alt="영수증 사진">'
         : '<img data-gh-path="' + esc(r.photoPath) + '" alt="영수증 사진">';
       photoBox = '<div class="receipt-photo">' + img
-        + '<div class="ph-bar"><span>영수증 사진</span><button type="button" data-act="receipt:photoDel">지우기</button></div></div>';
+        + '<div class="ph-bar"><span>영수증 사진</span><button type="button" data-act="receipt:photoDel">지우기</button></div></div>'
+        + receiptCaptureHtml('Side');
     } else {
-      photoBox = '<label class="upload" for="receiptFile">'
-        + '<div class="up-emoji">📷</div><b>영수증 사진 올리기</b>'
-        + '<span>사진은 이 기기에만 저장돼요 · 공유를 켜면 저장소에도 올라가요</span>'
-        + '<input id="receiptFile" type="file" accept="image/*" data-change="receipt:photo" hidden>'
-        + '</label>';
+      photoBox = '<p class="mini-note" style="margin:0 0 2px">영수증을 카메라로 찍거나 앨범에서 고르면, 사진을 보며 재료를 담을 수 있어요.</p>'
+        + receiptCaptureHtml('Side');
     }
 
     var items = (r && r.items) ? r.items : [];
@@ -4819,8 +4911,10 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       + '</div>';
     var dataBlock = '<div class="set-block">'
       + '<div class="set-block-head"><span class="em">🧺</span><div><b>데이터</b><small>이 기기에 저장되는 기록</small></div></div>'
-      + '<button class="btn ghost sm wide" type="button" data-act="settings:seed">샘플 데이터 다시 넣기</button>'
-      + '<button class="btn danger sm wide" type="button" data-act="settings:reset">모든 데이터 지우기</button>'
+      + '<button class="btn ghost sm wide" type="button" data-act="settings:clearSample">가짜 샘플 일정 지우기</button>'
+      + '<button class="btn ghost sm wide" type="button" data-act="settings:seed" style="margin-top:6px">샘플 데이터 다시 넣기</button>'
+      + '<button class="btn danger sm wide" type="button" data-act="settings:reset" style="margin-top:6px">모든 데이터 지우기</button>'
+      + '<p class="hint" style="margin-top:6px">처음 앱에 들어 있던 예시 학원·학교·준비물·장보기·일정만 골라 지우고, 직접 추가한 기록은 그대로 두어요.</p>'
       + '</div>';
     openModal('<h3>🏡 우리 가족 설정</h3><p class="m-sub">' + (admin ? '가족 공유와 앱 정보를 여기서 관리해요.' : '이 폰의 꾸미기와 알림을 여기서 바꿔요.') + '</p>'
       + adminBadgeHtml()
@@ -5553,6 +5647,15 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       savePersonal();
       openSettings();
       toast('기본 테마로 돌아왔어요 🍑');
+    },
+    'settings:clearSample': function () {
+      askConfirm('가짜 샘플 일정을 지울까요?', '처음에 들어 있던 예시 학원·학교·준비물·장보기·일정만 지우고, 직접 추가한 기록은 그대로 두어요. (사진·냉장고·메모·애칭·기분은 건드리지 않아요)', '지우기', function () {
+        var n = clearSampleData();
+        save();
+        closeModal();
+        render();
+        toast(n ? '샘플 ' + n + '개를 지웠어요 🧹' : '지울 샘플 일정이 없어요');
+      });
     },
     'settings:seed': function () {
       askConfirm('샘플 데이터로 다시 채울까요?', '지금 기록은 사라지고 예시 가족 데이터로 바뀌어요. (가족 공유 설정은 그대로)', '다시 채우기', function () {

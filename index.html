@@ -3702,7 +3702,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
     if (canRepaint()) render();
     if (!initial && remote && remote.album) setTimeout(function () { hydrateMedia(); }, 80);
   }
-  function hubApplyPath(path, data) {
+  function hubApplyPath(path, data, quiet) {
     var parts = String(path).split('/').filter(Boolean);
     var top = parts[0];
     if (!top) return;
@@ -3754,6 +3754,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       if (hubSent) hubSent[hit.key][id] = hubStamp(data) || 1;
       if (hit.key === 'album' && canRepaint()) setTimeout(function () { hydrateMedia(); }, 80);
     }
+    if (quiet) return;
     persist();
     if (canRepaint()) render();
   }
@@ -3768,7 +3769,12 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       if (path === '/' || path === '') {
         if (isPatch) {
           var body = d.data && typeof d.data === 'object' ? d.data : {};
-          Object.keys(body).forEach(function (p) { hubApplyPath(p, body[p]); });
+          Object.keys(body).forEach(function (p) { hubApplyPath(p, body[p], true); });
+          persist();
+          if (canRepaint()) render();
+          if (body && Object.keys(body).some(function (p) { return /^albumItems\//.test(p); })) {
+            setTimeout(function () { hydrateMedia(); }, 80);
+          }
         } else if (d.data && typeof d.data === 'object') {
           hubApplyRoot(d.data, false);
         }

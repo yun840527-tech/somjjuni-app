@@ -197,7 +197,7 @@ img{display:block;max-width:100%}
 /* v1.7.12 — 두 줄로 압축: ① 인사·이름·🌷·✏️  ② 다이어리·준비물·장보기 */
 .greet{padding:2px 4px 11px}
 .greet .hi{font-size:13.5px;color:var(--ink-3);font-weight:800;letter-spacing:.1px}
-.greet h2{font-size:clamp(20px,6.1vw,25px);letter-spacing:-.9px;line-height:1.25;font-weight:800;display:flex;align-items:center;flex-wrap:wrap;column-gap:4px;white-space:nowrap}
+.greet h2{font-size:clamp(20px,6.1vw,25px);letter-spacing:-.9px;line-height:1.25;font-weight:800;display:flex;align-items:center;flex-wrap:nowrap;column-gap:4px;white-space:nowrap}
 .greet h2 .g-hello{color:var(--ink-2)}
 .greet h2 b{color:var(--accent-ink,var(--peach-ink))}
 .greet h2 .g-flower{font-size:.92em;line-height:1}
@@ -7509,6 +7509,22 @@ body.theme-dark .nick-edit{background:var(--btn-bg);color:var(--ink-2)}
   }
 
   /* ===================== 렌더 ===================== */
+  /* v1.7.12 — 애칭이 길어도 인사말이 두 줄로 넘어가지 않게 글자를 살짝씩 줄여 한 줄에 맞춰요 */
+  function fitGreet() {
+    var h2 = document.querySelector('.greet h2');
+    if (!h2) return;
+    h2.style.fontSize = '';
+    var avail = h2.clientWidth;
+    if (!avail) return;
+    var size = parseFloat(getComputedStyle(h2).fontSize) || 22;
+    var guard = 0;
+    while (h2.scrollWidth > avail + 1 && size > 13.5 && guard++ < 40) {
+      size -= 0.4;
+      h2.style.fontSize = size + 'px';
+    }
+  }
+  window.addEventListener('resize', fitGreet);
+
   function render() {
     livingStop();
     var tab = state.settings.tab || 'home';
@@ -7523,6 +7539,7 @@ body.theme-dark .nick-edit{background:var(--btn-bg);color:var(--ink-2)}
     else html = viewHome();
     screen.innerHTML = html;
     screen.classList.toggle('chat-mode', tab === 'chat');
+    fitGreet();
     currentTab = tab;
     screen.scrollTop = scrollMem[tab] || 0;
     $$('.tab').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-tab') === tab); });

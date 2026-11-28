@@ -1648,7 +1648,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
   var APP_KEY = 'familyApp.v2';
   var WKEY = 'familyApp.weather.v2.';
   var GH_API = 'https://api.github.com';
-  var APP_VERSION = '1.7.9';
+  var APP_VERSION = '1.7.10';
   var ADMIN_KEY = 'somjjuni_admin';            /* 관리자 모드 표시 (탭 단위) */
   var LOCK_KEY = 'somjjuni_profile_locked';    /* 이 기기의 주인 (한 명) */
   var ADMIN_TAPS = 0;                          /* 앱(웹뷰)에서 숨은 관리자 입구 */
@@ -2060,18 +2060,6 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       { id: 'f_kids', name: '솜이·쭈니', emoji: '👧🧒', createdAt: 0, updatedAt: 0 }
     ];
   }
-  var DEFAULT_MISSIONS = {
-    somi: [
-      { emoji: '📚', title: '숙제 다 하고 스스로 확인하기' },
-      { emoji: '🎒', title: '준비물 스스로 챙기기' },
-      { emoji: '🧺', title: '방 정리하고 빨래통에 넣기' }
-    ],
-    jjuni: [
-      { emoji: '✏️', title: '받어쓰기 1장 하기' },
-      { emoji: '🎒', title: '준비물 스스로 챙기기' },
-      { emoji: '🧸', title: '장난감 정리하기' }
-    ]
-  };
   function isSampleItem(kind, it) {
     if (!it) return false;
     var sigs = SAMPLE_SIGS[kind];
@@ -2102,34 +2090,16 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
     if (state.receipt && state.receipt.source === 'sample') state.receipt = null;
     return n;
   }
+  /* v1.7.10 — 새 폰에 칭찬 미션·보상을 저절로 채우지 않아요.
+     (전에는 처음 켠 폰마다 'm_somi_0..2' 같은 예시 미션이 생겨 다른 폰 알림까지 울렸어요)
+     가족이 직접 넣은 것만 남기고, 미션 보드는 비어 있으면 그대로 비어 있어요. */
   function ensureFamilyExtras() {
     if (!Array.isArray(state.fridge)) state.fridge = [];
     if (!Array.isArray(state.notes)) state.notes = [];
     if (!Array.isArray(state.missions)) state.missions = [];
     if (!Array.isArray(state.rewards)) state.rewards = [];
-    // 처음 한 번, 우리 가족 기본 미션/보상을 넣어 둔다 (가족끼리 함께 보는 값)
     if (state.extrasSeeded) return;
     state.extrasSeeded = true;
-    if (!state.missions.length) {
-      var t = Date.now();
-      KIDS.forEach(function (kid) {
-        (DEFAULT_MISSIONS[kid] || []).forEach(function (m, i) {
-          state.missions.push({
-            id: 'm_' + kid + '_' + i, kid: kid, title: m.title, emoji: m.emoji, done: false,
-            at: t, createdAt: t, updatedAt: t
-          });
-        });
-      });
-    }
-    if (!state.rewards.length) {
-      var t2 = Date.now();
-      KIDS.forEach(function (kid) {
-        state.rewards.push({
-          id: kid, kid: kid, goal: 10, label: kid === 'somi' ? '주말 간식 쿠폰' : '주말 소원권',
-          at: t2, createdAt: t2, updatedAt: t2
-        });
-      });
-    }
     // 영수증 재료 → 냉장고 (예전 데이터도 이어지게)
     if (state.receipt && state.receipt.items) {
       state.receipt.items.forEach(function (it) {
@@ -8195,8 +8165,24 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       + notifToggleRow('plan', '🎒 오늘 학원·일정', '학원 시간표와 가족 일정을 미리 알려드려요', 'planTime')
       + notifToggleRow('news', '🍓 가족 새 소식', '다른 폰에서 담은 먹고 싶은 거·사진·일정을 알려드려요')
       + '<button class="btn primary sm wide" type="button" data-act="notif:test" style="margin-top:11px">🔔 테스트 알림 보내기</button>'
+      + barBadgeHtml()
       + '<p class="hint" style="margin-top:7px">알림을 켜면 폰이 알림 권한을 물어봐요. 앱을 완전히 꺼 두어도 알림은 도착해요.</p>'
       + '</div>';
+  }
+  /* ---------- 알림바·아이콘 점 테스트 / 배터리 제한 (안드로이드 앱에서만) ---------- */
+  function nativeNotif() {
+    var n = window.SomjjuniNative;
+    return (n && typeof n.testNotification === 'function') ? n : null;
+  }
+  function barBadgeHtml() {
+    if (!nativeNotif()) {
+      return '<p class="hint" style="margin-top:8px">폰에 설치하는 <b>솜이쭈니 앱(APK)</b>에서는 여기에 <b>🔔 알림바·아이콘 점 테스트</b>와 <b>🔋 배터리 제한 풀기</b> 버튼이 생겨요.</p>';
+    }
+    return '<div class="grid2" style="margin-top:8px">'
+      + '<button class="btn ghost sm" type="button" data-act="notif:barTest">🔔 알림바·아이콘 점</button>'
+      + '<button class="btn ghost sm" type="button" data-act="notif:battery">🔋 배터리 제한 풀기</button>'
+      + '</div>'
+      + '<p class="hint" style="margin-top:7px">누르면 <b>지금 바로 상단 알림바</b>에 떠요. 알림바를 내려보거나 <b>홈 화면으로 나가면 아이콘 위 점(배지)</b>도 함께 보여요. 폰 알림이 꺼져 있으면 알림 설정 화면을 대신 열어 드려요.</p>';
   }
   /* ---------- 관리자 모드 (연결 코드는 여기서만 바꿔요) ---------- */
   function adminUrlOn() {
@@ -8953,6 +8939,24 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
     'settings:open': function () { openSettings(); },
     'notif:open': function () { openNotifFeed(); },
     'notif:test': function () { sendTestNotif(); },
+    'notif:barTest': function () {
+      var n = nativeNotif();
+      if (!n) { toast('알림바 테스트는 폰에 설치한 솜이쭈니 앱(APK)에서만 쓸 수 있어요'); return; }
+      var res = '';
+      try { res = String(n.testNotification() || ''); } catch (e) { res = 'failed'; }
+      if (res === 'opened_settings') { toast('폰 알림이 꺼져 있어서 알림 설정을 열었어요. 알림을 켠 뒤 다시 눌러 주세요 🔔'); return; }
+      if (res === 'sent') { toast('알림을 보냈어요! 상단 알림바를 내려보거나 홈 화면으로 나가면 아이콘 점(배지)을 바로 볼 수 있어요 🔔'); return; }
+      toast('알림을 보내지 못했어요. 폰 설정 → 앱 → 솜이쭈니 → 알림을 켜 주세요');
+    },
+    'notif:battery': function () {
+      var n = window.SomjjuniNative;
+      if (!n || typeof n.openBatterySettings !== 'function') { toast('배터리 설정 바로 열기는 폰에 설치한 솜이쭈니 앱(APK)에서만 쓸 수 있어요'); return; }
+      var res = '';
+      try { res = String(n.openBatterySettings() || ''); } catch (e) { res = 'failed'; }
+      if (res === 'already') { toast('이 폰은 이미 「제한 없음」으로 되어 있어요 👍 알림이 잘 와요'); return; }
+      if (res === 'opened_request' || res === 'opened_list' || res === 'opened_appinfo') { toast('「허용」을 눌러 주시면 앱이 꺼져 있어도 5분마다 새 소식을 확인해요 🔋'); return; }
+      toast('설정을 열지 못했어요. 폰 설정 → 배터리 → 백그라운드 사용 제한에서 솜이쭈니를 「제한 없음」으로 해 주세요');
+    },
     'notif:toggle': function (el) {
       var nk = el.getAttribute('data-k');
       if (!nk) return;

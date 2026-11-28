@@ -1435,19 +1435,20 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
 
 /* --- 캐릭터 --- */
 .lr-char{
-  position:absolute;left:20%;bottom:6%;width:15.5%;transform:translateX(-50%);
+  position:absolute;left:20%;bottom:6%;transform:translateX(-50%);
   display:flex;flex-direction:column;align-items:center;
   transition:left 6.2s cubic-bezier(.44,.03,.56,.97),bottom 2.8s ease-in-out;
   will-change:left,bottom;
 }
-.lr-char.back{width:11.6%;z-index:2}
-.lr-char.front{width:14.6%;z-index:4}
+.lr-char.back{height:34%;z-index:2}
+.lr-char.front{height:45%;z-index:4}
 .lr-body{
-  display:block;padding:0;border:0;background:transparent;line-height:0;
+  display:flex;align-items:flex-end;height:calc(100% - 15px);
+  padding:0;border:0;background:transparent;line-height:0;
   filter:drop-shadow(0 7px 7px rgba(146,104,72,.22));
 }
 .lr-body img{
-  width:100%;height:auto;display:block;
+  height:100%;width:auto;max-width:none;display:block;
   animation:lrBob 2.7s ease-in-out infinite;
   transform-origin:50% 96%;
 }
@@ -1466,7 +1467,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
 
 /* --- 발밑 이름표에 기분 이모지를 같이 --- */
 .lr-name{
-  display:flex;align-items:center;gap:3px;margin-top:3px;
+  display:flex;align-items:center;gap:3px;margin-top:-1px;
   font-size:9.5px;font-weight:900;letter-spacing:-.2px;color:#7A5A44;
   background:rgba(255,255,255,.93);border:1.2px solid rgba(255,255,255,.95);
   border-radius:999px;padding:1px 7px 2px;line-height:1.3;
@@ -4725,8 +4726,8 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
      · 기분은 자기 것만, 메모도 자기 것만 남기고 지울 수 있어요.
      · 값은 지금처럼 /moods · /hub 로 실시간으로 오가요. */
   var LR_HOME = {
-    dad: { x: [6, 26], y: [8, 13] },
-    mom: { x: [74, 94], y: [8, 13] },
+    dad: { x: [6, 26], y: [9, 15] },
+    mom: { x: [74, 94], y: [9, 15] },
     somi: { x: [28, 46], y: [2, 5] },
     jjuni: { x: [54, 72], y: [2, 5] }
   };

@@ -1130,6 +1130,16 @@
     },
     recordGame: (score, round) => { Stats.recordGame(score, round); if ($('#modal-admin') && !$('#modal-admin').hidden) renderStats(); },
     stats: () => window.CoaGameStats.get(),
+    /* 솜이쭈니 연동(v1.7.14) — 고른 아이 나이로 퀴즈 난이도를 맞춰요 */
+    setAge: (n) => {
+      const next = clampInt(n, AGE_MIN, AGE_MAX, Meta.admin.age);
+      if (next === Meta.admin.age) return next;
+      Meta.admin.age = next;
+      Meta.saveAdmin();
+      const el = $('#adm-age');
+      if (el) el.textContent = `${next}세`;
+      return next;
+    },
     openAdmin: () => openAdmin(),
     openPin: () => openPin(),
     closeModals: closeAllModals,

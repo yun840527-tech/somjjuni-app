@@ -8255,6 +8255,15 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       + '<div class="me-list">' + rows + '</div>', true);
   }
   function openSettings() {
+    /* 이미 설정 창이 열려 있으면 스크롤 위치를 기억해 두었다가 그대로 돌려놓아요.
+       (테마를 고를 때마다 창이 맨 위로 튀면 바뀜 게 안 보여서요) */
+    var keepScroll = 0;
+    try {
+      if (modalRoot && modalRoot.classList.contains('open')) {
+        var openCard = modalRoot.querySelector('.modal-card');
+        if (openCard) keepScroll = openCard.scrollTop || 0;
+      }
+    } catch (e) { }
     var g = state.github || blankGithub();
     var connected = isConnected();
     var statusText = connected ? '연결됨' : (g.token ? '연결 확인 필요' : '로컬 모드');
@@ -8345,6 +8354,14 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
     paintSyncStatus();
     paintChatPill();
     paintHubPill();
+    if (keepScroll > 0) {
+      setTimeout(function () {
+        try {
+          var card = modalRoot && modalRoot.querySelector('.modal-card');
+          if (card) card.scrollTop = keepScroll;
+        } catch (e) { }
+      }, 0);
+    }
   }
 
   /* ===================== 액션 ===================== */

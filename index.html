@@ -1809,6 +1809,122 @@ body.theme-dark .nick-edit{background:var(--btn-bg);color:var(--ink-2)}
   100%{box-shadow:0 0 0 0 rgba(255,177,139,0)}
 }
 
+/* ============================================================
+   v1.7.14 · 🎮 놀이방 · 📚 학습방 + 🤖 AI 카드
+   ============================================================ */
+/* 홈의 놀이방·학습방 큰 카드 */
+.room-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.room-tile{
+  display:flex;align-items:center;gap:11px;min-width:0;
+  padding:18px 16px;border-radius:var(--r-lg);border:1.5px solid var(--line);
+  background:linear-gradient(140deg,#FFF6EE,#FFE9DC);
+  box-shadow:var(--shadow-soft);text-align:left;
+  transition:transform .12s ease;
+}
+.room-tile:active{transform:scale(.97)}
+.room-tile.play{background:linear-gradient(140deg,#FFF0F6,#FFDDEC);border-color:#FBD3E0}
+.room-tile.learn{background:linear-gradient(140deg,#EFF8FF,#DCEFFF);border-color:#CDE5FA}
+.rt-emoji{font-size:34px;line-height:1;filter:drop-shadow(0 6px 8px rgba(140,100,80,.18))}
+.rt-txt{display:flex;flex-direction:column;min-width:0}
+.rt-txt b{font-size:17.5px;letter-spacing:-.4px;white-space:nowrap}
+.rt-txt small{font-size:11.5px;color:var(--ink-3);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* 놀이방/학습방 창 */
+.game-kids{display:flex;gap:7px;margin:4px 0 14px;flex-wrap:wrap}
+.gk{display:inline-flex;align-items:center;gap:5px;padding:8px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--card-2);font-weight:800;font-size:13.5px;color:var(--ink-2)}
+.gk-face{font-size:16px}
+.gk.on{background:var(--sel,var(--ink));border-color:var(--sel,var(--ink));color:var(--sel-ink,#fff);box-shadow:0 10px 18px -14px rgba(0,0,0,.6)}
+.game-list{display:flex;flex-direction:column;gap:10px}
+.game-tile{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:15px 16px;border-radius:var(--r-md);border:1.5px solid var(--line);background:linear-gradient(140deg,var(--card),var(--card-2));box-shadow:var(--shadow-soft)}
+.game-tile:active{transform:scale(.985)}
+.gt-emoji{font-size:30px;line-height:1}
+.gt-body{display:flex;flex-direction:column;flex:1;min-width:0}
+.gt-body b{font-size:16.5px}
+.gt-body small{font-size:12px;color:var(--ink-3);font-weight:700;line-height:1.35}
+.gt-best{font-size:11.5px;color:var(--accent-ink,#B84A24);font-weight:900;margin-top:3px}
+.gt-go{font-size:20px;color:var(--ink-3)}
+.game-note{display:flex;flex-direction:column;gap:4px;margin-top:14px;font-size:12px;color:var(--ink-3);font-weight:700;background:var(--line-2);border-radius:var(--r-sm);padding:11px 13px}
+
+/* 전체 화면 게임 틀 */
+.game-room{position:fixed;inset:0;z-index:55;display:flex;flex-direction:column;background:var(--bg)}
+.game-room[hidden]{display:none}
+body.game-on{overflow:hidden}
+.gr-bar{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 8px;background:rgba(255,255,255,.9);border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+.gr-back,.gr-help{width:40px;height:40px;flex:0 0 40px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);font-size:19px;font-weight:900;color:var(--ink-2);display:flex;align-items:center;justify-content:center}
+.gr-back:active,.gr-help:active{transform:scale(.94)}
+.gr-title{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}
+.gr-title b{font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gr-title span{font-size:11.5px;color:var(--ink-3);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gr-frame{flex:1;min-height:0;position:relative;background:#FFF8F0}
+.gr-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#FFF8F0}
+
+/* 아이들 탭 — 오늘 놀이·공부 */
+.gc-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.gc-stats .gcs{background:var(--line-2);border-radius:var(--r-sm);padding:10px 6px;text-align:center;display:flex;flex-direction:column;gap:2px}
+.gc-stats .gcs b{font-size:16px;letter-spacing:-.4px}
+.gc-stats .gcs span{font-size:10.5px;color:var(--ink-3);font-weight:800}
+
+/* AI 공통 */
+.ai-rows{display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow:auto;margin:4px 0 6px}
+.ai-row{display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border:1.5px solid var(--line);border-radius:var(--r-sm);background:var(--card-2)}
+.ai-row input{margin-top:3px;width:19px;height:19px;accent-color:var(--accent,#FF9C74)}
+.ai-row span{display:flex;flex-direction:column;min-width:0}
+.ai-row b{font-size:14px;font-weight:800}
+.ai-row small{font-size:11.5px;color:var(--ink-3);font-weight:700}
+.ai-help{margin:6px 0 0;padding-left:18px;font-size:13px;color:var(--ink-2);line-height:1.55;display:flex;flex-direction:column;gap:4px}
+
+/* AI 퀴즈 */
+.ai-subject{display:flex;gap:8px;margin:4px 0 10px}
+.ai-subject .sg{flex:1;padding:10px;border-radius:var(--r-sm);border:1.5px solid var(--line);background:var(--card-2);font-weight:800;color:var(--ink-2)}
+.ai-subject .sg.on{background:var(--sel,var(--ink));border-color:var(--sel,var(--ink));color:var(--sel-ink,#fff)}
+.ai-loading{display:flex;gap:8px;justify-content:center;padding:18px 0}
+.ai-loading i{width:10px;height:10px;border-radius:50%;background:var(--accent,#FF9C74);animation:aiBounce 1s infinite ease-in-out}
+.ai-loading i:nth-child(2){animation-delay:.14s}
+.ai-loading i:nth-child(3){animation-delay:.28s}
+@keyframes aiBounce{0%,80%,100%{transform:translateY(0);opacity:.45}40%{transform:translateY(-8px);opacity:1}}
+.aq-head{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:900;color:var(--ink-3);margin-bottom:6px}
+.aq-q{font-size:19px;line-height:1.4;margin:4px 0 12px}
+.aq-say{align-self:flex-start;margin-bottom:10px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--sky);color:var(--sky-ink);font-weight:800;font-size:13px}
+.aq-choices{display:flex;flex-direction:column;gap:9px}
+.aq-c{text-align:left;padding:14px 16px;border-radius:var(--r-sm);border:1.5px solid var(--line);background:var(--card-2);font-size:15px;font-weight:800;color:var(--ink)}
+.aq-c:active{transform:scale(.99)}
+.aq-c.ok{background:var(--mint);border-color:#9FDCC2;color:var(--mint-ink)}
+.aq-c.no{background:#FFE3E3;border-color:#FFC2C2;color:#B33A3A}
+.aq-explain{margin:12px 0 4px;padding:12px 14px;border-radius:var(--r-sm);font-size:13.5px;font-weight:700;line-height:1.5}
+.aq-explain.ok{background:var(--mint);color:var(--mint-ink)}
+.aq-explain.no{background:#FFECEC;color:#B33A3A}
+.aq-result{display:flex;align-items:baseline;gap:8px;margin:6px 0 8px}
+.aq-result b{font-size:40px;letter-spacing:-1.5px;color:var(--accent-ink,#B84A24)}
+.aq-result span{font-size:14px;color:var(--ink-3);font-weight:800}
+
+/* 주간 리포트 */
+.ai-week-lines{display:flex;flex-direction:column;gap:8px}
+.ai-week-lines p{position:relative;padding-left:20px;font-size:14.5px;font-weight:700;line-height:1.5;color:var(--ink)}
+.ai-week-lines p::before{content:"🌿";position:absolute;left:0;top:0;font-size:12px}
+.ai-week-foot{display:flex;justify-content:space-between;align-items:center;margin-top:11px;font-size:11.5px;color:var(--ink-3);font-weight:800}
+.ai-facts{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}
+.ai-facts span{background:var(--line-2);border-radius:999px;padding:6px 11px;font-size:11.5px;color:var(--ink-3);font-weight:800}
+.ai-facts b{color:var(--ink);font-weight:900}
+
+/* 저녁 메뉴 */
+.ai-menu{display:flex;align-items:center;gap:13px;padding:14px;border-radius:var(--r-md);background:linear-gradient(135deg,#FFF3E6,#FFE7D5);margin-bottom:8px}
+.am-emoji{font-size:34px;line-height:1}
+.ai-menu b{display:block;font-size:19px;letter-spacing:-.4px}
+.ai-menu small{font-size:12px;color:var(--ink-3);font-weight:800}
+.ai-menu-mini{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 12px;border-radius:var(--r-sm);border:1.5px solid var(--line);background:linear-gradient(135deg,#FFF7EF,#FFEFE2);margin-bottom:9px}
+.amm-e{font-size:26px}
+.amm-t{display:flex;flex-direction:column;flex:1;min-width:0}
+.amm-t b{font-size:15px}
+.amm-t small{font-size:11.5px;color:var(--ink-3);font-weight:700}
+.ai-need{margin-top:10px}
+.an-head{font-size:12.5px;font-weight:900;color:var(--ink-2);margin-bottom:7px}
+.an-head small{font-size:11px;color:var(--ink-3);font-weight:700;margin-left:4px}
+.need-chip{display:inline-flex;align-items:center;gap:4px;padding:8px 13px;border-radius:999px;border:1.5px dashed #F3B8A0;background:#FFF2EA;font-size:13px;font-weight:800;color:#B4552C}
+.need-chip.on{border-style:solid;border-color:#9FDCC2;background:var(--mint);color:var(--mint-ink)}
+.ai-steps{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.ai-steps summary{font-size:13px;font-weight:900;color:var(--ink-2);cursor:pointer}
+.ai-steps ol{margin:8px 0 0;padding-left:18px;font-size:13px;line-height:1.6;color:var(--ink-2)}
+
 </style>
 </head>
 <body>
@@ -1862,6 +1978,14 @@ body.theme-dark .nick-edit{background:var(--btn-bg);color:var(--ink-2)}
     </button>
   </nav>
 </div>
+<div id="gameRoom" class="game-room" hidden aria-hidden="true">
+  <div class="gr-bar">
+    <button class="gr-back" type="button" data-act="game:back" aria-label="놀이방 닫고 앱으로">←</button>
+    <div class="gr-title"><b id="grTitle">놀이방</b><span id="grSub">놀이방</span></div>
+    <button class="gr-help" type="button" data-act="game:help" aria-label="놀이 안내">?</button>
+  </div>
+  <div class="gr-frame"><iframe id="gameFrame" title="미니게임" allow="autoplay; fullscreen"></iframe></div>
+</div>
 <div id="modalRoot"></div>
 <div id="toastRoot" class="toast-root"></div>
 
@@ -1880,7 +2004,7 @@ body.theme-dark .nick-edit{background:var(--btn-bg);color:var(--ink-2)}
   var APP_KEY = 'familyApp.v2';
   var WKEY = 'familyApp.weather.v2.';
   var GH_API = 'https://api.github.com';
-  var APP_VERSION = '1.7.13';
+  var APP_VERSION = '1.7.14';
   var ADMIN_KEY = 'somjjuni_admin';            /* 관리자 모드 표시 (탭 단위) */
   var LOCK_KEY = 'somjjuni_profile_locked';    /* 이 기기의 주인 (한 명) */
   var ADMIN_TAPS = 0;                          /* 앱(웹뷰)에서 숨은 관리자 입구 */
@@ -2360,7 +2484,8 @@ body.theme-dark .nick-edit{background:var(--btn-bg);color:var(--ink-2)}
         calFilter: 'family',
         calMonth: now.getFullYear() + '-' + p2(now.getMonth() + 1),
         calSel: iso(now),
-        lrMove: true
+        lrMove: true,
+        gameKid: 'somi'
       },
       github: blankGithub(),
       wishlist: [],
@@ -2385,6 +2510,11 @@ body.theme-dark .nick-edit{background:var(--btn-bg);color:var(--ink-2)}
       chatNotice: null,
       quickGroceries: null,
       quickGroceriesAt: 0,
+      playStats: {},
+      playStatsAt: 0,
+      weekReport: null,
+      aiMenu: null,
+      aiMenuAt: 0,
       deleted: {},
       extrasSeeded: false,
       seeded: false
@@ -2550,6 +2680,11 @@ body.theme-dark .nick-edit{background:var(--btn-bg);color:var(--ink-2)}
     if (state.chatNotice && (typeof state.chatNotice !== 'object' || Array.isArray(state.chatNotice))) state.chatNotice = null;
     if (state.quickGroceries && !Array.isArray(state.quickGroceries)) state.quickGroceries = null;
     if (typeof state.quickGroceriesAt !== 'number') state.quickGroceriesAt = 0;
+    if (!state.playStats || typeof state.playStats !== 'object' || Array.isArray(state.playStats)) state.playStats = {};
+    if (typeof state.playStatsAt !== 'number') state.playStatsAt = 0;
+    if (state.weekReport && (typeof state.weekReport !== 'object' || !Array.isArray(state.weekReport.lines))) state.weekReport = null;
+    if (state.aiMenu && (typeof state.aiMenu !== 'object' || !state.aiMenu.menu)) state.aiMenu = null;
+    if (typeof state.aiMenuAt !== 'number') state.aiMenuAt = 0;
     ensureFamilyExtras();
     normalizeFolders();
     if (pruneNotes()) persist();
@@ -3459,6 +3594,7 @@ body.theme-dark .nick-edit{background:var(--btn-bg);color:var(--ink-2)}
       state.quickGroceries = r.quickGroceries;
       state.quickGroceriesAt = Number(r.quickGroceriesAt) || 0;
     }
+    if (r.playStats && typeof r.playStats === 'object') mergePlayStats(r.playStats, r.playStatsAt);
     if (r.nicknames && typeof r.nicknames === 'object' && (Number(r.nicknamesAt) || 0) > (state.nicknamesAt || 0)) {
       state.nicknames = Object.assign({}, r.nicknames);
       state.nicknamesAt = Number(r.nicknamesAt) || Date.now();
@@ -4612,7 +4748,7 @@ body.theme-dark .nick-edit{background:var(--btn-bg);color:var(--ink-2)}
   /* 서버(/hub)에 있는 값을 '이미 이만큼은 서버에 있다'로 표시해 두고,
      이 폰에서 더 새로워진 항목만 골라 올려요. */
   function hubSentFrom(doc) {
-    var s = { deleted: {}, nicknamesAt: 0, receiptAt: 0, mediaTick: 0, driveScriptAt: 0, noticeAt: 0, quickAt: 0 };
+    var s = { deleted: {}, nicknamesAt: 0, receiptAt: 0, mediaTick: 0, driveScriptAt: 0, noticeAt: 0, quickAt: 0, games: {}, gamesAt: 0 };
     HUB_MAP.forEach(function (m) {
       s[m.key] = {};
       var box = doc && doc[m.hub];
@@ -4631,6 +4767,12 @@ body.theme-dark .nick-edit{background:var(--btn-bg);color:var(--ink-2)}
     s.driveScriptAt = Number(doc && doc.driveScript && doc.driveScript.at) || 0;
     s.noticeAt = Number(doc && doc.chatNotice && doc.chatNotice.pinnedAt) || 0;
     s.quickAt = Number(doc && doc.quickGroceries && doc.quickGroceries.at) || 0;
+    if (doc && doc.games && typeof doc.games === 'object') {
+      Object.keys(doc.games).forEach(function (mid) {
+        var g = doc.games[mid];
+        if (g && typeof g === 'object') s.games[mid] = Number(g.at) || 1;
+      });
+    }
     return s;
   }
   function hubDocToRemote(doc) {
@@ -4656,6 +4798,16 @@ body.theme-dark .nick-edit{background:var(--btn-bg);color:var(--ink-2)}
     if (doc.quickGroceries && typeof doc.quickGroceries === 'object' && Array.isArray(doc.quickGroceries.items)) {
       r.quickGroceries = doc.quickGroceries.items;
       r.quickGroceriesAt = Number(doc.quickGroceries.at) || 0;
+    }
+    if (doc.games && typeof doc.games === 'object') {
+      var gmap = {};
+      var gat = 0;
+      Object.keys(doc.games).forEach(function (mid) {
+        var g = doc.games[mid];
+        if (g && typeof g === 'object') { gmap[mid] = g; gat = Math.max(gat, Number(g.at) || 0); }
+      });
+      r.playStats = gmap;
+      r.playStatsAt = gat;
     }
     if (doc.deleted && typeof doc.deleted === 'object') r.deleted = doc.deleted;
     return r;
@@ -4739,6 +4891,19 @@ body.theme-dark .nick-edit{background:var(--btn-bg);color:var(--ink-2)}
       if (!nat2 || nat2 < noticeAt()) return;
       state.chatNotice = data;
       if (hubSent) hubSent.noticeAt = nat2;
+      if (!quiet) { persist(); if (canRepaint()) render(); }
+      else if (canRepaint()) render();
+      return;
+    } else if (top === 'games') {
+      /* 🎮 아이들 놀이·공부 기록 — 사람별로 새것만 받아요 */
+      if (!data || typeof data !== 'object') return;
+      var gmid = parts[1];
+      var one = {};
+      if (gmid) { one[gmid] = data; }
+      else { Object.keys(data).forEach(function (k) { if (data[k] && typeof data[k] === 'object') one[k] = data[k]; }); }
+      var gchanged = mergePlayStats(one, gmid ? (Number(data.at) || 0) : 0);
+      if (gmid && data.at && hubSent) { hubSent.games = hubSent.games || {}; hubSent.games[gmid] = Number(data.at) || 0; }
+      if (!gchanged) return;
       if (!quiet) { persist(); if (canRepaint()) render(); }
       else if (canRepaint()) render();
       return;
@@ -4829,7 +4994,7 @@ body.theme-dark .nick-edit{background:var(--btn-bg);color:var(--ink-2)}
     if (!db || !hubSent) return;
     if (hubPushing) { hubPending = true; return; }   /* 올리는 중이면 끝난 뒤 다시 확인해요 */
     var patch = {};
-    var next = { deleted: Object.assign({}, hubSent.deleted), nicknamesAt: hubSent.nicknamesAt, receiptAt: hubSent.receiptAt, mediaTick: hubSent.mediaTick, driveScriptAt: hubSent.driveScriptAt || 0, noticeAt: hubSent.noticeAt || 0, quickAt: hubSent.quickAt || 0 };
+    var next = { deleted: Object.assign({}, hubSent.deleted), nicknamesAt: hubSent.nicknamesAt, receiptAt: hubSent.receiptAt, mediaTick: hubSent.mediaTick, driveScriptAt: hubSent.driveScriptAt || 0, noticeAt: hubSent.noticeAt || 0, quickAt: hubSent.quickAt || 0, games: Object.assign({}, hubSent.games || {}) };
     HUB_MAP.forEach(function (m) { next[m.key] = Object.assign({}, hubSent[m.key] || {}); });
     HUB_MAP.forEach(function (m) {
       var sent = hubSent[m.key] || {};
@@ -4880,6 +5045,22 @@ body.theme-dark .nick-edit{background:var(--btn-bg);color:var(--ink-2)}
       patch.quickGroceries = { items: state.quickGroceries || [], at: state.quickGroceriesAt };
       next.quickAt = state.quickGroceriesAt;
     }
+    /* 🎮 아이들 놀이·공부 기록도 엄마·아빠 폰에서 함께 보이게 (사람별로 올려요) */
+    Object.keys(state.playStats || {}).forEach(function (mid) {
+      var e = state.playStats[mid];
+      if (!e || !hubKeyOk(mid)) return;
+      var st = Number(e.at) || 0;
+      if (!st || st <= ((hubSent.games || {})[mid] || 0)) return;
+      var o = {};
+      Object.keys(e).forEach(function (k) {
+        var v = e[k];
+        if (v === undefined) return;
+        if (typeof v === 'string' && v.length > 200) return;
+        o[k] = v;
+      });
+      patch['games/' + mid] = o;
+      next.games[mid] = st;
+    });
     if (!Object.keys(patch).length) return;
     hubPushing = true;
     fetch(hubEndpoint(db), {
@@ -4952,6 +5133,8 @@ body.theme-dark .nick-edit{background:var(--btn-bg);color:var(--ink-2)}
 
     html += weatherCardHTML();
 
+    html += gameRoomSectionHtml();
+
     html += '<section class="sec"><div class="sec-head"><h2><span class="em">🌼</span>오늘의 가족</h2>'
       + '<span class="side">학원 · 준비물 · 학교</span></div>'
       + '<div class="kid-tiles">' + KIDS.map(kidTile).join('') + '</div></section>';
@@ -4983,6 +5166,8 @@ body.theme-dark .nick-edit{background:var(--btn-bg);color:var(--ink-2)}
     }
 
     html += ddayHomeHtml();
+
+    if (isParent()) html += weekReportCardHtml();
 
     html += albumStripHome();
     if (!isConnected()) html += syncBanner();
@@ -7504,6 +7689,7 @@ body.theme-dark .nick-edit{background:var(--btn-bg);color:var(--ink-2)}
       + '</section>'
       + '<section class="sec"><div class="sec-head"><h2><span class="em">🍳</span>오늘 뭐 먹지?</h2><span class="side">냉장고 재료로</span></div>'
       + '<div>' + recipeListHtml(fridge) + '</div></section>'
+      + dinnerCardHtml()
       + fridgeBlockHtml();
   }
   function normName(s) {
@@ -7628,6 +7814,8 @@ body.theme-dark .nick-edit{background:var(--btn-bg);color:var(--ink-2)}
     }).join('') : emptyBox('🎒', '준비물이 없어요', '체육복, 리코더처럼 챙길 것을 적어 두세요.');
 
     return '<div class="view">' + switchHtml + hero
+      + kidGameCardHtml(kid)
+      + commCardHtml(kid)
       + '<section class="card" style="margin-top:12px">'
       + '<div class="sec-head" style="margin:0 0 6px"><h2><span class="em">📚</span>주간 학원 시간표</h2>'
       + '<button class="link-btn" type="button" data-act="academy:add" data-kid="' + kid + '">＋ 추가</button></div>'
@@ -8702,6 +8890,11 @@ body.theme-dark .nick-edit{background:var(--btn-bg);color:var(--ink-2)}
   window.addEventListener('popstate', function () {
     if (!overlayHist) return;
     overlayHist = 0;
+    if (gameRoom.open) {
+      endGameRoom();
+      if (modalIsOpen()) overlayPush();   /* 창이 남아 있으면 뒤로가기로 한 번 더 닫아요 */
+      return;
+    }
     if (lb.open) {
       closeLightbox(true);
       if (modalIsOpen()) overlayPush();   /* 창이 남아 있으면 뒤로가기로 한 번 더 닫아요 */
@@ -9173,10 +9366,11 @@ body.theme-dark .nick-edit{background:var(--btn-bg);color:var(--ink-2)}
     var shared = has && !!personal.sharedGeminiKey && personal.sharedGeminiKey === geminiKey() && isConnected();
     var pill = has ? (shared ? '가족 공유됨' : '이 폰만') : '선택';
     return '<div class="set-block">'
-      + '<div class="set-block-head"><span class="em">🔍</span><div><b>영수증 자동 인식 (AI)</b><small>선택 사항 · Gemini API 키</small></div>'
+      + '<div class="set-block-head"><span class="em">🔍</span><div><b>AI 기능 (Gemini)</b><small>영수증·가정통신문 · AI 퀴즈 · 주간 리포트 · 저녁 메뉴</small></div>'
       + '<span class="sync-pill ' + (has ? 'ok' : '') + '">' + pill + '</span></div>'
       + '<form data-form="ai:save">'
       + '<div class="field"><label>Gemini API 키</label><input class="input" name="key" type="password" autocomplete="off" spellcheck="false" placeholder="' + (has ? '저장됨 · ' + esc(maskToken(geminiKey())) + ' (새 키를 넣으면 교체)' : 'AIza...') + '"></div>'
+      + '<p class="hint" style="margin:0 0 2px">키 하나로 <b>영수증 재료 읽기</b> · <b>가정통신문 → 일정·준비물</b> · <b>아이들 맞춤 AI 퀴즈</b> · <b>주간 3줄 리포트</b> · <b>저녁 메뉴 추천</b>이 함께 켜져요. 키가 없으면 앱은 지금처럼 그대로 동작해요.</p>'
       + '<p class="hint" style="margin-top:7px">🔒 키는 이 폰에 저장되고, 가족 공유가 켜져 있으면 <b>가족 비공개 저장소(family-data.json)</b>로만 함께 모여요. 공개된 Firebase 톡방에는 올라가지 않아요. 한 폰에서만 넣으면 다른 가족 폰은 자동으로 받아 AI를 쓸 수 있어요.</p>'
       + (has ? '<div class="set-row"><span class="k">가족 공유</span><span class="v">' + (shared ? '가족 비공개 저장소로 공유됨 ✓' : (isConnected() ? '동기화하면 가족과 공유돼요' : '가족 공유를 켜면 함께 써요')) + '</span></div>' : '')
       + '<div class="modal-actions" style="margin-top:10px"><button class="btn primary sm" type="submit">키 저장</button>'
@@ -9577,7 +9771,818 @@ body.theme-dark .nick-edit{background:var(--btn-bg);color:var(--ink-2)}
     }
   }
 
+  /* ===================== 🎮 놀이방 · 📚 학습방 (v1.7.14) =====================
+     윤영록(@yoonyeonglog3)님이 coa-world 저장소에 만들어 둔 미니게임 3종을
+     가족 앱 안(games/ 폴더)에 그대로 담았어요. iframe 으로 열어서 인터넷이 없어도,
+     APK 안에서도 바로 놀 수 있어요. (외부 주소·CDN 없음)
+       · 놀이방 — 🍉 과일 합치기 · 🧱 아이템 테트리스
+       · 학습방 — 📖 영어·수학 문제(학습 충전) · 🃏 그림·영단어 짝 맞추기
+     게임마다 하루 횟수(기본 3회) · 관리자 PIN 5927 · 나이 5~13세 난이도 · 가족 랭킹 Top 10
+     아이들 놀이·공부 기록은 /hub(games/{사람}) 로 가족 폰에 함께 보여요. */
+  var GAMES = {
+    watermelon: { room: 'play', name: '과일 합치기', emoji: '🍉', desc: '같은 과일끼리 붙여 수박까지 키워요', url: 'games/arcade/index.html', q: 'game=watermelon', stat: 'watermelon' },
+    tetris: { room: 'play', name: '아이템 테트리스', emoji: '🧱', desc: '줄을 지우면 폭탄·번개 아이템이 터져요', url: 'games/tetris/index.html', q: '', stat: 'tetris' },
+    quiz: { room: 'learn', name: '영어·수학 문제', emoji: '📖', desc: '5문제를 맞히면 오늘 놀이 +1회', url: 'games/arcade/index.html', q: 'quiz=1', stat: 'quiz' },
+    matching: { room: 'learn', name: '그림·영단어 짝 맞추기', emoji: '🃏', desc: '카드를 뒤집어 영어 단어를 익혀요', url: 'games/arcade/index.html', q: 'game=matching', stat: 'match' }
+  };
+  var ROOMS = {
+    play: { name: '놀이방', emoji: '🎮', sub: '신나게 놀아요', games: ['watermelon', 'tetris'] },
+    learn: { name: '학습방', emoji: '📚', sub: '놀면서 영어·수학', games: ['quiz', 'matching'] }
+  };
+  var KID_LEVEL = {
+    somi: { grade: '중학교 1학년', age: 13 },
+    jjuni: { grade: '초등학교 4학년', age: 10 }
+  };
+  var gameRoom = { open: false, game: '', kid: '', timer: 0, sig: '' };
+
+  function gameKids() { return ['somi', 'jjuni', 'mom', 'dad']; }
+  function memberIdByName(name) {
+    var n = String(name || '').trim();
+    if (!n) return '';
+    for (var i = 0; i < MEMBERS.length; i++) { if (MEMBERS[i].name === n) return MEMBERS[i].id; }
+    for (var j = 0; j < MEMBERS.length; j++) { if (nickOf(MEMBERS[j].id) === n) return MEMBERS[j].id; }
+    return '';
+  }
+  function roomKid(room) {
+    var saved = state.settings.gameKid;
+    if (saved && memberById(saved)) return saved;
+    return KIDS.indexOf(meId()) >= 0 ? meId() : 'somi';
+  }
+  function playEntry(mid) {
+    var e = (state.playStats || {})[mid];
+    return e && typeof e === 'object' ? e : null;
+  }
+  function bestOf(mid, kind) {
+    var e = playEntry(mid);
+    if (!e) return 0;
+    if (kind === 'tetris') return Number(e.bestTetris) || 0;
+    if (kind === 'watermelon') return Number(e.bestWatermelon) || 0;
+    if (kind === 'match') return Number(e.bestMatch) || 0;
+    if (kind === 'quiz') return Number((e.aiQuiz || {}).correct) || 0;
+    return 0;
+  }
+  function playsTodayText(mid) {
+    var e = playEntry(mid);
+    var n = 0;
+    if (e) {
+      if (e.tetris && e.tetris.date === todayISO()) n += Number(e.tetris.plays) || 0;
+      if (e.arcade && e.arcade.date === todayISO()) {
+        n += Number((e.arcade.watermelon || {}).plays) || 0;
+        n += Number((e.arcade.match || {}).plays) || 0;
+      }
+    }
+    return n;
+  }
+  /* 게임이 보내 준 활동 기록(window.CoaGameStats)을 가족 기록에 합쳐요 */
+  function numOr(v) { var n = Number(v); return isFinite(n) ? Math.max(0, Math.round(n)) : 0; }
+  function ingestGameStats(snap) {
+    if (!snap || !snap.app) return false;
+    var mid = memberIdByName(snap.player);
+    if (!mid) return false;
+    var cur = playEntry(mid) ? JSON.parse(JSON.stringify(playEntry(mid))) : { id: mid };
+    var changed = false;
+    var next = null;
+    if (snap.app === 'coa-tetris') {
+      var t = snap.today || {};
+      var q = t.quiz || {};
+      next = {
+        date: t.date || todayISO(),
+        plays: numOr(t.plays),
+        bestScore: numOr(t.bestScore),
+        bestRound: numOr(t.bestRound),
+        quiz: { asked: numOr(q.solved), correct: numOr(q.correct) },
+        charges: numOr(t.charges)
+      };
+      if (JSON.stringify(next) !== JSON.stringify(cur.tetris || null)) {
+        cur.tetris = next;
+        cur.bestTetris = Math.max(numOr(cur.bestTetris), next.bestScore);
+        changed = true;
+      }
+    } else if (snap.app === 'coa-arcade') {
+      var day = null;
+      var days = Array.isArray(snap.days) ? snap.days : [];
+      for (var i = 0; i < days.length; i++) {
+        if (days[i] && days[i].date === todayISO()) { day = days[i]; break; }
+      }
+      if (!day && days.length) day = days[0];
+      var wm = (day && day.watermelon) || {};
+      var mt = (day && day.match) || {};
+      var qz = (day && day.quiz) || {};
+      next = {
+        date: (day && day.date) || todayISO(),
+        watermelon: { plays: numOr(wm.plays), best: numOr(wm.bestScore) },
+        match: { plays: numOr(mt.plays), best: numOr(mt.bestScore) },
+        quiz: { asked: numOr(qz.asked), correct: numOr(qz.correct), bonuses: numOr(qz.bonuses) }
+      };
+      if (JSON.stringify(next) !== JSON.stringify(cur.arcade || null)) {
+        cur.arcade = next;
+        cur.bestWatermelon = Math.max(numOr(cur.bestWatermelon), next.watermelon.best);
+        cur.bestMatch = Math.max(numOr(cur.bestMatch), next.match.best);
+        changed = true;
+      }
+    }
+    if (!changed) return false;
+    cur.id = mid;
+    cur.name = memberById(mid).name;
+    cur.at = Date.now();
+    cur.by = mid;
+    state.playStats[mid] = cur;
+    state.playStatsAt = Date.now();
+    persist();          /* /hub 로도 함께 올라가요 (persist → hubSchedulePush) */
+    return true;
+  }
+  function mergePlayStats(map, at) {
+    if (!map || typeof map !== 'object') return false;
+    var changed = false;
+    Object.keys(map).forEach(function (mid) {
+      if (!memberById(mid)) return;
+      var remote = map[mid];
+      if (!remote || typeof remote !== 'object') return;
+      var local = (state.playStats || {})[mid];
+      if ((Number(remote.at) || 0) > (local ? (Number(local.at) || 0) : -1)) {
+        state.playStats[mid] = remote;
+        changed = true;
+      }
+    });
+    if ((Number(at) || 0) > (state.playStatsAt || 0)) state.playStatsAt = Number(at) || 0;
+    return changed;
+  }
+
+  /* --- 게임 화면 열기/닫기 --- */
+  function openRoom(room, kid) {
+    var r = ROOMS[room] || ROOMS.play;
+    var who = kid && memberById(kid) ? kid : roomKid(room);
+    state.settings.gameKid = who;
+    persist();
+    var chips = gameKids().map(function (id) {
+      var m = memberById(id);
+      return '<button type="button" class="gk' + (id === who ? ' on' : '') + '" data-act="room:kid" data-room="' + room + '" data-kid="' + id + '">'
+        + '<span class="gk-face" aria-hidden="true">' + m.emoji + '</span><span>' + esc(nickOf(id)) + '</span></button>';
+    }).join('');
+    var tiles = r.games.map(function (key) {
+      var g = GAMES[key];
+      var best = bestOf(who, g.stat);
+      return '<button type="button" class="game-tile" data-act="game:open" data-game="' + key + '" data-kid="' + who + '">'
+        + '<span class="gt-emoji" aria-hidden="true">' + g.emoji + '</span>'
+        + '<span class="gt-body"><b>' + esc(g.name) + '</b><small>' + esc(g.desc) + '</small>'
+        + (best ? '<span class="gt-best">' + (key === 'quiz' ? '지금까지 ' + best + '문제 정답' : '최고 ' + best.toLocaleString('ko-KR') + '점') + '</span>' : '')
+        + '</span><span class="gt-go" aria-hidden="true">›</span></button>';
+    }).join('');
+    openModal('<h3>' + r.emoji + ' ' + esc(r.name) + '</h3>'
+      + '<p class="m-sub">' + esc(r.sub) + ' · 하루 3번, 문제를 풀면 한 번 더!</p>'
+      + '<div class="game-kids">' + chips + '</div>'
+      + '<div class="game-list">' + tiles + '</div>'
+      + '<div class="game-note">'
+      + '<span>🎮 오늘 ' + esc(nickOf(who)) + ' 놀이 <b>' + playsTodayText(who) + '판</b></span>'
+      + '<span>⚙️ 관리자 PIN <b>5927</b> · 게임 화면 오른쪽 위 ⚙️</span>'
+      + '</div>'
+      + '<div class="modal-actions"><button class="btn ghost" type="button" data-act="modal:close">닫기</button></div>');
+  }
+  function openGameRoom(game, kid) {
+    var g = GAMES[game];
+    if (!g) return;
+    var el = document.getElementById('gameRoom');
+    var frame = document.getElementById('gameFrame');
+    if (!el || !frame) return;
+    /* 놀이방 창은 그대로 닫고(뒤로가기 자리는 게임 화면이 이어서 써요) 바로 게임을 열어요 */
+    if (modalRoot && modalRoot.classList.contains('open')) {
+      modalLocked = false;
+      modalRoot.innerHTML = '';
+      modalRoot.classList.remove('open');
+      document.body.style.overflow = '';
+      confirmCb = null;
+    }
+    var who = kid && memberById(kid) ? kid : roomKid(g.room);
+    gameRoom.open = true;
+    gameRoom.game = game;
+    gameRoom.kid = who;
+    gameRoom.sig = '';
+    var q = ['player=' + encodeURIComponent(memberById(who).name)];
+    if (g.q) q.push(g.q);
+    var title = document.getElementById('grTitle');
+    var sub = document.getElementById('grSub');
+    if (title) title.textContent = g.emoji + ' ' + g.name;
+    if (sub) sub.textContent = ROOMS[g.room].name + ' · ' + nickOf(who);
+    frame.src = g.url + '?' + q.join('&');
+    el.hidden = false;
+    el.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('game-on');
+    overlayPush();          /* 이미 뒤로가기 자리가 있으면 그대로 써요 */
+    startGameWatch();
+  }
+  function readFrameStats() {
+    var f = document.getElementById('gameFrame');
+    if (!f) return null;
+    try {
+      var w = f.contentWindow;
+      if (w && w.CoaGameStats && typeof w.CoaGameStats.get === 'function') return w.CoaGameStats.get();
+    } catch (e) { }
+    return null;
+  }
+  function startGameWatch() {
+    stopGameWatch();
+    gameRoom.timer = setInterval(function () {
+      if (!gameRoom.open) return;
+      var s = readFrameStats();
+      if (!s) return;
+      var sig = [s.app, s.player, JSON.stringify(s.today || ''), JSON.stringify(s.todaySummary || ''), JSON.stringify(s.totals || ''), JSON.stringify(s.rankings || '')].join('|');
+      if (sig === gameRoom.sig) return;
+      gameRoom.sig = sig;
+      ingestGameStats(s);
+    }, 1500);
+  }
+  function stopGameWatch() {
+    if (gameRoom.timer) { clearInterval(gameRoom.timer); gameRoom.timer = 0; }
+  }
+  function endGameRoom() {
+    if (!gameRoom.open) return;
+    var s = readFrameStats();
+    if (s) ingestGameStats(s);
+    stopGameWatch();
+    gameRoom.open = false;
+    gameRoom.game = '';
+    var frame = document.getElementById('gameFrame');
+    if (frame) { try { frame.src = 'about:blank'; } catch (e) { } }
+    var el = document.getElementById('gameRoom');
+    if (el) { el.hidden = true; el.setAttribute('aria-hidden', 'true'); }
+    document.body.classList.remove('game-on');
+    render();
+  }
+  /* 홈 — 놀이방·학습방으로 들어가는 큰 카드 */
+  function gameRoomSectionHtml() {
+    var who = roomKid('play');
+    var play = playsTodayText(who);
+    return '<section class="sec"><div class="sec-head"><h2><span class="em">🎲</span>놀이방 · 학습방</h2>'
+      + '<span class="side">' + esc(nickOf(who)) + ' 오늘 ' + play + '판</span></div>'
+      + '<div class="room-tiles">'
+      + '<button type="button" class="room-tile play" data-act="room:open" data-room="play">'
+      + '<span class="rt-emoji" aria-hidden="true">🎮</span><span class="rt-txt"><b>놀이방</b><small>과일 · 테트리스</small></span></button>'
+      + '<button type="button" class="room-tile learn" data-act="room:open" data-room="learn">'
+      + '<span class="rt-emoji" aria-hidden="true">📚</span><span class="rt-txt"><b>학습방</b><small>문제 · 짝 맞추기</small></span></button>'
+      + '</div></section>';
+  }
+  /* 아이들 탭 — 그 아이의 오늘 놀이·공부 */
+  function kidGameCardHtml(kid) {
+    var e = playEntry(kid);
+    var t = (e && e.tetris && e.tetris.date === todayISO()) ? e.tetris : {};
+    var a = (e && e.arcade && e.arcade.date === todayISO()) ? e.arcade : null;
+    var plays = playsTodayText(kid);
+    var qz = 0; var qok = 0;
+    if (t.quiz) { qz += Number(t.quiz.asked) || 0; qok += Number(t.quiz.correct) || 0; }
+    if (a && a.quiz) { qz += Number(a.quiz.asked) || 0; qok += Number(a.quiz.correct) || 0; }
+    var ai = (e && e.aiQuiz) || null;
+    return '<section class="card game-card" style="margin-top:12px">'
+      + '<div class="sec-head" style="margin:0 0 9px"><h2><span class="em">🎮</span>' + esc(nickOf(kid)) + '의 놀이·공부</h2>'
+      + '<span class="side">오늘 ' + plays + '판</span></div>'
+      + '<div class="gc-stats">'
+      + '<div class="gcs"><b>' + plays + '</b><span>놀이</span></div>'
+      + '<div class="gcs"><b>' + qok + '/' + qz + '</b><span>문제 정답</span></div>'
+      + '<div class="gcs"><b>' + Math.max(bestOf(kid, 'tetris'), bestOf(kid, 'watermelon')) + '</b><span>최고 점수</span></div>'
+      + (ai && ai.asked ? '<div class="gcs"><b>' + (Number(ai.correct) || 0) + '/' + (Number(ai.asked) || 0) + '</b><span>AI 퀴즈</span></div>' : '')
+      + '</div>'
+      + '<div class="chips" style="margin-top:10px">'
+      + '<button type="button" class="chip" data-act="room:open" data-room="play" data-kid="' + kid + '">🎮 놀이방</button>'
+      + '<button type="button" class="chip" data-act="room:open" data-room="learn" data-kid="' + kid + '">📚 학습방</button>'
+      + '<button type="button" class="chip ghost" data-act="ai:quiz" data-kid="' + kid + '">🤖 AI 맞춤 퀴즈</button>'
+      + '</div></section>';
+  }
+
+  /* ===================== 🤖 AI 기능 (Gemini · /admin 키) =====================
+     ① 가정통신문 사진 → 일정·준비물 자동 등록 (미리보기 후 저장)
+     ② 아이들 맞춤 AI 퀴즈 (솜이 중1 · 쭈니 초4)
+     ③ 엄마·아빠용 주간 3줄 리포트
+     ④ 냉장고·장보기 기반 저녁 메뉴 + 빠진 재료 장보기 담기
+     키가 없으면 안내만 하고 앱은 그대로 동작해요(오프라인에서도 깨지지 않음). */
+  function aiOn() { return !!geminiKey(); }
+  function aiNoKeyToast() { toast('AI 기능은 아빠가 ⚙️ 설정 → AI(Gemini) 키를 넣으면 켜져요'); }
+  function parseJsonLoose(text) {
+    var t = String(text || '').trim().split('```').join(' ');
+    var i = t.indexOf('{');
+    var j = t.lastIndexOf('}');
+    if (i >= 0 && j > i) t = t.slice(i, j + 1);
+    try { return JSON.parse(t); } catch (e) { return null; }
+  }
+  async function aiRequest(parts, opts) {
+    var key = geminiKey();
+    if (!key) { var e0 = new Error('no-key'); e0.code = 'no-key'; throw e0; }
+    var o = opts || {};
+    var gen = { temperature: typeof o.temperature === 'number' ? o.temperature : 0.4 };
+    if (o.json) gen.responseMimeType = 'application/json';
+    var body = { contents: [{ parts: parts }], generationConfig: gen };
+    if (o.system) body.systemInstruction = { parts: [{ text: o.system }] };
+    var models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+    var lastErr = null;
+    for (var i = 0; i < models.length; i++) {
+      try {
+        var res = await fetchWithTimeout('https://generativelanguage.googleapis.com/v1beta/models/' + models[i] + ':generateContent?key=' + enc(key), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        }, 45000);
+        if (!res.ok) {
+          lastErr = new Error((res.status === 400 || res.status === 403) ? 'AI 키를 확인해 주세요 (HTTP ' + res.status + ')' : 'AI 연결 실패 (HTTP ' + res.status + ')');
+          if (res.status === 404) continue;
+          throw lastErr;
+        }
+        var j = await res.json();
+        var ps = (((j.candidates || [])[0] || {}).content || {}).parts || [];
+        var text = ps.map(function (x) { return x.text || ''; }).join('\n').trim();
+        if (text) return text;
+        lastErr = new Error('AI가 빈 답을 보냈어요');
+      } catch (e) {
+        if (e && e.code === 'no-key') throw e;
+        lastErr = e && /HTTP/.test(String(e.message)) ? e : new Error('AI 연결 실패 · 인터넷을 확인해 주세요');
+        if (e && /HTTP 404/.test(String(e.message))) continue;
+      }
+    }
+    throw lastErr || new Error('AI 연결 실패');
+  }
+  function speakEnglish(text) {
+    try {
+      var t = String(text || '').trim();
+      if (!t || !window.speechSynthesis) return;
+      var u = new SpeechSynthesisUtterance(t);
+      u.lang = 'en-US'; u.rate = 0.88;
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(u);
+    } catch (e) { }
+  }
+  function isoOrToday(v) {
+    var s = String(v || '').trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+    var m = /(\d{1,2})\s*월\s*(\d{1,2})\s*일/.exec(s);
+    if (m) {
+      var y = new Date().getFullYear();
+      return y + '-' + p2(Number(m[1])) + '-' + p2(Number(m[2]));
+    }
+    return todayISO();
+  }
+  function timeOrEmpty(v) {
+    var s = String(v || '').trim();
+    var m = /^(\d{1,2}):(\d{2})/.exec(s);
+    return m ? p2(Number(m[1])) + ':' + m[2] : '';
+  }
+
+  /* ① 가정통신문 사진 → 일정·준비물 */
+  var commDraft = null;
+  async function onCommPhoto(file, kid) {
+    if (!file) return;
+    if (!/^image\//.test(file.type)) { toast('사진 파일만 올릴 수 있어요'); return; }
+    if (!aiOn()) { aiNoKeyToast(); return; }
+    toast('AI가 가정통신문을 읽는 중이에요… 📄');
+    try {
+      var raw = await readFileAsDataUrl(file);
+      var res = await compressSource(raw, 1400, 0.82);
+      var info = await aiReadComm(res.dataUrl);
+      if (!info.events.length && !info.prep.length) { toast('사진에서 일정·준비물을 찾지 못했어요 · 직접 추가해 주세요'); return; }
+      openCommPreview(info, kid || state.settings.kid);
+    } catch (e) {
+      toast(e && e.code === 'no-key' ? 'AI 기능은 아빠가 설정에서 Gemini 키를 넣으면 켜져요' : ('AI 인식 실패 · ' + (e && e.message ? e.message : '다시 시도해 주세요')));
+    }
+  }
+  async function aiReadComm(dataUrl) {
+    var m = /^data:([^;]+);base64,(.*)$/.exec(String(dataUrl || ''));
+    if (!m) throw new Error('사진을 읽지 못했어요');
+    var prompt = '이 사진은 학교에서 온 가정통신문(안내장)이야. 사진에서 두 가지를 찾아줘.\n'
+      + '1) 날짜가 있는 일정 (행사·시험·체험학습·모임 등)\n'
+      + '2) 아이가 학교에 챙겨 가야 할 준비물\n'
+      + '설명 없이 JSON 으로만 답해. 형식: {"events":[{"date":"YYYY-MM-DD","time":"HH:MM 또는 빈칸","title":"일정 이름"}],"prep":[{"date":"YYYY-MM-DD","text":"준비물"}]}\n'
+      + '오늘은 ' + todayISO() + ' 이야. 연도가 없으면 올해로 넣고, 날짜가 정말 없으면 오늘로 넣어. 각 이름은 20자 안쪽 짧은 말로. 없으면 빈 배열.';
+    var text = await aiRequest([{ text: prompt }, { inline_data: { mime_type: m[1], data: m[2] } }], { json: true, temperature: 0.1 });
+    var j = parseJsonLoose(text) || {};
+    var events = (Array.isArray(j.events) ? j.events : []).map(function (x) {
+      return x ? { date: isoOrToday(x.date), time: timeOrEmpty(x.time), title: String(x.title || '').trim().slice(0, 40) } : null;
+    }).filter(function (x) { return x && x.title; }).slice(0, 8);
+    var prep = (Array.isArray(j.prep) ? j.prep : []).map(function (x) {
+      if (!x) return null;
+      var tx = String(x.text || x.name || '').trim().slice(0, 30);
+      return tx ? { date: isoOrToday(x.date), text: tx } : null;
+    }).filter(Boolean).slice(0, 12);
+    return { events: events, prep: prep };
+  }
+  function openCommPreview(info, kid) {
+    commDraft = { info: info, kid: kid };
+    var rows = '';
+    info.events.forEach(function (e, i) {
+      rows += '<label class="ai-row"><input type="checkbox" name="ev" value="' + i + '" checked>'
+        + '<span><b>📅 ' + esc(e.title) + '</b><small>' + esc(fmtDateShort(e.date)) + (e.time ? ' ' + esc(e.time) : '') + ' · 일정</small></span></label>';
+    });
+    info.prep.forEach(function (p, i) {
+      rows += '<label class="ai-row"><input type="checkbox" name="pr" value="' + i + '" checked>'
+        + '<span><b>🎒 ' + esc(p.text) + '</b><small>' + esc(fmtDateShort(p.date)) + ' · 준비물</small></span></label>';
+    });
+    openModal('<h3>📄 읽은 내용 미리보기</h3>'
+      + '<p class="m-sub">' + esc(nickOf(kid)) + ' 것으로 저장할 항목만 체크해 주세요.</p>'
+      + '<form data-form="comm:save" data-kid="' + kid + '">'
+      + '<div class="ai-rows">' + rows + '</div>'
+      + '<div class="modal-actions"><button class="btn ghost" type="button" data-act="modal:close">취소</button>'
+      + '<button class="btn primary" type="submit">체크한 항목 저장</button></div></form>');
+  }
+  function saveCommDraft(form) {
+    if (!commDraft) return;
+    var kid = form.getAttribute('data-kid') || commDraft.kid;
+    var now = Date.now();
+    var evIdx = form.querySelectorAll('input[name=ev]:checked');
+    var prIdx = form.querySelectorAll('input[name=pr]:checked');
+    var nEv = 0, nPr = 0;
+    Array.prototype.forEach.call(evIdx, function (box) {
+      var it = commDraft.info.events[Number(box.value)];
+      if (!it) return;
+      state.events.push({
+        id: uid(), title: it.title, date: it.date, time: it.time || '', tag: kid, memo: '가정통신문',
+        by: meId(), at: now, createdAt: now, updatedAt: now
+      });
+      nEv++;
+    });
+    Array.prototype.forEach.call(prIdx, function (box) {
+      var it = commDraft.info.prep[Number(box.value)];
+      if (!it) return;
+      state.prep.push({
+        id: uid(), kid: kid, text: it.text, date: it.date, done: false,
+        by: meId(), at: now, createdAt: now, updatedAt: now
+      });
+      nPr++;
+    });
+    commDraft = null;
+    save();
+    render();
+    closeModal();
+    toast('일정 ' + nEv + '개 · 준비물 ' + nPr + '개를 담았어요 📄');
+  }
+  function commCardHtml(kid) {
+    return '<section class="card ai-doc" style="margin-top:12px">'
+      + '<div class="sec-head" style="margin:0 0 8px"><h2><span class="em">📄</span>가정통신문 사진</h2><span class="side">AI가 읽어요</span></div>'
+      + '<p class="mini-note" style="margin:0 0 9px">안내장을 찍으면 일정과 준비물을 찾아 보여 드려요. 확인하고 저장만 누르면 끝!</p>'
+      + '<div class="rq-card">'
+      + '<label class="rq-cam"><span class="rq-em" aria-hidden="true">📷</span><span class="rq-tx"><b>가정통신문 찍기</b><small>카메라로 바로</small></span><span class="rq-go">›</span>'
+      + '<input type="file" accept="image/*" capture="environment" data-change="comm:photo" data-kid="' + kid + '" hidden></label>'
+      + '<label class="rq-alb"><span class="rq-em" aria-hidden="true">🖼️</span><span class="rq-tx"><b>앨범에서 고르기</b><small>찍어 둔 사진</small></span><span class="rq-go">›</span>'
+      + '<input type="file" accept="image/*" data-change="comm:photo" data-kid="' + kid + '" hidden></label>'
+      + '</div></section>';
+  }
+
+  /* ② 아이들 맞춤 AI 퀴즈 */
+  var aiQuiz = { open: false, kid: 'somi', subject: 'mix', qs: [], idx: 0, correct: 0, answered: false, busy: false };
+  function openAiQuiz(kid) {
+    var who = kid && memberById(kid) ? kid : (KIDS.indexOf(meId()) >= 0 ? meId() : 'somi');
+    aiQuiz.open = true; aiQuiz.kid = who; aiQuiz.subject = 'mix'; aiQuiz.qs = []; aiQuiz.idx = 0; aiQuiz.correct = 0; aiQuiz.busy = false;
+    var lv = KID_LEVEL[who] || KID_LEVEL.somi;
+    openModal('<h3>🤖 AI 맞춤 퀴즈</h3>'
+      + '<p class="m-sub">' + esc(nickOf(who)) + '(' + esc(lv.grade) + ') 수준에 맞는 5문제를 AI가 새로 만들어요.</p>'
+      + '<div class="ai-subject">'
+      + ['mix', '영어', '수학'].map(function (s, i) {
+        return '<button type="button" class="sg' + (i === 0 ? ' on' : '') + '" data-act="aiquiz:subject" data-v="' + s + '">' + (s === 'mix' ? '섞어서' : s) + '</button>';
+      }).join('') + '</div>'
+      + '<p class="mini-note" id="aiQuizNote">' + (aiOn() ? '영어 문제는 발음도 들려줘요 🔊' : '아빠가 ⚙️ 설정 → AI(Gemini) 키를 넣으면 AI가 문제를 만들어 줘요. 지금은 학습방의 기본 문제로 풀 수 있어요.') + '</p>'
+      + '<div class="modal-actions"><button class="btn ghost" type="button" data-act="modal:close">닫기</button>'
+      + '<button class="btn primary" type="button" data-act="aiquiz:start">시작</button></div>');
+  }
+  async function aiQuizStart() {
+    if (!aiOn()) { aiNoKeyToast(); return; }
+    if (aiQuiz.busy) return;
+    aiQuiz.busy = true;
+    var who = aiQuiz.kid;
+    var lv = KID_LEVEL[who] || KID_LEVEL.somi;
+    var subj = aiQuiz.subject === '영어' ? '영어' : (aiQuiz.subject === '수학' ? '수학' : '영어와 수학을 섞어서');
+    openModal('<h3>🤖 문제를 만드는 중…</h3><p class="m-sub">AI가 ' + esc(nickOf(who)) + '에게 맞는 문제를 짓고 있어요. 잠깐만요 ✍️</p>'
+      + '<div class="ai-loading"><i></i><i></i><i></i></div>');
+    try {
+      var prompt = '너는 ' + lv.grade + '(' + lv.age + '세) 아이에게 문제를 내는 다정한 선생님이야. '
+        + subj + ' 문제 5개를 만들어줘. 설명 없이 JSON 만 답해.\n'
+        + '형식: {"questions":[{"subject":"영어","q":"빈칸에 알맞은 말은? I ___ an apple.","choices":["eat","eats","eating","ate"],"answer":0,"explain":"I 뒤에는 동사원형 eat 을 써요.","speak":"I eat an apple."}]}\n'
+        + '규칙: 보기는 항상 4개, answer 는 0~3 정수, explain 은 한 문장 쉬운 해설, speak 는 영어 문제일 때만 발음할 영어 문장. '
+        + '초등학교 4학년·중학교 1학년 수준을 넘지 말고, 아이가 자신감을 갖도록 너무 어렵게 내지 마.';
+      var text = await aiRequest([{ text: prompt }], { json: true, temperature: 0.7 });
+      var j = parseJsonLoose(text) || {};
+      var qs = (Array.isArray(j.questions) ? j.questions : []).filter(function (q) {
+        return q && q.q && Array.isArray(q.choices) && q.choices.length >= 2;
+      }).slice(0, 5).map(function (q) {
+        var ch = q.choices.slice(0, 4).map(function (c) { return String(c).slice(0, 40); });
+        return {
+          subject: String(q.subject || '').slice(0, 4),
+          q: String(q.q).slice(0, 120),
+          choices: ch,
+          answer: Math.max(0, Math.min(ch.length - 1, Number(q.answer) || 0)),
+          explain: String(q.explain || '').slice(0, 120),
+          speak: q.speak ? String(q.speak).slice(0, 80) : ''
+        };
+      });
+      if (!qs.length) throw new Error('문제를 만들지 못했어요');
+      aiQuiz.qs = qs; aiQuiz.idx = 0; aiQuiz.correct = 0; aiQuiz.answered = false;
+      renderAiQuiz();
+    } catch (e) {
+      aiQuiz.busy = false;
+      openModal('<h3>🤖 AI 퀴즈</h3><p class="m-sub">문제를 만들지 못했어요. ' + esc(e && e.message ? e.message : '잠시 뒤 다시 해보세요') + '</p>'
+        + '<div class="modal-actions"><button class="btn ghost" type="button" data-act="modal:close">닫기</button>'
+        + '<button class="btn primary" type="button" data-act="aiquiz:start">다시 시도</button></div>');
+      return;
+    }
+    aiQuiz.busy = false;
+  }
+  function renderAiQuiz() {
+    var q = aiQuiz.qs[aiQuiz.idx];
+    if (!q) return;
+    var isEn = /영어|English/i.test(q.subject) || (q.speak && /[a-zA-Z]/.test(q.speak));
+    var choices = q.choices.map(function (c, i) {
+      var cls = 'aq-c';
+      if (aiQuiz.answered) {
+        if (i === q.answer) cls += ' ok';
+        else if (i === aiQuiz.picked) cls += ' no';
+      }
+      return '<button type="button" class="' + cls + '" data-act="aiquiz:pick" data-i="' + i + '">' + esc(c) + '</button>';
+    }).join('');
+    openModal('<div class="aq-head"><span class="aq-step">' + (aiQuiz.idx + 1) + ' / ' + aiQuiz.qs.length + '</span>'
+      + '<span class="aq-who">' + esc(nickOf(aiQuiz.kid)) + (q.subject ? ' · ' + esc(q.subject) : '') + '</span></div>'
+      + '<h3 class="aq-q">' + esc(q.q) + '</h3>'
+      + (isEn && q.speak ? '<button type="button" class="aq-say" data-act="aiquiz:say">🔊 발음 듣기</button>' : '')
+      + '<div class="aq-choices">' + choices + '</div>'
+      + (aiQuiz.answered
+        ? '<div class="aq-explain ' + (aiQuiz.picked === q.answer ? 'ok' : 'no') + '">'
+        + (aiQuiz.picked === q.answer ? '⭕ 정답이에요! ' : '❌ 아쉬워요! ') + esc(q.explain || '') + '</div>'
+        + '<div class="modal-actions"><button class="btn primary" type="button" data-act="aiquiz:next">' + (aiQuiz.idx + 1 < aiQuiz.qs.length ? '다음 문제' : '결과 보기') + '</button></div>'
+        : ''));
+    if (isEn && q.speak && !aiQuiz.answered) setTimeout(function () { speakEnglish(q.speak); }, 350);
+  }
+  function aiQuizPick(i) {
+    var q = aiQuiz.qs[aiQuiz.idx];
+    if (!q || aiQuiz.answered) return;
+    aiQuiz.picked = i;
+    aiQuiz.answered = true;
+    if (i === q.answer) aiQuiz.correct++;
+    renderAiQuiz();
+  }
+  function aiQuizNext() {
+    if (aiQuiz.idx + 1 < aiQuiz.qs.length) {
+      aiQuiz.idx++;
+      aiQuiz.answered = false;
+      aiQuiz.picked = -1;
+      renderAiQuiz();
+      return;
+    }
+    recordAiQuiz(aiQuiz.kid, aiQuiz.qs.length, aiQuiz.correct);
+    var all = aiQuiz.correct === aiQuiz.qs.length;
+    openModal('<h3>🤖 AI 퀴즈 결과</h3>'
+      + '<div class="aq-result"><b>' + aiQuiz.correct + '</b><span>/ ' + aiQuiz.qs.length + ' 문제</span></div>'
+      + '<p class="m-sub">' + (all ? '🎉 다 맞혔어요! 정말 잘했어요. 놀이방에서 신나게 놀아요!' : '조금만 더 하면 다 맞힐 수 있어요. 틀린 문제 해설을 다시 읽어 보세요 💪') + '</p>'
+      + '<div class="modal-actions"><button class="btn ghost" type="button" data-act="modal:close">닫기</button>'
+      + '<button class="btn primary" type="button" data-act="aiquiz:again">한 번 더</button></div>');
+  }
+  function recordAiQuiz(kid, asked, correct) {
+    if (!memberById(kid) || !asked) return;
+    var cur = playEntry(kid) ? JSON.parse(JSON.stringify(playEntry(kid))) : { id: kid };
+    var q = cur.aiQuiz && typeof cur.aiQuiz === 'object' ? cur.aiQuiz : { asked: 0, correct: 0 };
+    q.asked = (Number(q.asked) || 0) + asked;
+    q.correct = (Number(q.correct) || 0) + (Number(correct) || 0);
+    q.at = Date.now();
+    cur.aiQuiz = q;
+    cur.id = kid;
+    cur.at = Date.now();
+    state.playStats[kid] = cur;
+    state.playStatsAt = Date.now();
+    persist();
+  }
+
+  /* ③ 엄마·아빠용 주간 3줄 리포트 */
+  function weekSince() {
+    var d = new Date();
+    d.setDate(d.getDate() - 6);
+    d.setHours(0, 0, 0, 0);
+    return d.getTime();
+  }
+  function weekFacts() {
+    var since = weekSince();
+    var f = {
+      from: iso(new Date(since)), to: todayISO(), notes: 0, events: 0, missions: 0,
+      moods: [], games: [], quizzes: 0, quizOk: 0, photos: 0, shopDone: 0, preps: 0
+    };
+    (state.notes || []).forEach(function (n) { if ((n.at || 0) >= since) f.notes++; });
+    (state.events || []).forEach(function (e) { if (e.date >= f.from && e.date <= f.to) f.events++; });
+    (state.missions || []).forEach(function (m) { if (m.done && (m.doneAt || 0) >= since) f.missions++; });
+    (state.album || []).forEach(function (p) { if ((p.at || 0) >= since) f.photos++; });
+    (state.shopping || []).forEach(function (s) { if (s.checked && (s.checkedAt || s.updatedAt || 0) >= since) f.shopDone++; });
+    (state.prep || []).forEach(function (p) { if (p.done && (p.doneAt || p.updatedAt || 0) >= since) f.preps++; });
+    MEMBERS.forEach(function (m) {
+      var md = (state.moods || {})[m.id];
+      if (md && (md.at || 0) >= since) f.moods.push(m.name + ' ' + (md.emoji || '🙂'));
+      var e = playEntry(m.id);
+      if (!e) return;
+      var plays = 0, asked = 0, ok = 0;
+      if (e.tetris && (e.tetris.date || '') >= f.from) {
+        plays += numOr(e.tetris.plays);
+        asked += numOr((e.tetris.quiz || {}).asked);
+        ok += numOr((e.tetris.quiz || {}).correct);
+      }
+      if (e.arcade && (e.arcade.date || '') >= f.from) {
+        plays += numOr((e.arcade.watermelon || {}).plays) + numOr((e.arcade.match || {}).plays);
+        asked += numOr((e.arcade.quiz || {}).asked);
+        ok += numOr((e.arcade.quiz || {}).correct);
+      }
+      if (e.aiQuiz) { asked += numOr(e.aiQuiz.asked); ok += numOr(e.aiQuiz.correct); }
+      if (plays || asked) f.games.push({ name: m.name, plays: plays, asked: asked, ok: ok, best: Math.max(numOr(e.bestTetris), numOr(e.bestWatermelon), numOr(e.bestMatch)) });
+      f.quizzes += asked; f.quizOk += ok;
+    });
+    return f;
+  }
+  function weekFactsText(f) {
+    var lines = [];
+    lines.push('기간: ' + f.from + ' ~ ' + f.to);
+    lines.push('기분: ' + (f.moods.length ? f.moods.join(', ') : '아직 없음'));
+    lines.push('메모 ' + f.notes + '개 · 가족일정 ' + f.events + '개 · 칭찬 스티커 ' + f.missions + '개 · 사진 ' + f.photos + '장 · 장보기 ' + f.shopDone + '개 · 준비물 ' + f.preps + '개 체크');
+    if (f.games.length) {
+      lines.push('놀이·공부: ' + f.games.map(function (g) {
+        return g.name + ' 놀이 ' + g.plays + '판, 문제 ' + g.ok + '/' + g.asked + ' 정답' + (g.best ? ', 최고 ' + g.best + '점' : '');
+      }).join(' / '));
+    } else {
+      lines.push('놀이·공부: 이번 주 기록 없음');
+    }
+    return lines.join('\n');
+  }
+  function localWeekLines(f) {
+    var out = [];
+    var g = f.games.slice().sort(function (a, b) { return b.plays - a.plays; });
+    if (g.length) {
+      var top = g[0];
+      out.push(top.name + '가 이번 주 놀이 ' + top.plays + '판, 문제 ' + top.ok + '/' + top.asked + '개를 맞혔어요.');
+    } else {
+      out.push('이번 주 놀이·공부 기록은 아직 없어요. 놀이방에서 한 판 어때요?');
+    }
+    if (f.missions) out.push('칭찬 스티커 ' + f.missions + '개 · 가족 일정 ' + f.events + '개 · 메모 ' + f.notes + '개로 사이좋은 한 주였어요.');
+    else out.push('가족 일정 ' + f.events + '개, 메모 ' + f.notes + '개, 사진 ' + f.photos + '장을 함께 남겼어요.');
+    out.push(f.quizzes ? ('영어·수학 문제는 모두 ' + f.quizzes + '개, 그중 ' + f.quizOk + '개를 맞혔어요.') : '다음 주에는 문제 풀고 놀이 +1회도 함께 해봐요.');
+    return out.slice(0, 3);
+  }
+  async function aiWeekReport(force) {
+    var f = weekFacts();
+    var cached = state.weekReport;
+    if (!force && cached && cached.from === f.from && cached.to === f.to && Array.isArray(cached.lines) && cached.lines.length) {
+      openWeekReportModal(f, cached);
+      return;
+    }
+    if (!aiOn()) {
+      state.weekReport = { from: f.from, to: f.to, lines: localWeekLines(f), ai: false, at: Date.now() };
+      persist(); render();
+      openWeekReportModal(f, state.weekReport);
+      return;
+    }
+    toast('AI가 이번 주 가족 기록을 정리하는 중이에요… 📊');
+    try {
+      var prompt = '아래는 우리 가족 앱(솜이쭉니)의 지난 7일 기록이야. 엄마·아빠에게 보여 줄 "3줄 요약"을 만들어줘.\n'
+        + '규칙: 딱 3줄, 한 줄에 25자 안쪽, 다정한 존댓말, 아이들 이름(솜이·쭈니)은 그대로, 칭찬 1줄 + 함께한 일 1줄 + 다음 주에 해볼 일 1줄. '
+        + '숫자를 넣어 구체적으로. 이모지는 줄마다 하나까지. 설명 없이 JSON 으로만: {"lines":["...","...","..."]}\n\n'
+        + weekFactsText(f);
+      var text = await aiRequest([{ text: prompt }], { json: true, temperature: 0.6 });
+      var j = parseJsonLoose(text) || {};
+      var lines = (Array.isArray(j.lines) ? j.lines : []).map(function (x) { return String(x || '').trim().slice(0, 60); }).filter(Boolean).slice(0, 3);
+      if (lines.length < 3) throw new Error('요약을 만들지 못했어요');
+      state.weekReport = { from: f.from, to: f.to, lines: lines, ai: true, at: Date.now() };
+      persist(); render();
+      openWeekReportModal(f, state.weekReport);
+    } catch (e) {
+      state.weekReport = { from: f.from, to: f.to, lines: localWeekLines(f), ai: false, at: Date.now() };
+      persist(); render();
+      toast('AI 대신 기록을 직접 세어 정리했어요');
+      openWeekReportModal(f, state.weekReport);
+    }
+  }
+  function openWeekReportModal(f, rep) {
+    openModal('<h3>📊 이번 주 가족 리포트</h3>'
+      + '<p class="m-sub">' + esc(fmtDateShort(f.from)) + ' ~ ' + esc(fmtDateShort(f.to)) + ' · ' + (rep.ai ? 'AI 요약' : '기록 요약') + '</p>'
+      + '<div class="ai-week-lines">' + rep.lines.map(function (l) { return '<p>' + esc(l) + '</p>'; }).join('') + '</div>'
+      + '<div class="ai-facts">'
+      + '<span>메모 <b>' + f.notes + '</b></span><span>일정 <b>' + f.events + '</b></span><span>스티커 <b>' + f.missions + '</b></span>'
+      + '<span>사진 <b>' + f.photos + '</b></span><span>문제 <b>' + f.quizOk + '/' + f.quizzes + '</b></span></div>'
+      + '<div class="modal-actions"><button class="btn ghost" type="button" data-act="modal:close">닫기</button>'
+      + '<button class="btn ghost" type="button" data-act="ai:week" data-force="1">새로 정리</button></div>');
+  }
+  function weekReportCardHtml() {
+    var f = weekFacts();
+    var rep = state.weekReport;
+    var fresh = rep && rep.from === f.from && rep.to === f.to && Array.isArray(rep.lines) && rep.lines.length;
+    return '<section class="sec"><div class="sec-head"><h2><span class="em">📊</span>이번 주 가족 리포트</h2>'
+      + '<span class="side">' + esc(fmtDateShort(f.from)) + ' ~</span></div>'
+      + '<div class="card ai-week">'
+      + (fresh
+        ? '<div class="ai-week-lines">' + rep.lines.map(function (l) { return '<p>' + esc(l) + '</p>'; }).join('') + '</div>'
+        + '<div class="ai-week-foot"><span>' + (rep.ai ? '✨ AI가 정리했어요' : '기록을 세어 정리했어요') + '</span>'
+        + '<button class="link-btn" type="button" data-act="ai:week">새로 정리 ›</button></div>'
+        : '<p class="mini-note" style="margin:0 0 10px">한 주 동안의 기분·메모·일정·미션·놀이·공부를 모아 3줄로 정리해 드려요.</p>'
+        + '<button class="btn primary sm" type="button" data-act="ai:week">3줄로 정리하기</button>')
+      + '</div></section>';
+  }
+
+  /* ④ 냉장고·장보기로 오늘 저녁 메뉴 추천 */
+  function dinnerContext() {
+    var have = fridgeNames();
+    var need = state.shopping.filter(function (s) { return !s.checked; }).map(function (s) { return String(s.text || '').trim(); }).filter(Boolean);
+    return { have: have, need: need };
+  }
+  async function aiDinner() {
+    var ctx = dinnerContext();
+    if (!ctx.have.length && !ctx.need.length) {
+      toast('냉장고나 장보기 목록에 재료를 먼저 담아 주세요 🧊');
+      return;
+    }
+    if (!aiOn()) { openDinnerFallback(ctx); return; }
+    toast('AI가 오늘 저녁 메뉴를 고르는 중이에요… 🍳');
+    try {
+      var prompt = '우리 집 냉장고 재료: ' + (ctx.have.join(', ') || '없음') + '\n'
+        + '장보기 목록(아직 안 산 것): ' + (ctx.need.join(', ') || '없음') + '\n'
+        + '이 재료로 만들 수 있는 오늘 저녁 메뉴 하나를 골라줘. 가족은 엄마·아빠·중1 딸·초4 아들 4명이고, 아이도 먹을 수 있는 메뉴면 좋아.\n'
+        + '설명 없이 JSON 만: {"menu":"김치볶음밥","emoji":"🍚","time":"15분","reason":"한 문장 이유","have":["김치","밥"],"need":["계란","대파"],"steps":["...","...","..."]}\n'
+        + 'need 에는 지금 없는 재료만 1~3개, steps 는 3~4단계 짧은 말로. 한국 가정에서 흔한 재료를 써.';
+      var text = await aiRequest([{ text: prompt }], { json: true, temperature: 0.7 });
+      var j = parseJsonLoose(text) || {};
+      if (!j.menu) throw new Error('메뉴를 고르지 못했어요');
+      var out = {
+        menu: String(j.menu).slice(0, 30), emoji: String(j.emoji || '🍳').slice(0, 4), time: String(j.time || '').slice(0, 10),
+        reason: String(j.reason || '').slice(0, 120),
+        have: (Array.isArray(j.have) ? j.have : []).map(function (x) { return String(x).slice(0, 16); }).slice(0, 8),
+        need: (Array.isArray(j.need) ? j.need : []).map(function (x) { return String(x).slice(0, 16); }).filter(Boolean).slice(0, 4),
+        steps: (Array.isArray(j.steps) ? j.steps : []).map(function (x) { return String(x).slice(0, 70); }).slice(0, 5),
+        ai: true
+      };
+      state.aiMenu = out; state.aiMenuAt = Date.now();
+      persist();
+      openDinnerModal(out);
+    } catch (e) {
+      toast('AI 추천 대신 가진 재료로 골라 봤어요');
+      openDinnerFallback(ctx);
+    }
+  }
+  function openDinnerFallback(ctx) {
+    var scored = RECIPES.map(function (rc) {
+      var matched = rc.ingredients.filter(function (ing) { return hasIng(ctx.have, ing); });
+      return { rc: rc, matched: matched, miss: rc.ingredients.filter(function (ing) { return matched.indexOf(ing) < 0; }) };
+    }).filter(function (x) { return x.matched.length > 0; });
+    scored.sort(function (a, b) { return b.matched.length - a.matched.length; });
+    if (!scored.length) {
+      openModal('<h3>🍳 오늘 저녁 메뉴</h3><p class="m-sub">아직 가진 재료로 만들 수 있는 메뉴를 찾지 못했어요. 냉장고에 재료를 담아 두면 골라 드려요.</p>'
+        + '<div class="modal-actions"><button class="btn ghost" type="button" data-act="modal:close">닫기</button></div>');
+      return;
+    }
+    var best = scored[0];
+    openDinnerModal({
+      menu: best.rc.name, emoji: best.rc.emoji, time: best.rc.time,
+      reason: '가진 재료 ' + best.matched.length + '가지로 바로 만들 수 있어요.',
+      have: best.matched, need: best.miss.slice(0, 4), steps: best.rc.steps, ai: false
+    });
+  }
+  function openDinnerModal(m) {
+    var need = (m.need || []).map(function (n) {
+      var has = state.shopping.some(function (s) { return !s.checked && normName(s.text) === normName(n); });
+      return '<button type="button" class="need-chip' + (has ? ' on' : '') + '" data-act="ai:needshop" data-name="' + esc(n) + '">'
+        + (has ? '✓ ' : '＋ ') + esc(n) + '</button>';
+    }).join('');
+    openModal('<h3>🍳 오늘 저녁 메뉴</h3>'
+      + '<div class="ai-menu"><span class="am-emoji">' + esc(m.emoji || '🍳') + '</span>'
+      + '<div><b>' + esc(m.menu) + '</b><small>' + esc(m.time || '') + ' · ' + (m.ai ? 'AI 추천' : '가진 재료로 추천') + '</small></div></div>'
+      + (m.reason ? '<p class="m-sub">' + esc(m.reason) + '</p>' : '')
+      + (m.have && m.have.length ? '<div class="chips">' + m.have.map(function (h) { return '<span class="chip mint">✓ ' + esc(h) + '</span>'; }).join('') + '</div>' : '')
+      + (need ? '<div class="ai-need"><div class="an-head">빠진 재료 <small>누르면 장보기에 담겨요</small></div><div class="chips">' + need + '</div></div>' : '<p class="mini-note" style="margin-top:9px">빠진 재료가 없어요. 바로 만들 수 있어요! 👏</p>')
+      + (m.steps && m.steps.length ? '<details class="ai-steps" open><summary>만드는 법</summary><ol>' + m.steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol></details>' : '')
+      + '<div class="modal-actions"><button class="btn ghost" type="button" data-act="modal:close">닫기</button>'
+      + '<button class="btn primary" type="button" data-act="ai:dinner" data-force="1">다른 메뉴</button></div>');
+  }
+  function dinnerCardHtml() {
+    var m = state.aiMenu;
+    return '<section class="card ai-dinner" style="margin-top:12px">'
+      + '<div class="sec-head" style="margin:0 0 8px"><h2><span class="em">🍳</span>오늘 저녁, 이 재료로?</h2><span class="side">AI 추천</span></div>'
+      + (m
+        ? '<button type="button" class="ai-menu-mini" data-act="ai:dinner" data-force="1"><span class="amm-e">' + esc(m.emoji || '🍳') + '</span>'
+        + '<span class="amm-t"><b>' + esc(m.menu) + '</b><small>' + (m.need && m.need.length ? '빠진 재료 ' + m.need.length + '개 · 눌러서 다시 추천' : '가진 재료로 바로 만들 수 있어요') + '</small></span>'
+        + '<span class="gt-go">›</span></button>'
+        : '<p class="mini-note" style="margin:0 0 9px">냉장고 재료와 장보기 목록을 보고 오늘 저녁 메뉴와 빠진 재료를 골라 드려요.</p>')
+      + '<div class="chips">'
+      + '<button type="button" class="chip" data-act="ai:dinner" data-force="1">🍳 AI 메뉴 추천</button>'
+      + '<button type="button" class="chip ghost" data-act="mart:tab" data-v="shop">🛒 장보기 보기</button>'
+      + '</div></section>';
+  }
+
   /* ===================== 액션 ===================== */
+  function addNeedToShop(name) {
+    var n = String(name || '').trim().slice(0, 30);
+    if (!n) return false;
+    var dup = state.shopping.some(function (s) { return !s.checked && normName(s.text) === normName(n); });
+    if (dup) { toast(n + ' 은(는) 이미 장보기에 있어요 🛒'); return false; }
+    var now = Date.now();
+    state.shopping.push({ id: uid(), text: n, qty: '', checked: false, from: '', by: meId(), createdAt: now, updatedAt: now });
+    save();
+    render();
+    toast(n + ' 을(를) 장보기에 담았어요 🛒');
+    return true;
+  }
+  function openGameHelp() {
+    openModal('<h3>🎲 놀이방 · 학습방 안내</h3>'
+      + '<p class="m-sub">하루 놀이 횟수(기본 3회)가 있고, 영어·수학 5문제를 다 맞히면 한 번 더 놀 수 있어요.</p>'
+      + '<ul class="ai-help">'
+      + '<li><b>놀이방</b> — 🍉 과일 합치기 · 🧱 아이템 테트리스</li>'
+      + '<li><b>학습방</b> — 📖 영어·수학 문제 · 🃏 그림·영단어 짝 맞추기</li>'
+      + '<li>영어 문제는 🔊 발음 듣기로 원어민 발음을 들려줘요.</li>'
+      + '<li>게임마다 <b>가족 랭킹 Top 10</b>이 쌓이고, 아이들 기록은 엄마·아빠 폰에서도 보여요.</li>'
+      + '<li>하루 횟수·나이(5~13세)는 게임 화면 오른쪽 위 <b>⚙️ 관리자</b>에서 PIN <b>5927</b> 로 바꿔요.</li>'
+      + '</ul>'
+      + '<div class="modal-actions"><button class="btn primary" type="button" data-act="modal:close">알겠어요</button></div>');
+  }
   function findById(list, id) {
     for (var i = 0; i < list.length; i++) { if (list[i].id === id) return list[i]; }
     return null;
@@ -9838,6 +10843,42 @@ body.theme-dark .nick-edit{background:var(--btn-bg);color:var(--ink-2)}
     return { ok: ok, fail: fail, errors: errors, last: last };
   }
   var ACTIONS = {
+    /* 🎮 v1.7.14 — 놀이방·학습방 */
+    'room:open': function (el) {
+      openRoom(el.getAttribute('data-room') || 'play', el.getAttribute('data-kid') || '');
+    },
+    'room:kid': function (el) {
+      openRoom(el.getAttribute('data-room') || 'play', el.getAttribute('data-kid') || '');
+    },
+    'game:open': function (el) {
+      openGameRoom(el.getAttribute('data-game') || 'tetris', el.getAttribute('data-kid') || '');
+    },
+    'game:back': function () {
+      endGameRoom();
+      overlayPop();
+    },
+    'game:help': function () { openGameHelp(); },
+    'aiquiz:subject': function (el) {
+      var v = el.getAttribute('data-v') || 'mix';
+      aiQuiz.subject = v;
+      $$('.ai-subject .sg').forEach(function (b) { b.classList.toggle('on', b === el); });
+    },
+    'aiquiz:start': function () { aiQuizStart(); },
+    'aiquiz:pick': function (el) { aiQuizPick(Number(el.getAttribute('data-i'))); },
+    'aiquiz:next': function () { aiQuizNext(); },
+    'aiquiz:say': function () {
+      var q = aiQuiz.qs[aiQuiz.idx];
+      if (q) speakEnglish(q.speak || q.q);
+    },
+    'aiquiz:again': function () { openAiQuiz(aiQuiz.kid); },
+    'ai:quiz': function (el) { openAiQuiz(el.getAttribute('data-kid') || ''); },
+    'ai:week': function (el) { aiWeekReport(el.getAttribute('data-force') === '1'); },
+    'ai:dinner': function () { aiDinner(); },
+    'ai:needshop': function (el) {
+      var nm = el.getAttribute('data-name') || '';
+      if (!addNeedToShop(nm)) return;
+      if (el.classList) { el.classList.add('on'); el.textContent = '✓ ' + nm; }
+    },
     'tab:switch': function (el) {
       scrollMem[el.getAttribute('data-tab')] = 0;
       state.settings.tab = el.getAttribute('data-tab');
@@ -10724,6 +11765,10 @@ body.theme-dark .nick-edit{background:var(--btn-bg);color:var(--ink-2)}
       render();
       return;
     }
+    if (kind === 'comm:save') {
+      saveCommDraft(form);
+      return;
+    }
     if (kind === 'prep:add') {
       var kid = form.getAttribute('data-kid') || state.settings.kid;
       var t = String(fd.get('text') || '').trim();
@@ -10987,6 +12032,13 @@ body.theme-dark .nick-edit{background:var(--btn-bg);color:var(--ink-2)}
       toast('알림 시간을 ' + t.value + '로 바꿨어요 🔔');
       return;
     }
+    if (ch === 'comm:photo') {
+      var fc = t.files && t.files[0];
+      var kc = t.getAttribute('data-kid') || state.settings.kid;
+      t.value = '';
+      if (fc) onCommPhoto(fc, kc);
+      return;
+    }
     if (ch === 'receipt:photo') {
       var f1 = t.files && t.files[0];
       t.value = '';
@@ -11037,6 +12089,17 @@ body.theme-dark .nick-edit{background:var(--btn-bg);color:var(--ink-2)}
     chatConnect();
     moodConnect();
     roomConnect();         /* 어느 방에 있는지도 처음 화면부터 받아 와요 */
+    /* 미니게임이 보내 오는 활동 기록 (같은 출처라서 바로 읽을 수도 있어요) */
+    window.addEventListener('message', function (ev) {
+      if (!gameRoom.open) return;
+      var f = document.getElementById('gameFrame');
+      if (!f || ev.source !== f.contentWindow) return;
+      var d = ev.data || {};
+      if (d.type === 'coa:stats' && d.stats) {
+        if (d.sig) gameRoom.sig = d.sig;
+        ingestGameStats(d.stats);
+      }
+    });
     hubConnect();          /* 새 폰도 처음 화면부터 가족 기록(/hub.json)을 받아 와요 */
     refreshNotifPerm().then(function (p) {
       if (p === 'granted') setTimeout(function () { rescheduleNotifs(); }, 900);

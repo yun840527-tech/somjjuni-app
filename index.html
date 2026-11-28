@@ -9958,6 +9958,7 @@ body.game-on{overflow:hidden}
     gameRoom.kid = who;
     gameRoom.sig = '';
     var q = ['player=' + encodeURIComponent(memberById(who).name)];
+    if (KID_LEVEL[who]) q.push('age=' + KID_LEVEL[who].age);   /* 아이 나이에 맞춰 난이도 */
     if (g.q) q.push(g.q);
     var title = document.getElementById('grTitle');
     var sub = document.getElementById('grSub');

@@ -54,6 +54,15 @@
     setTimeout(post, 80);
   }
 
+  /* 고른 아이 나이(5~13세)로 문제 난이도를 맞춰요 */
+  function setAge(n) {
+    var age = Math.round(Number(n) || 0);
+    if (!age) return;
+    age = Math.max(5, Math.min(13, age));
+    try { if (window.CoaMeta && CoaMeta.setAge) CoaMeta.setAge(age); } catch (e) { }
+    try { if (window.Store && Store.updateSettings) Store.updateSettings({ age: age }); } catch (e) { }
+  }
+
   function openQuiz() {
     try {
       if (window.CoaMeta && typeof CoaMeta.openQuiz === 'function') { CoaMeta.openQuiz(); return; }
@@ -79,6 +88,8 @@
   document.addEventListener('visibilitychange', function () { if (!document.hidden) post(); });
 
   function apply() {
+    var ag = qs('age');
+    if (ag) setAge(ag);
     var p = qs('player');
     if (p) setPlayer(p);
     if (qs('game') === 'matching') tab('matching');

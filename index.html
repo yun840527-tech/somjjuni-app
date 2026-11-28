@@ -126,7 +126,7 @@ img{display:block;max-width:100%}
 .brand-text{min-width:0}
 .brand-text p{margin-top:2px;font-size:13px;color:var(--ink-3);letter-spacing:-.1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px}
 .topbar-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
-.icon-btn.bell{position:relative;background:linear-gradient(140deg,#FFF7E6,#FFF0F5);border-color:var(--line)}
+.icon-btn.bell{position:relative;background:linear-gradient(140deg,var(--card),var(--card-2));border-color:var(--line)}
 .icon-btn.bell:active{transform:scale(.93);background:var(--card,#fff)}
 .nbadge{position:absolute;top:-4px;right:-4px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#F2777A;color:#fff;font-size:11px;font-weight:800;font-style:normal;display:grid;place-items:center;border:2px solid #fff;box-shadow:0 4px 8px -6px rgba(200,60,60,.9)}
 .nbadge[hidden]{display:none}
@@ -159,7 +159,7 @@ img{display:block;max-width:100%}
 /* ---------- generic ---------- */
 .card{
   background:var(--card);
-  border:1px solid rgba(243,228,215,.9);
+  border:1px solid var(--line);
   border-radius:var(--r-lg);
   padding:20px;
   box-shadow:var(--shadow);
@@ -187,7 +187,7 @@ img{display:block;max-width:100%}
 .sec-head .side.notes-side{white-space:normal;text-align:right;line-height:1.35;font-size:11.5px;flex:0 1 auto;max-width:60%}
 .link-btn{
   border:0;background:none;padding:5px 2px;
-  font-size:13.5px;font-weight:800;color:var(--peach-ink);
+  font-size:13.5px;font-weight:800;color:var(--accent-ink,var(--peach-ink));
   display:inline-flex;align-items:center;gap:3px;
 }
 .link-btn:active{opacity:.6}
@@ -197,9 +197,9 @@ img{display:block;max-width:100%}
 .greet{padding:8px 4px 20px}
 .greet .hi{font-size:14.5px;color:var(--ink-3);font-weight:800;letter-spacing:.1px}
 .greet h2{font-size:28px;letter-spacing:-1px;line-height:1.32;margin-top:5px;font-weight:800}
-.greet h2 b{color:var(--peach-ink)}
+.greet h2 b{color:var(--accent-ink,var(--peach-ink))}
 .greet .sub{margin-top:9px;font-size:15px;color:var(--ink-2)}
-.greet .sub b{color:var(--peach-ink);font-weight:800}
+.greet .sub b{color:var(--accent-ink,var(--peach-ink));font-weight:800}
 
 /* ---------- chips ---------- */
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -242,8 +242,8 @@ img{display:block;max-width:100%}
   position:relative;
   overflow:hidden;
   padding:20px 18px 18px;
-  background:linear-gradient(150deg,#FFE9DA 0%,#FFF6EC 46%,#EDE6FF 100%);
-  border-color:#F7E2D4;
+  background:linear-gradient(150deg,var(--w-a,#FFE9DA) 0%,var(--w-b,#FFF6EC) 46%,var(--w-c,#EDE6FF) 100%);
+  border-color:var(--line);
 }
 .weather::after{
   content:"";
@@ -329,7 +329,7 @@ img{display:block;max-width:100%}
 
 /* progress */
 .progress{height:8px;border-radius:999px;background:var(--surface,#F4E8DE);overflow:hidden}
-.progress > i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#FFC8A9,#FFA87E);transition:width .45s cubic-bezier(.22,.8,.32,1)}
+.progress > i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--accent,#FFC8A9),var(--accent-deep,#FFA87E));transition:width .45s cubic-bezier(.22,.8,.32,1)}
 .progress.mint > i{background:linear-gradient(90deg,#A9E2C8,#63C6A0)}
 .progress-row{display:flex;align-items:center;gap:10px}
 .progress-row .progress{flex:1}
@@ -343,7 +343,7 @@ img{display:block;max-width:100%}
 .tl-body{flex:1;min-width:0}
 .tl-title{font-size:15.5px;font-weight:800;letter-spacing:-.2px}
 .tl-meta{font-size:12.5px;color:var(--ink-3);margin-top:2px}
-.tl-bar{width:5px;border-radius:99px;background:var(--peach);flex:0 0 auto}
+.tl-bar{width:5px;border-radius:99px;background:var(--accent-soft,var(--peach));flex:0 0 auto}
 
 /* dday strip */
 .dstrip{display:flex;gap:11px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}
@@ -355,14 +355,14 @@ img{display:block;max-width:100%}
   box-shadow:var(--shadow-soft);
   display:flex;flex-direction:column;gap:4px;text-align:left;
 }
-.dcard .dd{font-size:12px;font-weight:800;color:var(--peach-ink);letter-spacing:.3px}
+.dcard .dd{font-size:12px;font-weight:800;color:var(--accent-ink,var(--peach-ink));letter-spacing:.3px}
 .dcard .dt{font-size:15px;font-weight:800;letter-spacing:-.2px;line-height:1.35}
 .dcard .dm{font-size:12px;color:var(--ink-3);font-weight:700}
 
 /* ---------- segmented ---------- */
 .seg{
   display:flex;gap:5px;padding:5px;border-radius:19px;
-  background:var(--surface,#F5EAE0);border:1px solid #F0E1D3;
+  background:var(--surface,#F5EAE0);border:1px solid var(--line-2,#F0E1D3);
 }
 .seg button{
   flex:1;border:0;background:transparent;border-radius:15px;
@@ -380,8 +380,8 @@ img{display:block;max-width:100%}
   border-radius:16px;padding:14px 15px;font-size:16px;
   outline:none;transition:border .16s ease,box-shadow .16s ease;
 }
-.input::placeholder{color:#C4B2A6}
-.input:focus,textarea.input:focus,select.input:focus{border-color:#F5BFA3;box-shadow:0 0 0 4px rgba(255,190,156,.22)}
+.input::placeholder{color:var(--ink-3,#C4B2A6)}
+.input:focus,textarea.input:focus,select.input:focus{border-color:var(--accent,#F5BFA3);box-shadow:0 0 0 4px var(--accent-soft,rgba(255,190,156,.22))}
 textarea.input{resize:vertical;min-height:96px;line-height:1.55}
 select.input{appearance:none;background-image:url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='7' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23AC978B' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
 .btn{
@@ -407,7 +407,7 @@ select.input{appearance:none;background-image:url("data:image/svg+xml;charset=ut
 .add-row select.input{flex:0 0 auto;width:96px;padding-left:12px;padding-right:30px;font-size:15px}
 .add-btn{
   flex:0 0 auto;width:50px;height:50px;border-radius:17px;border:0;
-  background:linear-gradient(135deg,#FFB694,#FF9B72);color:#fff;
+  background:linear-gradient(135deg,var(--accent,#FFB694),var(--accent-deep,#FF9B72));color:var(--accent-on,#fff);
   font-size:26px;font-weight:600;line-height:1;
   display:grid;place-items:center;
   box-shadow:0 12px 18px -14px rgba(226,120,80,.95);
@@ -527,7 +527,7 @@ select.input{appearance:none;background-image:url("data:image/svg+xml;charset=ut
 .r-item .q{font-size:12.5px;color:var(--ink-3);flex:0 0 auto;font-weight:700}
 .r-item .p{font-size:13px;color:var(--ink-2);font-weight:800;flex:0 0 auto;min-width:58px;text-align:right}
 .r-total{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:11px;border-top:1.5px solid var(--line);font-size:15px;font-weight:800}
-.r-total b{font-size:19px;color:var(--peach-ink)}
+.r-total b{font-size:19px;color:var(--accent-ink,var(--peach-ink))}
 .recipe{
   background:var(--card,#fff);border:1px solid var(--line);border-radius:22px;padding:16px;
   box-shadow:var(--shadow-soft);
@@ -547,7 +547,7 @@ select.input{appearance:none;background-image:url("data:image/svg+xml;charset=ut
 .recipe details{margin-top:11px}
 .recipe summary{
   list-style:none;cursor:pointer;
-  font-size:13.5px;font-weight:800;color:var(--peach-ink);
+  font-size:13.5px;font-weight:800;color:var(--accent-ink,var(--peach-ink));
   display:flex;align-items:center;gap:5px;
 }
 .recipe summary::-webkit-details-marker{display:none}
@@ -617,9 +617,9 @@ select.input{appearance:none;background-image:url("data:image/svg+xml;charset=ut
 .mini-item .body{flex:1;min-width:0}
 .mini-item .t{font-size:15px;font-weight:800;letter-spacing:-.2px;line-height:1.4}
 .mini-item .m{font-size:12.5px;color:var(--ink-3);margin-top:2px}
-.dbadge{font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:9px;background:#FFF0E4;color:var(--peach-ink);flex:0 0 auto;white-space:nowrap}
+.dbadge{font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:9px;background:var(--accent-soft,#FFF0E4);color:var(--accent-ink,var(--peach-ink));flex:0 0 auto;white-space:nowrap}
 .dbadge.soon{background:#FFE1D6;color:#B94C25}
-.dbadge.today{background:var(--peach-ink);color:#fff}
+.dbadge.today{background:var(--accent-ink,var(--peach-ink));color:var(--card,#fff)}
 
 .prep-group + .prep-group{margin-top:13px}
 .prep-day{display:flex;align-items:center;justify-content:space-between;margin-bottom:3px}
@@ -640,7 +640,7 @@ select.input{appearance:none;background-image:url("data:image/svg+xml;charset=ut
   width:38px;height:38px;border-radius:13px;border:1px solid var(--line);
   background:var(--card,#fff);color:var(--ink-2);font-size:16px;display:grid;place-items:center;
 }
-.cal-nav .today-btn{width:auto;padding:0 13px;font-size:13px;font-weight:800;color:var(--peach-ink)}
+.cal-nav .today-btn{width:auto;padding:0 13px;font-size:13px;font-weight:800;color:var(--accent-ink,var(--peach-ink))}
 .cal-week{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:4px}
 .cal-week span{text-align:center;font-size:12px;font-weight:800;color:var(--ink-3);padding:5px 0}
 .cal-week span:first-child{color:#D08A80}
@@ -663,7 +663,7 @@ select.input{appearance:none;background-image:url("data:image/svg+xml;charset=ut
 .cal-day.out .hol,.cal-day.out .anniv{display:none}
 .cal-day.sun,.cal-day.holiday{color:#DF5A5A}
 .cal-day.sat{color:#6E8FC4}
-.cal-day.today{background:var(--today-bg,#FFF0E6);color:var(--peach-ink);font-weight:800}
+.cal-day.today{background:var(--today-bg,#FFF0E6);color:var(--accent-ink,var(--peach-ink));font-weight:800}
 .cal-day.sel{background:var(--sel,var(--ink));color:var(--sel-ink,#fff);box-shadow:0 10px 20px -14px rgba(74,58,51,.95)}
 .cal-day .dots{display:flex;gap:3px;height:6px;align-items:center}
 .cal-day .dots i{width:5.5px;height:5.5px;border-radius:50%;display:block}
@@ -691,7 +691,7 @@ select.input{appearance:none;background-image:url("data:image/svg+xml;charset=ut
 .day-marks .dmark.anniv{background:#FFF6E8;color:#A9762F}
 
 /* ---------- 💘 D-Day · 기념일 ---------- */
-.dday-card{background:linear-gradient(160deg,#FFF9F6,#FFF4F7 70%,#FFF)}
+.dday-card{background:linear-gradient(160deg,var(--card,#FFF9F6),var(--card-2,#FFF4F7) 70%,var(--surface,#FFF))}
 .dd-list{display:flex;flex-direction:column;gap:8px}
 .dd-row{
   display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:7px 10px;
@@ -720,7 +720,7 @@ select.input{appearance:none;background-image:url("data:image/svg+xml;charset=ut
 }
 .dd-row.today .dd-extra{background:#FFEFF0;color:#C94A4E}
 .dd-count{flex:0 0 auto;text-align:right;min-width:0}
-.dd-count b{display:block;font-size:16px;font-weight:800;letter-spacing:-.5px;color:var(--peach-ink);line-height:1.2;white-space:nowrap}
+.dd-count b{display:block;font-size:16px;font-weight:800;letter-spacing:-.5px;color:var(--accent-ink,var(--peach-ink));line-height:1.2;white-space:nowrap}
 .dd-count span{display:block;font-size:10.5px;color:var(--ink-3);font-weight:700;margin-top:2px;white-space:nowrap}
 .dd-row.past .dd-count b{color:#B08972}
 .dd-row.soon .dd-count b{color:#E07A34}
@@ -750,7 +750,7 @@ select.input{appearance:none;background-image:url("data:image/svg+xml;charset=ut
   margin-top:12px;padding:13px 15px;border-radius:16px;background:#FFF8F2;border:1px dashed #F3CFB8;
   display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;
 }
-.dd-preview b{font-size:20px;font-weight:800;letter-spacing:-.6px;color:var(--peach-ink);line-height:1.1}
+.dd-preview b{font-size:20px;font-weight:800;letter-spacing:-.6px;color:var(--accent-ink,var(--peach-ink));line-height:1.1}
 .dd-preview span{font-size:13px;font-weight:700;color:var(--ink-2)}
 .dd-preview small{display:block;width:100%;font-size:11.5px;color:var(--ink-3);font-weight:700}
 .dd-preview.past b{color:#B08972}
@@ -788,9 +788,9 @@ select.input{appearance:none;background-image:url("data:image/svg+xml;charset=ut
   position:absolute;left:12px;right:12px;bottom:12px;
   display:grid;grid-template-columns:repeat(5,1fr);gap:2px;
   padding:10px 6px calc(10px + env(safe-area-inset-bottom));
-  background:rgba(255,255,255,.92);
+  background:var(--tabbar,rgba(255,255,255,.92));
   backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
-  border:1px solid rgba(243,228,215,.95);
+  border:1px solid var(--tabline,rgba(243,228,215,.95));
   border-radius:28px;
   box-shadow:0 24px 40px -28px rgba(110,80,60,.9),0 1px 0 rgba(255,255,255,.9) inset;
   z-index:20;
@@ -832,7 +832,7 @@ select.input{appearance:none;background-image:url("data:image/svg+xml;charset=ut
   width:100%;max-width:440px;max-height:88dvh;overflow-y:auto;
   background:var(--surface,#FFFDFA);
   border-radius:30px 30px 0 0;
-  border:1px solid #F6E7DA;border-bottom:0;
+  border:1px solid var(--line);border-bottom:0;
   padding:24px 20px calc(24px + env(safe-area-inset-bottom));
   box-shadow:0 -28px 60px -34px rgba(90,60,40,.6);
 }
@@ -883,7 +883,7 @@ select.input{appearance:none;background-image:url("data:image/svg+xml;charset=ut
 @keyframes toastOut{to{opacity:0;transform:translateY(6px)}}
 
 /* ---------- github sync ---------- */
-.icon-btn.cloud{position:relative;background:linear-gradient(140deg,#F1F7FF,#F7EFFF);border-color:#E7E0F4;font-size:21px}
+.icon-btn.cloud{position:relative;background:linear-gradient(140deg,var(--card),var(--card-2));border-color:var(--line);font-size:21px}
 .sdot{position:absolute;right:8px;bottom:7px;width:10px;height:10px;border-radius:50%;background:#D9C8BC;border:2px solid #fff}
 .sdot.ok{background:#4FB98D}
 .sdot.warn{background:#E8A34F}
@@ -911,7 +911,7 @@ select.input{appearance:none;background-image:url("data:image/svg+xml;charset=ut
 .fam-row{display:flex;align-items:center;gap:10px;padding:8px 0}
 .fam-row .n{font-size:14px;font-weight:800}
 .fam-row .r{font-size:12px;color:var(--ink-3);font-weight:700;margin-left:auto}
-.sync-banner{display:flex;align-items:center;gap:12px;margin-top:16px;border:1.8px dashed #E7D8F2;background:linear-gradient(120deg,#F8F1FF,#FFF6EF 70%);border-radius:22px;padding:15px}
+.sync-banner{display:flex;align-items:center;gap:12px;margin-top:16px;border:1.8px dashed var(--line);background:linear-gradient(120deg,var(--card),var(--card-2) 70%);border-radius:22px;padding:15px}
 .sync-banner .e{font-size:25px;flex:0 0 auto}
 .sync-banner .b{flex:1;min-width:0}
 .sync-banner b{display:block;font-size:14px;letter-spacing:-.2px}
@@ -1090,7 +1090,6 @@ body.theme-dark .lb-stage{background:rgba(0,0,0,.96)}
 .fi-dot{width:8px;height:8px;border-radius:50%;background:#F2777A;flex:0 0 auto;margin-top:6px}
 
 /* ---------- 어두운 색을 골랐을 때 ---------- */
-body.theme-dark .tabbar{background:var(--surface);border-color:var(--line)}
 body.theme-dark .tab{color:var(--ink-3)}
 body.theme-dark .tab.active{color:var(--accent)}
 body.theme-dark .phone::before{opacity:.14}
@@ -1102,6 +1101,8 @@ body.theme-dark .modal-card,body.theme-dark .set-block{box-shadow:0 20px 40px -3
 body.theme-dark .chip.on{color:var(--sel-ink)}
 body.theme-dark .sync-banner{background:linear-gradient(120deg,var(--card),var(--card-2) 70%);border-color:var(--line)}
 body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
+body.theme-dark .living-card{background:linear-gradient(178deg,var(--card),var(--card-2) 62%,var(--surface) 100%)}
+body.theme-dark .nick-edit{background:var(--btn-bg);color:var(--ink-2)}
 
 /* ---------- 가족 메모판 (포스트잇) ---------- */
 .notes-card{padding:16px 16px 14px}
@@ -1211,7 +1212,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
 .greet h2 b{margin-right:2px}
 .nick-edit{
   display:inline-grid;place-items:center;width:31px;height:31px;margin-left:7px;
-  border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.78);
+  border:1px solid var(--line);border-radius:12px;background:var(--btn-bg,rgba(255,255,255,.78));
   font-size:14px;line-height:1;vertical-align:middle;transform:translateY(-4px);
   box-shadow:0 6px 12px -12px rgba(160,110,80,.9);cursor:pointer;
 }
@@ -1409,7 +1410,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
    돌아가면서 뜨는 말풍선에 그 사람의 기분·한마디가 보여요. */
 .living-card{
   padding:14px 14px 15px;
-  background:linear-gradient(178deg,#FFFDF9 0%,#FFF8F2 62%,#FFF4EC 100%);
+  background:linear-gradient(178deg,var(--card,#FFFDF9) 0%,var(--card-2,#FFF8F2) 62%,var(--surface,#FFF4EC) 100%);
   overflow:hidden;
 }
 .living-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:1px 3px 9px}
@@ -1462,7 +1463,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
   background:rgba(255,255,255,.9);border-radius:999px;padding:1px 7px 2px;
   box-shadow:0 3px 7px -5px rgba(120,86,60,1);white-space:nowrap;line-height:1.25;
 }
-.lr-char.me .lr-name{background:linear-gradient(160deg,#FFEAD9,#FFE0EC);color:var(--peach-ink)}
+.lr-char.me .lr-name{background:linear-gradient(160deg,var(--card),var(--accent-soft));color:var(--accent-ink,var(--peach-ink))}
 .lr-char.me .lr-body{filter:drop-shadow(0 0 5px rgba(255,190,156,.9)) drop-shadow(0 7px 7px rgba(146,104,72,.2))}
 
 /* --- 발밑 이름표에 기분 이모지를 같이 --- */
@@ -1475,7 +1476,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
 }
 .lr-name .nf{font-size:11px;line-height:1;display:grid;place-items:center}
 .lr-name:not(.has) .nf{font-size:9px;color:#C0A895}
-.lr-char.me .lr-name{background:linear-gradient(160deg,#FFEAD9,#FFE0EC);border-color:#FFD8C6;color:var(--peach-ink)}
+.lr-char.me .lr-name{background:linear-gradient(160deg,var(--card),var(--accent-soft));border-color:var(--line);color:var(--accent-ink,var(--peach-ink))}
 .lr-char.me .lr-body{filter:drop-shadow(0 0 5px rgba(255,190,156,.9)) drop-shadow(0 7px 7px rgba(146,104,72,.2))}
 
 /* --- 말풍선 (한 사람씩 돌아가며 떠요) --- */
@@ -1517,7 +1518,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
 .living-quick .q:active{transform:scale(.92)}
 .living-quick .q.more{font-size:12px;font-weight:900;color:var(--ink-3)}
 .living-tip{margin:8px 3px 0;font-size:11px;font-weight:700;color:var(--ink-3);text-align:center;letter-spacing:-.2px}
-.living-tip b{color:var(--peach-ink);font-weight:900}
+.living-tip b{color:var(--accent-ink,var(--peach-ink));font-weight:900}
 .living-say{margin-top:9px}
 .living-say .input{padding:12px 14px;font-size:15px}
 .living-say .add-btn{width:46px;height:46px;border-radius:15px;font-size:23px}
@@ -1648,7 +1649,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
   var APP_KEY = 'familyApp.v2';
   var WKEY = 'familyApp.weather.v2.';
   var GH_API = 'https://api.github.com';
-  var APP_VERSION = '1.7.10';
+  var APP_VERSION = '1.7.11';
   var ADMIN_KEY = 'somjjuni_admin';            /* 관리자 모드 표시 (탭 단위) */
   var LOCK_KEY = 'somjjuni_profile_locked';    /* 이 기기의 주인 (한 명) */
   var ADMIN_TAPS = 0;                          /* 앱(웹뷰)에서 숨은 관리자 입구 */
@@ -2330,13 +2331,16 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
   /* 가족 구글 드라이브 업로드 주소(Apps Script) — 아빠가 배포한 가족 공용 주소.
      모든 폰이 이 주소를 기본으로 갖고 있어서, 깃허브 토큰이 없는 폰도 사진·동영상을 올리고 볼 수 있어요. */
   var DEFAULT_DRIVE_SCRIPT = 'https://script.google.com/macros/s/AKfycbySb016688PMqDfkw88FJRVi7AfUC3GNZsjugCmFm-RR5Cfb-jXwq448rAW7Z3Ar8rf/exec';
+  /* v1.7.11 — 테마 색감 개선: 흰색에 가깝던 6색을 진한 파스텔로 바꾸고 🌙 밤하늘(어두운) 테마를 더했어요.
+     카드·바닥·탭바·테두리가 테마 색을 그대로 입어서 테마를 바꾸면 한눈에 달라 보여요. */
   var THEMES = {
-    peach: { name: '피치 크림', emoji: '🍑', bg: '#FBF4EC', accent: '#FFB18B', ink: '#D96B3F' },
-    mint: { name: '민트 라떼', emoji: '🌿', bg: '#F1FAF5', accent: '#8FD9BB', ink: '#2E8E6B' },
-    lav: { name: '라벤더', emoji: '💜', bg: '#F6F3FF', accent: '#C9B8FF', ink: '#6B52C2' },
-    sky: { name: '하늘 구름', emoji: '🩵', bg: '#F1F8FF', accent: '#A8D4FF', ink: '#327EBD' },
-    straw: { name: '딸기 우유', emoji: '🍓', bg: '#FFF3F7', accent: '#FFB3CC', ink: '#C34C7B' },
-    lemon: { name: '레몬 버터', emoji: '🍋', bg: '#FFFAEA', accent: '#FFDC7A', ink: '#A67A0A' }
+    peach: { name: '피치 크림', emoji: '🍑', bg: '#FDE4CF', accent: '#F9946B', ink: '#B84A24' },
+    mint: { name: '민트 라떼', emoji: '🌿', bg: '#C9F0DF', accent: '#48B88C', ink: '#1D6E4F' },
+    lav: { name: '라벤더', emoji: '💜', bg: '#DFD4FF', accent: '#9B7EFF', ink: '#5338A8' },
+    sky: { name: '하늘 구름', emoji: '🩵', bg: '#CBE5FF', accent: '#5BA8F5', ink: '#1D62A8' },
+    straw: { name: '딸기 우유', emoji: '🍓', bg: '#FFD1E0', accent: '#F06A98', ink: '#A82E5A' },
+    lemon: { name: '레몬 버터', emoji: '🍋', bg: '#FCEBA6', accent: '#E8B024', ink: '#855E00' },
+    night: { name: '밤하늘', emoji: '🌙', bg: '#1F263B', accent: '#7CA8FF', ink: '#B8D0FF' }
   };
   var personal = null;
   var adminMode = false;      /* /admin · ?admin=1 · #admin 으로만 켜져요 */
@@ -2595,12 +2599,31 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
     return rgbHex({ r: x.r + (y.r - x.r) * amt, g: x.g + (y.g - x.g) * amt, b: x.b + (y.b - x.b) * amt });
   }
   function lumOf(h) { var c = hexRgb(h); return (0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b) / 255; }
+  function rgbaOf(h, a) {
+    var c = hexRgb(h);
+    return 'rgba(' + Math.round(c.r) + ',' + Math.round(c.g) + ',' + Math.round(c.b) + ',' + a + ')';
+  }
+  /* 글자색은 '눈에 잘 보이는 쪽'을 골라요 (밝은 포인트 색에는 진한 글자) */
+  function relLum(h) {
+    var c = hexRgb(h);
+    function f(v) { v = v / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }
+    return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b);
+  }
+  function contrastOf(a, b) {
+    var l1 = relLum(a), l2 = relLum(b);
+    if (l1 < l2) { var t = l1; l1 = l2; l2 = t; }
+    return (l1 + 0.05) / (l2 + 0.05);
+  }
+  function onColor(h) {
+    return contrastOf(h, '#FFFFFF') >= contrastOf(h, '#2E2420') ? '#FFFFFF' : '#2E2420';
+  }
   function themeColors() {
     var t = THEMES[personal.theme] || THEMES.peach;
     var bg = personal.bg || t.bg;
     var acc = personal.accent || t.accent;
     var ink = personal.theme === 'custom' ? mixHex(acc, '#4A3A33', 0.6) : t.ink;
-    if (lumOf(acc) > 0.66) ink = mixHex(acc, '#4A3A33', 0.64);
+    /* 밝은 배경에서 글자색이 너무 밝으면 읽기 힘들어요 — 그럴 때만 진하게 (어두운 밤 테마 글자는 그대로) */
+    if (lumOf(bg) >= 0.5 && lumOf(ink) > 0.52) ink = mixHex(ink, '#3E3029', 0.62);
     return { bg: bg, acc: acc, ink: ink };
   }
   function applyTheme() {
@@ -2612,22 +2635,29 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       '--bg-a': mixHex(c.bg, c.acc, 0.34),
       '--bg-b': mixHex(c.bg, mixHex(c.acc, '#FFFFFF', 0.45), 0.28),
       '--bg-c': mixHex(c.bg, mixHex(c.acc, '#FFFFFF', 0.72), 0.32),
-      '--phone-a': mixHex(c.bg, '#FFFFFF', 0.72),
-      '--phone-b': mixHex(c.bg, '#FFFFFF', 0.42),
-      '--phone-c': mixHex(c.bg, '#FFFFFF', 0.24),
-      '--card-2': mixHex(c.bg, '#FFFFFF', 0.78),
-      '--line': mixHex(c.bg, c.acc, 0.34),
-      '--line-2': mixHex(c.bg, '#FFFFFF', 0.55),
+      /* v1.7.11 — 테마 색이 화면에 진하게 남도록 흰색 섞는 비율을 크게 줄였어요 */
+      '--phone-a': mixHex(c.bg, '#FFFFFF', 0.22),
+      '--phone-b': c.bg,
+      '--phone-c': mixHex(c.bg, c.acc, 0.16),
+      '--card': mixHex(c.bg, '#FFFFFF', 0.62),
+      '--card-2': mixHex(c.bg, '#FFFFFF', 0.45),
+      '--surface': mixHex(c.bg, '#FFFFFF', 0.50),
+      '--line': mixHex(c.bg, c.acc, 0.42),
+      '--line-2': mixHex(c.bg, c.acc, 0.26),
       '--accent': c.acc,
       '--accent-deep': mixHex(c.acc, '#000000', 0.16),
       '--accent-soft': mixHex(c.bg, c.acc, 0.5),
       '--accent-ink': c.ink,
-      '--accent-on': lumOf(c.acc) > 0.76 ? '#4A3A33' : '#FFFFFF',
-      '--surface': mixHex(c.bg, '#FFFFFF', 0.88),
-      '--btn-bg': mixHex(c.bg, '#FFFFFF', 0.72),
+      '--accent-on': onColor(c.acc),
+      '--btn-bg': mixHex(c.bg, '#FFFFFF', 0.55),
       '--wish-bg': mixHex(c.bg, '#FFB3CC', 0.34),
       '--today-bg': mixHex(c.bg, c.acc, 0.36),
-      '--switch-off': mixHex(c.bg, '#FFFFFF', 0.55),
+      '--switch-off': mixHex(c.bg, '#FFFFFF', 0.45),
+      '--tabbar': rgbaOf(mixHex(c.bg, '#FFFFFF', 0.55), 0.92),
+      '--tabline': rgbaOf(mixHex(c.bg, c.acc, 0.30), 0.9),
+      '--w-a': mixHex(c.bg, '#FFFFFF', 0.24),
+      '--w-b': mixHex(c.bg, '#FFFFFF', 0.55),
+      '--w-c': mixHex(c.bg, c.acc, 0.24),
       '--sel': '#4A3A33',
       '--sel-ink': '#FFFFFF'
     };
@@ -2642,13 +2672,15 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       vars['--phone-c'] = mixHex(c.bg, '#000000', 0.10);
       vars['--wish-bg'] = mixHex(c.bg, '#FFB3CC', 0.30);
       vars['--today-bg'] = mixHex(c.bg, c.acc, 0.30);
+      vars['--tabbar'] = rgbaOf(mixHex(c.bg, '#FFFFFF', 0.13), 0.94);
+      vars['--tabline'] = rgbaOf(mixHex(c.bg, '#FFFFFF', 0.24), 0.9);
       vars['--ink'] = '#FFF9F5';
       vars['--ink-2'] = mixHex(c.bg, '#FFFFFF', 0.74);
       vars['--ink-3'] = mixHex(c.bg, '#FFFFFF', 0.52);
       vars['--line'] = mixHex(c.bg, '#FFFFFF', 0.24);
       vars['--line-2'] = mixHex(c.bg, '#FFFFFF', 0.14);
       vars['--sel'] = c.acc;
-      vars['--sel-ink'] = lumOf(c.acc) > 0.76 ? '#3A2A24' : '#FFFFFF';
+      vars['--sel-ink'] = onColor(c.acc);
     }
     var root = document.documentElement;
     Object.keys(vars).forEach(function (k) { root.style.setProperty(k, vars[k]); });
@@ -2817,11 +2849,20 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
     return 'none';
   }
   async function sendTestNotif() {
-    var perm = await refreshNotifPerm();
-    if (perm !== 'granted') perm = await askNotifPerm();
     var title = '🔔 알림 테스트 · ' + meName();
     var body = '솜이쭈니 알림이 잘 도착해요! 오늘도 사이좋게 💛';
     feedPush([{ id: uid(), at: Date.now(), emoji: '🔔', title: '알림 테스트', text: body, read: false }]);
+    /* ① 폰에 설치한 앱(APK) — 알림바에 바로 띄우는 다리를 먼저 써요.
+       (예전엔 이 다리를 안 쓰고 Capacitor·브라우저 알림만 찾아서 '눌러도 안 떠'였어요) */
+    var n = nativeNotif();
+    if (n) {
+      var res = '';
+      try { res = String(n.testNotification() || ''); } catch (e) { res = 'failed'; }
+      nativeTestToast(res);
+      return;
+    }
+    var perm = await refreshNotifPerm();
+    if (perm !== 'granted') perm = await askNotifPerm();
     if (perm === 'granted') {
       var where = await pushNowNotif(title, body, 9001);
       if (where === 'native') { toast('잠시 뒤 알림이 와요 🔔 앱을 내려도 도착해요'); return; }
@@ -2831,7 +2872,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       toast('알림 권한이 꺼져 있어요. 폰 설정 → 앱 → 우리집 가족앱 → 알림에서 허용해 주세요');
       return;
     }
-    toast('🔔 ' + title);
+    toast('🔔 알림 미리보기 — 폰에 설치한 솜이쭈니 앱에서는 상단 알림바에 바로 떠요');
   }
 
   /* --- 가족 새 소식 (동기화로 들어온 새 항목) --- */
@@ -7952,6 +7993,8 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
   }
   function notifPermLabel() {
     if (notifPermState === 'granted') return { text: '알림 허용됨', cls: 'ok' };
+    /* 폰에 설치한 앱(APK)은 안드로이드 알림바로 알려 줘요 — 웹 알림 권한 상태를 보여 주면 오해만 사요 */
+    if (nativeNotif()) return { text: '앱 알림바', cls: '' };
     if (notifPermState === 'denied') return { text: '권한 필요', cls: 'warn' };
     if (notifPermState === 'prompt' || notifPermState === 'prompt-with-rationale') return { text: '권한 묻는 중', cls: '' };
     return { text: '확인 전', cls: '' };
@@ -8161,12 +8204,15 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
   function notifBlockHtml() {
     var pl = notifPermLabel();
     return '<div class="set-block">'
-      + '<div class="set-block-head"><span class="em">🔔</span><div><b>알림</b><small>' + (isNative() ? '이 폰 알림으로 알려드려요' : '브라우저 알림으로 알려드려요') + '</small></div>'
+      + '<div class="set-block-head"><span class="em">🔔</span><div><b>알림</b><small>' + ((nativeNotif() || isNative()) ? '이 폰 알림으로 알려드려요' : '브라우저 알림으로 알려드려요') + '</small></div>'
       + '<span class="sync-pill ' + pl.cls + '">' + pl.text + '</span></div>'
       + notifToggleRow('morning', '☀️ 아침 등교·날씨·준비물', '매일 아침 오늘 날씨와 준비물을 알려드려요', 'morningTime')
       + notifToggleRow('plan', '🎒 오늘 학원·일정', '학원 시간표와 가족 일정을 미리 알려드려요', 'planTime')
       + notifToggleRow('news', '🍓 가족 새 소식', '다른 폰에서 담은 먹고 싶은 거·사진·일정을 알려드려요')
       + '<button class="btn primary sm wide" type="button" data-act="notif:test" style="margin-top:11px">🔔 테스트 알림 보내기</button>'
+      + (nativeNotif()
+        ? '<p class="hint" style="margin-top:7px">아래 <b>알림바·아이콘 점</b> 버튼과 <b>똑같이</b> 동작해요. 어느 것을 눌러도 알림바에 바로 떠요.</p>'
+        : '')
       + barBadgeHtml()
       + '<p class="hint" style="margin-top:7px">알림을 켜면 폰이 알림 권한을 물어봐요. 앱을 완전히 꺼 두어도 알림은 도착해요.</p>'
       + '</div>';
@@ -8175,6 +8221,12 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
   function nativeNotif() {
     var n = window.SomjjuniNative;
     return (n && typeof n.testNotification === 'function') ? n : null;
+  }
+  /* 알림바 테스트 결과를 '테스트 알림 보내기'와 '알림바·아이콘 점'이 똑같이 알려 줘요 */
+  function nativeTestToast(res) {
+    if (res === 'sent') { toast('알림을 보냈어요! 상단 알림바를 내려보거나 홈 화면으로 나가면 아이콘 점(배지)을 바로 볼 수 있어요 🔔'); return; }
+    if (res === 'opened_settings') { toast('폰 알림이 꺼져 있어서 알림 설정을 열었어요. 알림을 켠 뒤 다시 눌러 주세요 🔔'); return; }
+    toast('알림을 보내지 못했어요. 폰 설정 → 앱 → 솜이쭈니 → 알림을 켜 주세요');
   }
   function barBadgeHtml() {
     if (!nativeNotif()) {
@@ -8963,9 +9015,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       if (!n) { toast('알림바 테스트는 폰에 설치한 솜이쭈니 앱(APK)에서만 쓸 수 있어요'); return; }
       var res = '';
       try { res = String(n.testNotification() || ''); } catch (e) { res = 'failed'; }
-      if (res === 'opened_settings') { toast('폰 알림이 꺼져 있어서 알림 설정을 열었어요. 알림을 켠 뒤 다시 눌러 주세요 🔔'); return; }
-      if (res === 'sent') { toast('알림을 보냈어요! 상단 알림바를 내려보거나 홈 화면으로 나가면 아이콘 점(배지)을 바로 볼 수 있어요 🔔'); return; }
-      toast('알림을 보내지 못했어요. 폰 설정 → 앱 → 솜이쭈니 → 알림을 켜 주세요');
+      nativeTestToast(res);
     },
     'notif:battery': function () {
       var n = window.SomjjuniNative;

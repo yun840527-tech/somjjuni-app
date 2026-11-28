@@ -1403,6 +1403,136 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
 .mood-view .mv-body i{font-style:normal;font-size:12.5px;color:var(--ink-3);font-weight:700}
 .mood-chip .mc-body b .mc-me{font-style:normal;font-size:9.5px;font-weight:800;color:var(--accent-ink,var(--peach-ink));background:rgba(255,177,139,.18);border-radius:6px;padding:1px 4px;margin-left:3px}
 
+/* ===================== 🏠 우리집 거실 (v1.7.7) =====================
+   기분 · 할 말 · 스티커 메모를 거실 한 칸에 모았어요.
+   캐릭터 4명이 바닥을 살랑살랑 걸어 다니고, 머리 위 기분 풍선과
+   돌아가면서 뜨는 말풍선에 그 사람의 기분·한마디가 보여요. */
+.living-card{
+  padding:14px 14px 15px;
+  background:linear-gradient(178deg,#FFFDF9 0%,#FFF8F2 62%,#FFF4EC 100%);
+  overflow:hidden;
+}
+.living-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:1px 3px 9px}
+.living-head h2{font-size:16.5px;font-weight:900;letter-spacing:-.4px;display:flex;align-items:center;gap:5px}
+.living-head h2 .em{font-size:17px}
+.living-head .side{font-size:11px;font-weight:800;color:var(--ink-3);letter-spacing:-.2px}
+
+.living-scene{
+  position:relative;width:100%;aspect-ratio:3/2;border-radius:19px;overflow:hidden;
+  background:linear-gradient(180deg,#FBEEDF,#F7E3D0);
+  box-shadow:0 16px 26px -22px rgba(120,86,60,.95),inset 0 0 0 1px rgba(255,255,255,.75);
+  isolation:isolate;user-select:none;-webkit-user-select:none;touch-action:manipulation;
+}
+.living-scene .lr-bg{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 58%;
+  pointer-events:none;user-select:none;-webkit-user-drag:none;
+}
+.living-scene::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(120% 70% at 62% 6%,rgba(255,250,214,.34),rgba(255,250,214,0) 62%);
+  mix-blend-mode:screen;
+}
+
+/* --- 캐릭터 --- */
+.lr-char{
+  position:absolute;left:20%;bottom:6%;width:15.5%;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;
+  transition:left 6.2s cubic-bezier(.44,.03,.56,.97),bottom 2.8s ease-in-out;
+  will-change:left,bottom;
+}
+.lr-char.back{width:11.6%;z-index:2}
+.lr-char.front{width:14.6%;z-index:4}
+.lr-body{
+  display:block;padding:0;border:0;background:transparent;line-height:0;
+  filter:drop-shadow(0 7px 7px rgba(146,104,72,.22));
+}
+.lr-body img{
+  width:100%;height:auto;display:block;
+  animation:lrBob 2.7s ease-in-out infinite;
+  transform-origin:50% 96%;
+}
+.lr-char.back .lr-body img{animation-duration:3.1s}
+@keyframes lrBob{
+  0%,100%{transform:translateY(0) rotate(var(--lean,0deg))}
+  50%{transform:translateY(-2.6%) rotate(var(--lean,0deg))}
+}
+.lr-name{
+  margin-top:3px;font-size:9px;font-weight:900;letter-spacing:-.2px;color:#7A5A44;
+  background:rgba(255,255,255,.9);border-radius:999px;padding:1px 7px 2px;
+  box-shadow:0 3px 7px -5px rgba(120,86,60,1);white-space:nowrap;line-height:1.25;
+}
+.lr-char.me .lr-name{background:linear-gradient(160deg,#FFEAD9,#FFE0EC);color:var(--peach-ink)}
+.lr-char.me .lr-body{filter:drop-shadow(0 0 5px rgba(255,190,156,.9)) drop-shadow(0 7px 7px rgba(146,104,72,.2))}
+
+/* --- 발밑 이름표에 기분 이모지를 같이 --- */
+.lr-name{
+  display:flex;align-items:center;gap:3px;margin-top:3px;
+  font-size:9.5px;font-weight:900;letter-spacing:-.2px;color:#7A5A44;
+  background:rgba(255,255,255,.93);border:1.2px solid rgba(255,255,255,.95);
+  border-radius:999px;padding:1px 7px 2px;line-height:1.3;
+  box-shadow:0 3px 8px -6px rgba(120,86,60,1);white-space:nowrap;
+}
+.lr-name .nf{font-size:11px;line-height:1;display:grid;place-items:center}
+.lr-name:not(.has) .nf{font-size:9px;color:#C0A895}
+.lr-char.me .lr-name{background:linear-gradient(160deg,#FFEAD9,#FFE0EC);border-color:#FFD8C6;color:var(--peach-ink)}
+.lr-char.me .lr-body{filter:drop-shadow(0 0 5px rgba(255,190,156,.9)) drop-shadow(0 7px 7px rgba(146,104,72,.2))}
+
+/* --- 말풍선 (한 사람씩 돌아가며 떠요) --- */
+.lr-bubble{
+  --bub:rgba(255,255,255,.98);
+  position:absolute;left:50%;bottom:calc(100% + 5px);transform:translateX(-50%);
+  width:max-content;max-width:142px;display:none;
+  flex-direction:column;align-items:center;gap:1px;
+  padding:6px 9px 7px;border:0;border-radius:13px;
+  background:var(--bub);color:#5E4638;font-weight:800;text-align:center;line-height:1.26;
+  box-shadow:0 10px 18px -12px rgba(120,86,60,1),0 0 0 1.2px rgba(243,228,215,.9);
+}
+.lr-char.on .lr-bubble{display:flex;animation:lrPop .34s cubic-bezier(.2,1.5,.5,1) both}
+@keyframes lrPop{from{opacity:0;transform:translateX(-50%) translateY(4px) scale(.82)}to{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}}
+.lr-bubble::after{
+  content:"";position:absolute;top:100%;left:50%;margin-left:-5px;
+  border:5px solid transparent;border-top-color:var(--bub);
+}
+.lr-bubble .lb-face{font-size:12px;line-height:1.1;opacity:.9}
+.lr-bubble .lb-msg{
+  font-size:10.5px;letter-spacing:-.25px;word-break:keep-all;overflow-wrap:anywhere;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.lr-char[data-lr="mom"] .lr-bubble{--bub:rgba(255,243,248,.98)}
+.lr-char[data-lr="dad"] .lr-bubble{--bub:rgba(241,248,255,.98)}
+.lr-char[data-lr="somi"] .lr-bubble{--bub:rgba(249,245,255,.98)}
+.lr-char[data-lr="jjuni"] .lr-bubble{--bub:rgba(244,253,247,.98)}
+.lr-char.on .lr-body{animation:lrHop .5s ease-out}
+@keyframes lrHop{0%{transform:translateY(0)}45%{transform:translateY(-4px)}100%{transform:translateY(0)}}
+
+/* --- 내 기분 바로 고르기 --- */
+.living-quick{display:flex;gap:5px;margin-top:11px;align-items:stretch}
+.living-quick .q{
+  flex:1 1 0;display:grid;place-items:center;padding:6px 0 5px;min-width:0;
+  border:1.3px solid var(--line);border-radius:13px;background:var(--surface,#FFFDFA);
+  font-size:17px;line-height:1;transition:transform .12s ease,border-color .12s ease,background .12s ease;
+}
+.living-quick .q.on{border-color:var(--accent,#FFB18B);background:linear-gradient(160deg,#FFF3E8,#FFEAF1);box-shadow:0 0 0 2px rgba(255,177,139,.16)}
+.living-quick .q:active{transform:scale(.92)}
+.living-quick .q.more{font-size:12px;font-weight:900;color:var(--ink-3)}
+.living-tip{margin:8px 3px 0;font-size:11px;font-weight:700;color:var(--ink-3);text-align:center;letter-spacing:-.2px}
+.living-tip b{color:var(--peach-ink);font-weight:900}
+.living-say{margin-top:9px}
+.living-say .input{padding:12px 14px;font-size:15px}
+.living-say .add-btn{width:46px;height:46px;border-radius:15px;font-size:23px}
+.living-note-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:13px 2px 7px}
+.living-note-head b{font-size:12.5px;font-weight:900;letter-spacing:-.3px;color:var(--ink-2)}
+.living-note-head span{font-size:10.5px;font-weight:800;color:var(--ink-3)}
+.living-card .pnotes{padding:2px 0 2px}
+.living-card .pnote{width:132px;min-height:84px;border-radius:13px;padding:8px 10px}
+.living-card .pnote p{font-size:12px;margin-top:5px;line-height:1.4}
+.living-card .pnote .pn-head{font-size:10.5px}
+.living-card .empty-mini{padding:10px;font-size:11.5px}
+@media (prefers-reduced-motion: reduce){
+  .lr-body img{animation:none}
+  .lr-char{transition:none}
+}
+
 </style>
 </head>
 <body>
@@ -1473,7 +1603,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
   var APP_KEY = 'familyApp.v2';
   var WKEY = 'familyApp.weather.v2.';
   var GH_API = 'https://api.github.com';
-  var APP_VERSION = '1.7.6';
+  var APP_VERSION = '1.7.7';
   var ADMIN_KEY = 'somjjuni_admin';            /* 관리자 모드 표시 (탭 단위) */
   var LOCK_KEY = 'somjjuni_profile_locked';    /* 이 기기의 주인 (한 명) */
   var ADMIN_TAPS = 0;                          /* 앱(웹뷰)에서 숨은 관리자 입구 */
@@ -4443,8 +4573,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       + '<div class="sub">' + (prepLeft ? '오늘 챙길 준비물 <b>' + prepLeft + '개</b> · ' : '')
       + '장보기 <b>' + shopLeft + '개</b> 남았어요</div></div>';
 
-    html += moodStripHtml();
-    html += notesBoardHtml();
+    html += livingRoomHtml();
 
     html += weatherCardHTML();
 
@@ -4578,27 +4707,237 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
     state.notes = kept;   /* 새것부터 8장, 정리된 순서로 저장 */
     return true;
   }
-  function notesBoardHtml() {
+  /* 메모 한 장 — 내가 쓴 것만 지울 수 있어요 */
+  function noteCardHtml(n) {
+    var m = memberById(n.member);
+    var mine = n.member === meId();
+    return '<div class="pnote tag-tint-' + esc(n.member || 'family') + '">'
+      + '<div class="pn-head"><span>' + m.emoji + ' ' + esc(nickOf(n.member)) + '</span>'
+      + (mine ? '<button type="button" data-act="note:del" data-id="' + n.id + '" aria-label="메모 지우기">✕</button>' : '<span></span>')
+      + '</div>'
+      + '<p>' + esc(n.text) + '</p>'
+      + '<em>' + esc(timeAgo(n.at || Date.now())) + '</em></div>';
+  }
+
+  /* ===================== 🏠 우리집 거실 (기분 + 할 말 + 메모) =====================
+     · 거실 배경 위에서 가족 4명 캐릭터가 바닥을 천천히 걸어 다녀요.
+     · 머리 위 말풍선에는 그 사람의 기분(이모지)과 가장 최근 한마디가 떠요.
+     · 기분은 자기 것만, 메모도 자기 것만 남기고 지울 수 있어요.
+     · 값은 지금처럼 /moods · /hub 로 실시간으로 오가요. */
+  var LR_HOME = {
+    dad: { x: [6, 26], y: [8, 13] },
+    mom: { x: [74, 94], y: [8, 13] },
+    somi: { x: [28, 46], y: [2, 5] },
+    jjuni: { x: [54, 72], y: [2, 5] }
+  };
+  var LR_FRONT = { somi: 1, jjuni: 1 };          /* 앞줄(조금 크게) */
+  var LR_QUICK = ['😊', '🤩', '😌', '😋', '😴', '🔥'];
+  var lrPos = null;
+  var lrTimer = 0;
+  var lrSayOrder = [];                            /* 말풍선 순서(최신부터) */
+  var lrSayIdx = 0;
+  var lrSayTimer = 0;
+  var lrPausedUntil = 0;
+  var lrBound = false;
+
+  function lrInit() {
+    if (lrPos) return;
+    lrPos = {};
+    MEMBERS.forEach(function (m) {
+      var b = LR_HOME[m.id] || { x: [20, 40], y: [5, 10] };
+      lrPos[m.id] = { x: (b.x[0] + b.x[1]) / 2, y: (b.y[0] + b.y[1]) / 2 };
+    });
+  }
+  function lrLatestNote(id) {
+    var best = null;
+    (state.notes || []).forEach(function (n) {
+      if (n.member !== id) return;
+      if (!best || (Number(n.at) || 0) > (Number(best.at) || 0)) best = n;
+    });
+    return best;
+  }
+  /* 그 사람이 지금 보여 줄 한마디 — 마지막 메모가 있으면 그것, 없으면 기분 한 줄 */
+  function lrMsgOf(id) {
+    var md = moodOf(id) || {};
+    var note = lrLatestNote(id);
+    var moodLine = String(md.note || (md.emoji ? (md.label || MOOD_MAP[md.emoji] || '') : ''));
+    return {
+      md: md,
+      msg: note ? String(note.text || '') : moodLine,
+      at: note ? (Number(note.at) || 0) : (Number(md.at) || 0)
+    };
+  }
+  function lrNameHtml(m) {
+    var md = moodOf(m.id) || {};
+    var mine = m.id === meId();
+    return '<button class="lr-name' + (md.emoji ? ' has' : '') + (mine ? ' me' : '') + '" type="button"'
+      + ' data-act="mood:open" data-id="' + m.id + '"'
+      + ' aria-label="' + esc(nickOf(m.id)) + ' 기분 ' + (mine ? '바꾸기' : '보기') + '">'
+      + '<span class="nf">' + (md.emoji || (mine ? '＋' : m.emoji)) + '</span>' + esc(nickOf(m.id)) + '</button>';
+  }
+  function lrBubbleHtml(m) {
+    var got = lrMsgOf(m.id);
+    if (!got.msg) return '';
+    return '<button class="lr-bubble" type="button" data-act="mood:open" data-id="' + m.id + '"'
+      + ' aria-label="' + esc(nickOf(m.id)) + ' 한마디 보기">'
+      + '<span class="lb-face">' + (got.md.emoji || '💬') + '</span>'
+      + '<span class="lb-msg">' + esc(got.msg) + '</span></button>';
+  }
+  function livingRoomHtml() {
     pruneNotes();
-    var list = (state.notes || []).slice().sort(function (a, b) { return (b.at || 0) - (a.at || 0); }).slice(0, NOTE_KEEP_MAX);
-    var notes = list.map(function (n) {
-      var m = memberById(n.member);
-      return '<div class="pnote tag-tint-' + esc(n.member || 'family') + '">'
-        + '<div class="pn-head"><span>' + m.emoji + ' ' + esc(m.name) + '</span>'
-        + '<button type="button" data-act="note:del" data-id="' + n.id + '" aria-label="메모 지우기">✕</button></div>'
-        + '<p>' + esc(n.text) + '</p>'
-        + '<em>' + esc(timeAgo(n.at || Date.now())) + '</em></div>';
+    lrInit();
+    var chars = MEMBERS.map(function (m) {
+      var p = lrPos[m.id];
+      var mine = m.id === meId();
+      return '<div class="lr-char ' + (LR_FRONT[m.id] ? 'front' : 'back') + (mine ? ' me' : '') + '" data-lr="' + m.id + '"'
+        + ' style="left:' + p.x.toFixed(1) + '%;bottom:' + p.y.toFixed(1) + '%">'
+        + lrBubbleHtml(m)
+        + '<button class="lr-body" type="button" data-act="mood:open" data-id="' + m.id + '">'
+        + '<img src="living/char_' + m.id + '.webp" alt="' + esc(nickOf(m.id)) + '" draggable="false"></button>'
+        + lrNameHtml(m) + '</div>';
     }).join('');
-    return '<section class="card notes-card" style="margin-top:4px">'
-      + '<div class="sec-head" style="margin:0 0 9px"><h2><span class="em">📌</span>가족 메모판</h2><span class="side notes-side">한 줄이면 충분해요 · 24시간 뒤 자동 정리</span></div>'
-      + (list.length ? '<div class="pnotes">' + notes + '</div>' : '<div class="empty-mini">오늘의 한마디를 남겨 보세요 · 「아빠 오늘 회식!」</div>')
-      + '<form class="add-row" data-form="note:add" style="margin-top:10px">'
-      + '<select class="input" name="member" aria-label="누가 남기는지">' + MEMBERS.map(function (m) {
-        return '<option value="' + m.id + '"' + (m.id === meId() ? ' selected' : '') + '>' + esc(m.name) + '</option>';
-      }).join('') + '</select>'
-      + '<input class="input" name="text" placeholder="솜이 6시 픽업!" maxlength="40" required>'
-      + '<button class="add-btn" type="submit" aria-label="메모 붙이기">＋</button>'
-      + '</form></section>';
+    var myMd = moodOf(meId()) || {};
+    var quick = LR_QUICK.map(function (e) {
+      return '<button class="q' + (myMd.emoji === e ? ' on' : '') + '" type="button" data-act="mood:quick" data-e="' + e + '"'
+        + ' aria-label="' + esc(MOOD_MAP[e]) + '">' + e + '</button>';
+    }).join('')
+      + '<button class="q more" type="button" data-act="mood:open" data-id="' + meId() + '" aria-label="기분 더 고르기">⋯</button>';
+    var tip = myMd.emoji
+      ? '지금 내 기분 <b>' + myMd.emoji + ' ' + esc(myMd.label || MOOD_MAP[myMd.emoji] || '') + '</b> · 말풍선은 한 사람씩'
+      : '캐릭터나 이름표를 눌러 기분을 남겨 보세요';
+    var list = (state.notes || []).slice().sort(function (a, b) { return (b.at || 0) - (a.at || 0); }).slice(0, NOTE_KEEP_MAX);
+    return '<section class="card living-card">'
+      + '<div class="living-head"><h2><span class="em">🏠</span>우리집 거실</h2>'
+      + '<span class="side">기분 · 할 말 · 메모</span></div>'
+      + '<div class="living-scene" id="livingScene">'
+      + '<img class="lr-bg" src="living/room.webp" alt="" draggable="false">'
+      + chars + '</div>'
+      + '<div class="living-quick">' + quick + '</div>'
+      + '<p class="living-tip">' + tip + '</p>'
+      + '<form class="add-row living-say" data-form="note:add">'
+      + '<input class="input" name="text" placeholder="할 말을 한 줄로! (24시간 뒤 사라져요)" maxlength="40" required autocomplete="off">'
+      + '<button class="add-btn" type="submit" aria-label="할 말 남기기">＋</button>'
+      + '</form>'
+      + '<div class="living-note-head"><b>📌 가족 메모</b><span>최근 8장 · 24시간 뒤 정리</span></div>'
+      + (list.length ? '<div class="pnotes">' + list.map(noteCardHtml).join('') + '</div>'
+        : '<div class="empty-mini">오늘의 한마디를 남겨 보세요 · 「아빠 오늘 회식!」</div>')
+      + '</section>';
+  }
+
+  /* 말풍선은 최근 한마디부터 한 사람씩 돌아가며 떠요 */
+  function lrSayStop() {
+    if (lrSayTimer) { clearInterval(lrSayTimer); lrSayTimer = 0; }
+  }
+  function lrSayStart() {
+    lrSayStop();
+    lrSayOrder = [];
+    MEMBERS.forEach(function (m) {
+      var got = lrMsgOf(m.id);
+      if (got.msg) lrSayOrder.push({ id: m.id, at: got.at });
+    });
+    lrSayOrder.sort(function (a, b) { return b.at - a.at; });
+    lrSayOrder = lrSayOrder.map(function (x) { return x.id; });
+    lrSayIdx = 0;
+    lrSayPaint();
+    if (lrSayOrder.length > 1) {
+      lrSayTimer = setInterval(function () {
+        lrSayIdx = (lrSayIdx + 1) % lrSayOrder.length;
+        lrSayPaint();
+      }, 3700);
+    }
+  }
+  function lrSayPaint() {
+    var scene = document.getElementById('livingScene');
+    if (!scene) { lrSayStop(); return; }
+    var who = lrSayOrder[lrSayIdx] || '';
+    $$('#livingScene .lr-char').forEach(function (el) {
+      el.classList.toggle('on', el.getAttribute('data-lr') === who);
+      var bb = el.querySelector('.lr-bubble');
+      if (bb) { bb.style.marginLeft = '0px'; bb.style.bottom = ''; }
+    });
+    /* 말풍선이 거실 밖으로 잘리지 않게 안쪽으로 밀어 넣어요 */
+    var el2 = scene.querySelector('.lr-char.on');
+    if (!el2) return;
+    var b = el2.querySelector('.lr-bubble');
+    if (!b) return;
+    var sr = scene.getBoundingClientRect(), br = b.getBoundingClientRect();
+    var dx = 0;
+    if (br.left < sr.left + 5) dx = sr.left + 5 - br.left;
+    else if (br.right > sr.right - 5) dx = sr.right - 5 - br.right;
+    if (dx) {
+      b.style.marginLeft = dx.toFixed(1) + 'px';
+      br = b.getBoundingClientRect();
+    }
+    if (br.top < sr.top + 4) {
+      var shift = sr.top + 4 - br.top;
+      b.style.bottom = 'calc(100% + ' + (5 - shift).toFixed(1) + 'px)';
+    }
+  }
+
+  /* 거실을 만지면 캐릭터가 잠깐 멈춰요 (움직이는 캐릭터를 편하게 누르도록) */
+  function lrFreeze(el, scene) {
+    var sr = scene.getBoundingClientRect(), r = el.getBoundingClientRect();
+    if (!sr.width || !sr.height) return;
+    var cx = (r.left + r.width / 2 - sr.left) / sr.width * 100;
+    var by = (sr.top + sr.height - (r.top + r.height)) / sr.height * 100;
+    el.style.left = cx.toFixed(2) + '%';
+    el.style.bottom = by.toFixed(2) + '%';
+    var p = lrPos && lrPos[el.getAttribute('data-lr')];
+    if (p) { p.x = cx; p.y = by; }
+  }
+  function lrHold() {
+    var scene = document.getElementById('livingScene');
+    if (!scene) return;
+    lrPausedUntil = Date.now() + 7000;
+    $$('#livingScene .lr-char').forEach(function (el) { lrFreeze(el, scene); });
+  }
+  function lrBindHold() {
+    if (lrBound) return;
+    lrBound = true;
+    document.addEventListener('pointerdown', function (ev) {
+      var scene = document.getElementById('livingScene');
+      if (!scene || !scene.contains(ev.target)) return;
+      lrHold();
+    }, true);
+  }
+
+  /* 거실 캐릭터가 천천히 돌아다니게 해요 (화면을 그릴 때마다 다시 시작) */
+  function livingStop() {
+    if (lrTimer) { clearInterval(lrTimer); lrTimer = 0; }
+    lrSayStop();
+  }
+  function livingStart() {
+    livingStop();
+    if (!document.getElementById('livingScene')) return;
+    lrBindHold();
+    lrSayStart();
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    lrTimer = setInterval(lrWalk, 4700);
+    setTimeout(lrWalk, 1000);
+  }
+  function lrWalk() {
+    var scene = document.getElementById('livingScene');
+    if (!scene) { livingStop(); return; }
+    if (document.hidden) return;
+    if (Date.now() < lrPausedUntil) return;
+    lrInit();
+    MEMBERS.forEach(function (m) {
+      var el = scene.querySelector('.lr-char[data-lr="' + m.id + '"]');
+      if (!el) return;
+      var b = LR_HOME[m.id], p = lrPos[m.id];
+      if (!b) return;
+      var nx = b.x[0] + Math.random() * (b.x[1] - b.x[0]);
+      var ny = b.y[0] + Math.random() * (b.y[1] - b.y[0]);
+      if (Math.abs(nx - p.x) < 5) nx = Math.min(b.x[1], Math.max(b.x[0], p.x + (nx >= p.x ? 6 : -6)));
+      var lean = Math.abs(nx - p.x) < 1 ? 0 : (nx > p.x ? 2.2 : -2.2);
+      p.x = nx;
+      p.y = ny;
+      el.style.left = nx.toFixed(1) + '%';
+      el.style.bottom = ny.toFixed(1) + '%';
+      var img = el.querySelector('.lr-body img');
+      if (img) img.style.setProperty('--lean', lean.toFixed(1) + 'deg');
+    });
+    setTimeout(lrSayPaint, 6500);   /* 자리를 옮긴 뒤 말풍선을 다시 거실 안으로 */
   }
 
   /* ===================== 칭찬 스티커 · 미션 ===================== */
@@ -5738,6 +6077,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
 
   /* ===================== 렌더 ===================== */
   function render() {
+    livingStop();
     var tab = state.settings.tab || 'home';
     var screen = document.getElementById('screen');
     if (!screen) return;
@@ -5767,6 +6107,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
     }
     if (tab === 'home') {
       if (!weather || weather.city !== state.settings.city || weather.loading) loadWeather(false);
+      livingStart();
     }
   }
 
@@ -7332,6 +7673,22 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       moodPaintPick();
     },
     'mood:reset': function (el) { moodReset(el.getAttribute('data-id') || meId()); },
+    /* 거실에서 기분 칩 한 번 누르면 바로 저장 (한 번 더 누르면 기본으로) */
+    'mood:quick': function (el) {
+      var qe = el.getAttribute('data-e');
+      if (!qe) return;
+      var qid = meId();
+      var cur = moodOf(qid) || {};
+      moodDraft = null;
+      if (cur.emoji === qe) {
+        clearMood(qid);
+        moodUpdate(qid);
+        toast('기분을 기본으로 되돌렸어요 ✨');
+        return;
+      }
+      setMood(qid, qe, MOOD_MAP[qe] || '', cur.note || '');
+      moodUpdate(qid);
+    },
     'mood:clear': function (el) { moodReset(el.getAttribute('data-id') || meId()); },
     'nick:pick': function (el) {
       var inp = document.querySelector('#modalRoot input[name=nick]');
@@ -7367,6 +7724,8 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
     'note:del': function (el) {
       var nid = el.getAttribute('data-id');
       if (!nid) return;
+      var delNote = (state.notes || []).filter(function (n) { return n.id === nid; })[0];
+      if (delNote && delNote.member !== meId()) { toast('내가 쓴 메모만 지울 수 있어요 😊'); return; }
       removeById('notes', nid);
       save();
       render();
@@ -7557,7 +7916,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       return;
     }
     if (kind === 'note:add') {
-      var nmem = String(fd.get('member') || meId());
+      var nmem = meId();   /* 메모는 내 이름으로만 남겨요 */
       var ntext = String(fd.get('text') || '').trim();
       if (!ntext) return;
       state.notes.push({ id: uid(), member: nmem, text: ntext, at: now, createdAt: now, updatedAt: now });

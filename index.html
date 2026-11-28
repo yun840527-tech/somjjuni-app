@@ -8152,7 +8152,9 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       + '<div class="field"><label>배경색 직접 고르기</label><label class="color-row"><input type="color" class="color-input" id="bgColor" value="' + esc(tc.bg) + '" data-change="theme:bg"><span id="bgColorVal">' + esc(tc.bg) + '</span></label></div>'
       + '<div class="field"><label>포인트 색</label><label class="color-row"><input type="color" class="color-input" id="accentColor" value="' + esc(tc.acc) + '" data-change="theme:accent"><span id="accentColorVal">' + esc(tc.acc) + '</span></label></div>'
       + '</div>'
-      + '<p class="hint" style="margin-top:7px">색을 직접 고르면 「내가 고른 색」 테마로 저장돼요. 어두운 색을 고르면 글자도 밝게 바뀌어요.</p>'
+      + '<p class="hint" style="margin-top:7px">색을 직접 고르면 「내가 고른 색」 테마로 바로 바뀌어요. 어두운 색을 고르면 글자도 밝게 바뀌어요.</p>'
+      + '<button class="btn primary sm wide" type="button" data-act="theme:save" style="margin-top:11px">🎨 테마 저장하고 적용하기</button>'
+      + '<p class="hint" style="margin-top:7px">고른 테마는 누르는 순간 바로 적용되고 이 폰에 저장돼요. 「테마 저장하고 적용하기」를 누르면 저장 확인과 함께 설정 창을 닫아 드려요.</p>'
       + '<button class="btn ghost sm wide" type="button" data-act="theme:reset">기본 테마(피치 크림)로 되돌리기</button>'
       + '</div>';
   }
@@ -9107,8 +9109,20 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       personal.theme = tv;
       personal.bg = '';
       personal.accent = '';
+      savePersonal();          /* localStorage 저장 + CSS 변수(applyTheme) + 배지 */
+      render();                /* 화면 전체를 새 색으로 다시 그려요 */
+      openSettings();           /* 설정 창은 열어 둔 채 고른 표시를 새로 */
+      toast((THEMES[tv].emoji || '🎨') + ' ' + THEMES[tv].name + ' 테마로 바꿨어요!');
+    },
+    /* 「테마 저장하고 적용하기」 — 지금 고른 테마·색을 이 폰에 저장하고 창을 닫아요 */
+    'theme:save': function () {
+      if (!personal) personal = loadPersonal();
+      try { localStorage.setItem(PKEY, JSON.stringify(personal)); } catch (e) { }
+      applyTheme();
       savePersonal();
-      openSettings();
+      render();
+      closeModal();
+      toast('테마를 저장했어요! 🎨');
     },
     'note:del': function (el) {
       var nid = el.getAttribute('data-id');
@@ -9615,6 +9629,28 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
     }
   });
 
+  /* 색 고르기(input type=color) — 안드로이드 웹뷰는 'input' 만 올 때도, 'change' 만 올 때도 있어서
+     둘 다 받아 즉시 화면 색을 바꿔요. commit=true 면 이 폰에 저장하고 안내를 띄웁니다. */
+  function themeColorPick(t, ch, commit) {
+    var col = String((t && t.value) || '').trim();
+    if (!/^#[0-9a-fA-F]{6}$/.test(col)) return;
+    if (!personal) personal = loadPersonal();
+    personal.theme = 'custom';
+    if (ch === 'theme:bg') personal.bg = col; else personal.accent = col;
+    var lb = document.getElementById(ch === 'theme:bg' ? 'bgColorVal' : 'accentColorVal');
+    if (lb) lb.textContent = col;
+    applyTheme();                        /* 지금 바로 이 화면 색을 바꿔요 */
+    if (!commit) return;
+    savePersonal();                      /* 이 폰에 저장 (닫았다 열거나 앱을 끄고 와도 그대로) */
+    toast('색을 바꿨어요 🎨 「테마 저장하고 적용하기」를 누르면 저장하고 창을 닫아요');
+  }
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+    if (!t || !t.getAttribute) return;
+    var ch = t.getAttribute('data-change');
+    if (ch === 'theme:bg' || ch === 'theme:accent') themeColorPick(t, ch, false);
+  });
+
   document.addEventListener('change', function (e) {
     var t = e.target;
     if (!t) return;
@@ -9628,19 +9664,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
     var ch = t.getAttribute && t.getAttribute('data-change');
     if (ch === 'dday:preview') { paintDdayPreview(); return; }
     if (ch === 'theme:bg' || ch === 'theme:accent') {
-      var col = String(t.value || '').trim();
-      if (!/^#[0-9a-fA-F]{6}$/.test(col)) return;
-      personal.theme = 'custom';
-      if (ch === 'theme:bg') {
-        personal.bg = col;
-        var lb = document.getElementById('bgColorVal');
-        if (lb) lb.textContent = col;
-      } else {
-        personal.accent = col;
-        var la = document.getElementById('accentColorVal');
-        if (la) la.textContent = col;
-      }
-      savePersonal();
+      themeColorPick(t, ch, true);
       return;
     }
     if (ch === 'notif:time') {

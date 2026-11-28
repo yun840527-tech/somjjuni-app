@@ -1604,7 +1604,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
   var APP_KEY = 'familyApp.v2';
   var WKEY = 'familyApp.weather.v2.';
   var GH_API = 'https://api.github.com';
-  var APP_VERSION = '1.7.7';
+  var APP_VERSION = '1.7.8';
   var ADMIN_KEY = 'somjjuni_admin';            /* 관리자 모드 표시 (탭 단위) */
   var LOCK_KEY = 'somjjuni_profile_locked';    /* 이 기기의 주인 (한 명) */
   var ADMIN_TAPS = 0;                          /* 앱(웹뷰)에서 숨은 관리자 입구 */
@@ -2388,6 +2388,20 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
     try { localStorage.setItem(PKEY, JSON.stringify(personal)); } catch (e) { }
     applyTheme();
     paintBadge();
+    nativePushProfile();
+  }
+  /* 안드로이드 앱(솜이쭈니 APK)에 '이 폰의 주인'·톡 주소·소식 설정을 바로 알려 줘요.
+     앱이 꺼져 있을 때 다른 가족이 한 일을 알림바에 띄울 때, 내가 한 일은 빼기 위해서예요.
+     (브라우저에서 열면 SomjjuniNative 가 없어서 조용히 지나갑니다) */
+  function nativePushProfile() {
+    try {
+      if (!window.SomjjuniNative || !window.SomjjuniNative.setProfile) return;
+      window.SomjjuniNative.setProfile(JSON.stringify({
+        u: String((personal && personal.chatUrl) || ''),
+        m: String(meId() || ''),
+        n: !(personal && personal.notif && personal.notif.news === false)
+      }));
+    } catch (e) { }
   }
   function meId() {
     if (!adminMode && deviceLock) return deviceLock;
@@ -4645,7 +4659,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       if (qty && qty !== have.qty) { have.qty = qty; have.updatedAt = t; }
       return have;
     }
-    var it = { id: uid(), name: nm, qty: String(qty || '').trim(), at: t, createdAt: t, updatedAt: t };
+    var it = { id: uid(), name: nm, qty: String(qty || '').trim(), by: meId(), at: t, createdAt: t, updatedAt: t };
     state.fridge.push(it);
     return it;
   }
@@ -6877,6 +6891,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       if (id) localStorage.setItem(LOCK_KEY, id);
       else localStorage.removeItem(LOCK_KEY);
     } catch (e) { }
+    nativePushProfile();
   }
   function deviceOwnerNote() {
     return '<p class="hint" style="margin-top:7px">이 기기는 <b>' + esc(nickOf(meId())) + '</b> 전용으로 설정되어 있어요. 변경은 관리자 모드(/admin)에서 가능해요.</p>';
@@ -7330,7 +7345,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       var now = Date.now();
       state.shopping.push({
         id: uid(), text: w.text, qty: '', checked: false,
-        from: w.member, createdAt: now, updatedAt: now
+        from: w.member, by: meId(), createdAt: now, updatedAt: now
       });
       removeById('wishlist', w.id);
       save();
@@ -7343,7 +7358,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       var dup = state.shopping.filter(function (s) { return !s.checked && normName(s.text) === normName(qname); })[0];
       if (dup) { toast(qname + ', 이미 장보기에 있어요 🛒'); return; }
       var qnow = Date.now();
-      state.shopping.push({ id: uid(), text: qname, qty: '', checked: false, from: '', createdAt: qnow, updatedAt: qnow });
+      state.shopping.push({ id: uid(), text: qname, qty: '', checked: false, from: '', by: meId(), createdAt: qnow, updatedAt: qnow });
       save();
       render();
       toast(qname + ' 장보기에 담았어요 🛒');
@@ -7945,7 +7960,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       if (!mtext) return;
       if (!guardOwner(mkid)) return;
       state.missions.push({
-        id: uid(), kid: mkid, title: mtext, emoji: emojiFor(mtext), done: false,
+        id: uid(), kid: mkid, title: mtext, emoji: emojiFor(mtext), done: false, by: meId(),
         at: now, createdAt: now, updatedAt: now
       });
       save();
@@ -8004,7 +8019,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       if (!raw) return;
       var sp = splitQty(raw);
       state.shopping.push({
-        id: uid(), text: sp.text, qty: sp.qty, checked: false, from: '',
+        id: uid(), text: sp.text, qty: sp.qty, checked: false, from: '', by: meId(),
         createdAt: now, updatedAt: now
       });
       save();
@@ -8019,7 +8034,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       if (!guardOwner(kid)) return;
       state.prep.push({
         id: uid(), kid: kid, date: iso(addDays(new Date(), isNaN(when) ? 0 : when)),
-        text: t, done: false, createdAt: now, updatedAt: now
+        text: t, done: false, by: meId(), createdAt: now, updatedAt: now
       });
       save();
       render();
@@ -8034,7 +8049,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       if (!title || !date) { toast('제목과 날짜를 넣어 주세요'); return; }
       if (!TAGS[tag]) tag = 'family';
       if (!guardOwner(tag)) return;        /* 형제·가족 공통 일정은 부모님만 */
-      state.events.push({ id: uid(), title: title, date: date, time: time, tag: tag, memo: memo, createdAt: now, updatedAt: now });
+      state.events.push({ id: uid(), title: title, date: date, time: time, tag: tag, memo: memo, by: meId(), createdAt: now, updatedAt: now });
       state.settings.calSel = date;
       state.settings.calMonth = date.slice(0, 7);
       save();
@@ -8071,7 +8086,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       var place = String(fd.get('place') || '').trim();
       if (!atitle || !days.length || !start || !end) { toast('이름·요일·시간을 확인해 주세요'); return; }
       if (!guardOwner(k2)) return;
-      state.academy.push({ id: uid(), kid: k2, title: atitle, days: days, start: start, end: end, place: place, createdAt: now, updatedAt: now });
+      state.academy.push({ id: uid(), kid: k2, title: atitle, days: days, start: start, end: end, place: place, by: meId(), createdAt: now, updatedAt: now });
       save();
       closeModal();
       render();
@@ -8086,7 +8101,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       var smemo = String(fd.get('memo') || '').trim();
       if (!stitle || !sdate) { toast('일정 이름과 날짜를 넣어 주세요'); return; }
       if (!guardOwner(k3)) return;
-      state.school.push({ id: uid(), kid: k3, date: sdate, title: stitle, type: stype, memo: smemo, createdAt: now, updatedAt: now });
+      state.school.push({ id: uid(), kid: k3, date: sdate, title: stitle, type: stype, memo: smemo, by: meId(), createdAt: now, updatedAt: now });
       save();
       closeModal();
       render();
@@ -8117,7 +8132,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
       var femoji = String(fd.get('emoji') || '📁');
       if (!fname) { toast('폴더 이름을 넣어 주세요'); return; }
       var fid = 'f_' + uid();
-      state.folders.push({ id: fid, name: fname, emoji: femoji, createdAt: now, updatedAt: now });
+      state.folders.push({ id: fid, name: fname, emoji: femoji, by: meId(), createdAt: now, updatedAt: now });
       save();
       closeModal();
       render();
@@ -8310,6 +8325,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
     paintSyncStatus();
     paintBadge();
     render();
+    nativePushProfile();      /* 앱(APK)에 이 폰의 주인을 바로 알려 줘요 */
     chatConnect();
     moodConnect();
     hubConnect();          /* 새 폰도 처음 화면부터 가족 기록(/hub.json)을 받아 와요 */

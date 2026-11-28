@@ -194,11 +194,16 @@ img{display:block;max-width:100%}
 .mini-note{font-size:13px;color:var(--ink-3);margin:8px 2px 0;line-height:1.55}
 
 /* ---------- greeting ---------- */
-.greet{padding:8px 4px 20px}
-.greet .hi{font-size:14.5px;color:var(--ink-3);font-weight:800;letter-spacing:.1px}
-.greet h2{font-size:28px;letter-spacing:-1px;line-height:1.32;margin-top:5px;font-weight:800}
+/* v1.7.12 — 두 줄로 압축: ① 인사·이름·🌷·✏️  ② 다이어리·준비물·장보기 */
+.greet{padding:2px 4px 11px}
+.greet .hi{font-size:13.5px;color:var(--ink-3);font-weight:800;letter-spacing:.1px}
+.greet h2{font-size:clamp(20px,6.1vw,25px);letter-spacing:-.9px;line-height:1.25;font-weight:800;display:flex;align-items:center;flex-wrap:wrap;column-gap:4px;white-space:nowrap}
+.greet h2 .g-hello{color:var(--ink-2)}
 .greet h2 b{color:var(--accent-ink,var(--peach-ink))}
-.greet .sub{margin-top:9px;font-size:15px;color:var(--ink-2)}
+.greet h2 .g-flower{font-size:.92em;line-height:1}
+.greet h2 .nick-edit{margin-left:5px}
+.greet .sub{margin-top:5px;font-size:13px;color:var(--ink-2);font-weight:700;letter-spacing:-.3px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.greet .sub .g-diary{color:var(--ink-3)}
 .greet .sub b{color:var(--accent-ink,var(--peach-ink));font-weight:800}
 
 /* ---------- chips ---------- */
@@ -1093,9 +1098,28 @@ body.theme-dark .lb-stage{background:rgba(0,0,0,.96)}
 body.theme-dark .tab{color:var(--ink-3)}
 body.theme-dark .tab.active{color:var(--accent)}
 body.theme-dark .phone::before{opacity:.14}
-/* 날씨 카드는 파스텔 그대로 두고 안쪽 글자를 진하게 (어두운 배경에서도 잘 보이게) */
-body.theme-dark .weather{background:linear-gradient(150deg,#FFE9DA 0%,#FFF6EC 46%,#EDE6FF 100%);border-color:#F7E2D4;color:#5B4438}
-body.theme-dark .weather .w-temp b,body.theme-dark .weather .w-desc,body.theme-dark .weather .w-tip .v{color:#5B4438}
+/* 🌙 밤하늘 — 날씨 카드도 어두운 유리 느낌으로 (크림색이 남지 않게) · v1.7.12 */
+body.theme-dark .weather{background:linear-gradient(150deg,var(--card-2) 0%,var(--card) 54%,var(--surface) 100%);border-color:var(--line);color:var(--ink)}
+body.theme-dark .weather::after{background:radial-gradient(circle at 35% 35%,rgba(255,255,255,.13),rgba(255,255,255,0) 70%)}
+body.theme-dark .weather .weather-title{color:var(--ink-2)}
+body.theme-dark .weather .w-src{background:var(--accent-soft);color:var(--accent-ink);border-color:var(--line)}
+body.theme-dark .weather .city-select{background-color:var(--btn-bg);border-color:var(--line);color:var(--ink);background-repeat:no-repeat;background-position:right 12px center;background-image:url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='7' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23D6E2FF' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E")}
+body.theme-dark .weather .w-temp b,body.theme-dark .weather .w-desc,body.theme-dark .weather .w-tip .v{color:var(--ink)}
+body.theme-dark .weather .w-temp span,body.theme-dark .weather .w-meta,body.theme-dark .weather .w-status,body.theme-dark .weather .w-tip .k{color:var(--ink-3)}
+body.theme-dark .weather .w-tips{background:var(--surface);border-color:var(--line)}
+body.theme-dark .weather .w-tip{border-top-color:var(--line-2)}
+body.theme-dark .weather .w-kids{background:var(--surface);color:var(--ink-2)}
+body.theme-dark .weather .w-kids b{color:var(--ink)}
+body.theme-dark .weather .w-refresh{background:var(--btn-bg);color:var(--ink-2)}
+body.theme-dark .weather .w-skel{background:linear-gradient(90deg,var(--surface),var(--card),var(--surface));background-size:200% 100%}
+body.theme-dark .weather .w-week{background:var(--surface)}
+body.theme-dark .weather .wk-head b{color:var(--ink-2)}
+body.theme-dark .weather .wk-head span{color:var(--ink-3)}
+body.theme-dark .weather .wk-day{background:var(--card);border-color:var(--line)}
+body.theme-dark .weather .wk-day.now{background:linear-gradient(165deg,var(--accent-soft),var(--surface));border-color:var(--accent);box-shadow:none}
+body.theme-dark .weather .wd-d,body.theme-dark .weather .wd-t b{color:var(--ink)}
+body.theme-dark .weather .wd-w,body.theme-dark .weather .wd-t i{color:var(--ink-3)}
+body.theme-dark .weather .wd-p{color:var(--accent-ink)}
 body.theme-dark .greet h2 b,body.theme-dark .greet .sub b{color:var(--accent)}
 body.theme-dark .modal-card,body.theme-dark .set-block{box-shadow:0 20px 40px -30px rgba(0,0,0,.8)}
 body.theme-dark .chip.on{color:var(--sel-ink)}
@@ -1209,7 +1233,9 @@ body.theme-dark .nick-edit{background:var(--btn-bg);color:var(--ink-2)}
 /* ---------- ✏️ 애칭 · 프로필 ---------- */
 .brand-mark{border:0;padding:0;cursor:pointer;font-family:inherit;line-height:1}
 .brand-mark:active{transform:rotate(0) scale(.94)}
-.greet h2 b{margin-right:2px}
+.greet h2 b{margin-right:1px}
+.greet h2 .nick-edit{margin-left:6px;width:28px;height:28px;font-size:13px;border-radius:10px;transform:none}
+.greet h2 .nick-edit:active{transform:scale(.9)}
 .nick-edit{
   display:inline-grid;place-items:center;width:31px;height:31px;margin-left:7px;
   border:1px solid var(--line);border-radius:12px;background:var(--btn-bg,rgba(255,255,255,.78));
@@ -1649,7 +1675,7 @@ body.theme-dark .nick-edit{background:var(--btn-bg);color:var(--ink-2)}
   var APP_KEY = 'familyApp.v2';
   var WKEY = 'familyApp.weather.v2.';
   var GH_API = 'https://api.github.com';
-  var APP_VERSION = '1.7.11';
+  var APP_VERSION = '1.7.12';
   var ADMIN_KEY = 'somjjuni_admin';            /* 관리자 모드 표시 (탭 단위) */
   var LOCK_KEY = 'somjjuni_profile_locked';    /* 이 기기의 주인 (한 명) */
   var ADMIN_TAPS = 0;                          /* 앱(웹뷰)에서 숨은 관리자 입구 */
@@ -2687,6 +2713,24 @@ body.theme-dark .nick-edit{background:var(--btn-bg);color:var(--ink-2)}
     if (document.body) document.body.classList.toggle('theme-dark', dark);
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', c.bg);
+    /* 📱 v1.7.12 — 안드로이드 앱(APK)의 맨 아래 뒤로가기·홈 바와 위 상태바까지 테마 색으로 */
+    if (!pushSystemBars(c.bg, dark)) {
+      (function retry(n) {
+        if (n > 6) return;
+        setTimeout(function () { if (!pushSystemBars(c.bg, dark)) retry(n + 1); }, 300);
+      })(0);
+    }
+  }
+
+  /* 네이티브 다리(SomjjuniNative.setSystemBars)가 있으면 시스템 바 색을 맡겨요. 없으면(브라우저) 그냥 넘어가요. */
+  function pushSystemBars(bg, dark) {
+    try {
+      if (window.SomjjuniNative && typeof window.SomjjuniNative.setSystemBars === 'function') {
+        window.SomjjuniNative.setSystemBars(bg, !!dark);
+        return true;
+      }
+    } catch (e) { }
+    return false;
   }
 
   /* --- 알림 배지 · 피드 --- */
@@ -4636,12 +4680,15 @@ body.theme-dark .nick-edit{background:var(--btn-bg);color:var(--ink-2)}
       }).slice(0, 5);
 
     var html = '<div class="view">';
-    html += '<div class="greet"><div class="hi">우리 가족 다이어리 🌿</div>'
-      + '<h2>' + hello + ',<br><b>' + esc(nickOf(meId())) + '</b> 🌷'
+    /* v1.7.12 — 인사말을 두 줄로: 인사 + 이름 + 꽃 + ✏️ / 다이어리 · 장보기 (거실이 화면 위로 올라와요) */
+    html += '<div class="greet"><h2 class="greet-line">'
+      + '<span class="g-hello">' + hello + ',</span> '
+      + '<b>' + esc(nickOf(meId())) + '</b> <span class="g-flower" aria-hidden="true">🌷</span>'
       + '<button class="nick-edit" type="button" data-act="nick:open" data-id="' + meId() + '" aria-label="애칭 바꾸기" title="애칭 바꾸기">✏️</button>'
       + '</h2>'
-      + '<div class="sub">' + (prepLeft ? '오늘 챙길 준비물 <b>' + prepLeft + '개</b> · ' : '')
-      + '장보기 <b>' + shopLeft + '개</b> 남았어요</div></div>';
+      + '<div class="sub"><span class="g-diary">우리 가족 다이어리 🌿</span>'
+      + (prepLeft ? ' · 준비물 <b>' + prepLeft + '개</b>' : '')
+      + ' · 장보기 <b>' + shopLeft + '개</b> 남았어요</div></div>';
 
     html += livingRoomHtml();
 

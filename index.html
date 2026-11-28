@@ -7141,7 +7141,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
     var thumb = await compressSource(full.dataUrl, 320, 0.6);
     var id = uid();
     var now = Date.now();
-    var entry = { id: id, folderId: folderId, kind: 'photo', caption: caption, member: member,
+    var entry = { id: id, folderId: folderId, kind: 'photo', caption: caption, member: member, by: meId(),
       at: now, createdAt: now, updatedAt: now, thumb: thumb.dataUrl,
       mime: 'image/jpeg', size: Math.round(full.dataUrl.length * 0.75) };
     /* 1) 📁 구글 드라이브 — 깃허브 토큰이 없는 폰도 사진을 올리고 가족 모두 볼 수 있어요 */
@@ -7180,7 +7180,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
     } catch (e) { poster = ''; }
     var now = Date.now();
     var entry = {
-      id: id, folderId: folderId, kind: 'video', caption: title, title: title, member: member,
+      id: id, folderId: folderId, kind: 'video', caption: title, title: title, member: member, by: meId(),
       at: now, createdAt: now, updatedAt: now, thumb: poster,
       mime: file.type || 'video/mp4', size: file.size
     };
@@ -8193,7 +8193,7 @@ body.theme-dark .empty-box,body.theme-dark .folder-card{background:var(--card)}
         provider: parsed.provider, url: parsed.url,
         videoId: parsed.videoId || '', fileId: parsed.fileId || '',
         vertical: !!parsed.vertical,
-        caption: ltitle, title: ltitle, member: lmem,
+        caption: ltitle, title: ltitle, member: lmem, by: meId(),
         at: lnow, createdAt: lnow, updatedAt: lnow, thumb: ''
       };
       state.album.push(lentry);

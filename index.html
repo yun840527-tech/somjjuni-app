@@ -2638,7 +2638,7 @@ body.theme-dark .nick-edit{background:var(--btn-bg);color:var(--ink-2)}
       /* v1.7.11 — 테마 색이 화면에 진하게 남도록 흰색 섞는 비율을 크게 줄였어요 */
       '--phone-a': mixHex(c.bg, '#FFFFFF', 0.22),
       '--phone-b': c.bg,
-      '--phone-c': mixHex(c.bg, c.acc, 0.16),
+      '--phone-c': mixHex(c.bg, c.acc, 0.24),
       '--card': mixHex(c.bg, '#FFFFFF', 0.62),
       '--card-2': mixHex(c.bg, '#FFFFFF', 0.45),
       '--surface': mixHex(c.bg, '#FFFFFF', 0.50),
@@ -2658,8 +2658,8 @@ body.theme-dark .nick-edit{background:var(--btn-bg);color:var(--ink-2)}
       '--w-a': mixHex(c.bg, '#FFFFFF', 0.24),
       '--w-b': mixHex(c.bg, '#FFFFFF', 0.55),
       '--w-c': mixHex(c.bg, c.acc, 0.24),
-      '--sel': '#4A3A33',
-      '--sel-ink': '#FFFFFF'
+      '--sel': c.ink,
+      '--sel-ink': onColor(c.ink)
     };
     if (dark) {
       vars['--card'] = mixHex(c.bg, '#FFFFFF', 0.10);

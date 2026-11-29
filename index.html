@@ -1589,7 +1589,9 @@ body.theme-dark .nick-edit{background:var(--btn-bg);color:var(--ink-2)}
 .living-scene.lr3 .lr-char.front{height:0;z-index:5}
 .living-scene.lr3 .lr-char.me{z-index:6}
 .living-scene.lr3 .lr-char>*{pointer-events:auto}
-.living-scene.lr3 .lr-bubble{bottom:calc(var(--lrhi,26px) + 4px)}
+.living-scene.lr3 .lr-bubble{bottom:calc(var(--lrhi,26px) + 4px);max-width:124px;padding:5px 8px 6px;border-radius:12px}
+.living-scene.lr3 .lr-bubble .lb-msg{font-size:9.8px}
+.living-scene.lr3 .lr-bubble .lb-face{font-size:11px}
 .living-scene.lr3 .lr-name{margin-top:2px;font-size:9px;padding:1px 6px 2px;box-shadow:0 3px 8px -5px rgba(120,86,60,.95);transform:translateX(var(--lrn,0px))}
 .living-scene.lr3 .lr-name .nf{font-size:10px}
 /* 거실 놀이 버튼 */
@@ -1872,6 +1874,7 @@ body.theme-dark .nick-edit{background:var(--btn-bg);color:var(--ink-2)}
 .gt-body b{font-size:16.5px}
 .gt-body small{font-size:12px;color:var(--ink-3);font-weight:700;line-height:1.35}
 .gt-best{font-size:11.5px;color:var(--accent-ink,#B84A24);font-weight:900;margin-top:3px}
+.gt-lim{font-size:10.5px;color:var(--ink-3);font-weight:900;margin-top:2px}
 .gt-go{font-size:20px;color:var(--ink-3)}
 .game-note{display:flex;flex-direction:column;gap:4px;margin-top:14px;font-size:12px;color:var(--ink-3);font-weight:700;background:var(--line-2);border-radius:var(--r-sm);padding:11px 13px}
 /* 학습방 — 부모가 열면 솜이·쭈니 공부 현황 */
@@ -1887,6 +1890,17 @@ body.theme-dark .nick-edit{background:var(--btn-bg);color:var(--ink-2)}
 .lim-btn:active{transform:scale(.92)}
 .lim-row .lim-btn:first-of-type{margin-left:auto}
 .lim-v{min-width:44px;text-align:center;font-size:13px;font-weight:900;color:var(--ink)}
+/* 누구 판수를 바꿀지 고르는 탭 + 게임 아이콘 (v1.7.26) */
+.lim-tabs{display:flex;gap:5px;margin-top:9px}
+.lim-tab{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:3px;
+  padding:6px 2px 7px;border-radius:11px;border:1.3px solid var(--line);background:var(--card);
+  font-size:11.5px;font-weight:900;color:var(--ink-3);line-height:1.1;white-space:nowrap;overflow:hidden}
+.lim-tab .lf{font-size:12px}
+.lim-tab.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink,var(--peach-ink))}
+.lim-row .lim-ic{flex:0 0 20px;width:20px;height:20px;display:grid;place-items:center;font-size:14px;line-height:1}
+.lim-row .lim-ic img{width:19px;height:19px;border-radius:6px;display:block;object-fit:cover}
+.lim-row.is-own{background:var(--accent-soft)}
+.lim-row.is-own .n{color:var(--accent-ink,var(--peach-ink))}
 
 /* 전체 화면 게임 틀 */
 .game-room{position:fixed;inset:0;z-index:55;display:flex;flex-direction:column;background:var(--bg)}
@@ -2059,7 +2073,7 @@ body.game-on{overflow:hidden}
   var APP_KEY = 'familyApp.v2';
   var WKEY = 'familyApp.weather.v2.';
   var GH_API = 'https://api.github.com';
-  var APP_VERSION = '1.7.25';
+  var APP_VERSION = '1.7.26';
   var ADMIN_KEY = 'somjjuni_admin';            /* 관리자 모드 표시 (탭 단위) */
   var LOCK_KEY = 'somjjuni_profile_locked';    /* 이 기기의 주인 (한 명) */
   var ADMIN_TAPS = 0;                          /* 앱(웹뷰)에서 숨은 관리자 입구 */
@@ -2601,6 +2615,7 @@ body.game-on{overflow:hidden}
       playStats: {},
       playStatsAt: 0,
       gameLimits: null,          /* 🎮 사람마다 하루 판수 — 아빠 관리자 모드에서 (0 = 무제한) */
+      gameLimitGames: null,      /* 🎮 게임마다 다른 판수 (없으면 사람 판수를 그대로) */
       gameLimitsAt: 0,
       weekReport: null,
       aiMenu: null,
@@ -2773,6 +2788,7 @@ body.game-on{overflow:hidden}
     if (!state.playStats || typeof state.playStats !== 'object' || Array.isArray(state.playStats)) state.playStats = {};
     if (typeof state.playStatsAt !== 'number') state.playStatsAt = 0;
     if (state.gameLimits && (typeof state.gameLimits !== 'object' || Array.isArray(state.gameLimits))) state.gameLimits = null;
+    if (state.gameLimitGames && (typeof state.gameLimitGames !== 'object' || Array.isArray(state.gameLimitGames))) state.gameLimitGames = null;
     if (typeof state.gameLimitsAt !== 'number') state.gameLimitsAt = 0;
     if (state.weekReport && (typeof state.weekReport !== 'object' || !Array.isArray(state.weekReport.lines))) state.weekReport = null;
     if (state.aiMenu && (typeof state.aiMenu !== 'object' || !state.aiMenu.menu)) state.aiMenu = null;
@@ -5406,6 +5422,8 @@ body.game-on{overflow:hidden}
   };
   var LR_QUICK = ['😊', '🤩', '😌', '😋', '😴', '🔥'];
   var LR3_H = { dad: 1.74, mom: 1.68, somi: 1.58, jjuni: 1.46 };
+  /* v1.7.26 — 3D 거실 캐릭터를 큼지막하고 시원하게 (집·가구는 그대로, 캐릭터만 키워요) */
+  var LR3_CHAR_SCALE = 1.5;
 
   /* ---- 한 칸으로 뚫린 넓은 우리집 거실 (v1.7.15) ----
      칸막이 없이 하나로 트인 공간에 소파 자리(왼쪽)와 식탁·부엌 자리(오른쪽)를 두었어요. */
@@ -6012,6 +6030,10 @@ body.game-on{overflow:hidden}
     /* ---- 집 크기 ---- */
     var H = 2.6;                        /* 벽 높이 */
     var WALL_T = 0.16;
+    /* 몸이 커진 만큼 가구에 파묻히지 않게 조금 더 비켜 서요 */
+    var CH_PAD = 0.22 * LR3_CHAR_SCALE;
+    /* 화면 왼쪽·오른쪽으로 이만큼은 떨어져 서요 (몸이 커져서 몸·이름표가 겹치지 않게) */
+    var CH_GAP = 0.95 * LR3_CHAR_SCALE;
     var HX0 = -5.3, HX1 = 5.3, HZ0 = -2.9, HZ1 = 2.9;
 
     /* ---- 팔레트 ---- */
@@ -6747,7 +6769,7 @@ body.game-on{overflow:hidden}
     }
 
     MEMBERS.forEach(function (m) {
-      var h = LR3_H[m.id] || 1.6;
+      var h = (LR3_H[m.id] || 1.6) * LR3_CHAR_SCALE;
       var geo = new T.PlaneGeometry(h * 0.55, h);
       var mat = new T.MeshBasicMaterial({
         transparent: true, alphaTest: 0.04, side: T.DoubleSide, depthWrite: true, color: 0xFFFFFF
@@ -6765,9 +6787,10 @@ body.game-on{overflow:hidden}
         mat.needsUpdate = true;
         mesh.geometry.dispose();
         mesh.geometry = new T.PlaneGeometry(h * aspect, h);
+        if (chars[m.id]) chars[m.id].w = h * aspect;   /* 얼굴 폭을 알아 두면 말풍선이 얼굴을 안 가려요 */
         mesh.visible = true;
       });
-      var sh = new T.Mesh(new T.PlaneGeometry(0.62, 0.4),
+      var sh = new T.Mesh(new T.PlaneGeometry(0.62 * LR3_CHAR_SCALE, 0.4 * LR3_CHAR_SCALE),
         new T.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false, opacity: 0.85 }));
       sh.rotation.x = -Math.PI / 2;
       sh.position.y = 0.07;
@@ -6778,7 +6801,7 @@ body.game-on{overflow:hidden}
       var saved = lr3Saved[m.id];
       if (saved && saved.room === room) spot = walkSpot(room, saved.x, saved.z);
       chars[m.id] = {
-        id: m.id, mesh: mesh, shadow: sh, h: h, room: room,
+        id: m.id, idx: MEMBERS.indexOf(m), mesh: mesh, shadow: sh, h: h, w: h * 0.45, room: room,
         x: spot.x, z: spot.z, y: 0, dir: 1, sy: 1,
         tx: spot.x, tz: spot.z, walking: false, nextAt: 0,
         speed: 0.42 + Math.random() * 0.16,
@@ -6857,9 +6880,17 @@ body.game-on{overflow:hidden}
       for (var i = 0; i < 26; i++) {
         var x = w.x0 + Math.random() * (w.x1 - w.x0);
         var z = w.z0 + Math.random() * (w.z1 - w.z0);
-        if (blocked(ch.room, x, z, 0.26)) continue;
+        if (blocked(ch.room, x, z, CH_PAD + 0.04)) continue;
         var dx = x - ch.x, dz = z - ch.z;
         if (Math.sqrt(dx * dx + dz * dz) < 0.55) continue;
+        /* 다른 가족 바로 곁으로는 가지 않아요 (몸·말풍선·이름표가 겹치지 않게) */
+        var near = false;
+        for (var j = 0; j < MEMBERS.length; j++) {
+          var o = chars[MEMBERS[j].id];
+          if (!o || o === ch || o.room !== ch.room) continue;
+          if (Math.abs(x - o.x) < CH_GAP * 0.95) { near = true; break; }
+        }
+        if (near) continue;
         ch.tx = x; ch.tz = z;
         ch.walking = true;
         ch.giveUp = now + 9;
@@ -6925,8 +6956,8 @@ body.game-on{overflow:hidden}
           var sp = ch.speed * dt;
           var nx = ch.x + dx / d * sp, nz = ch.z + dz / d * sp;
           var beforeX = ch.x, beforeZ = ch.z;
-          if (!blocked(ch.room, nx, ch.z, 0.22)) ch.x = nx;
-          if (!blocked(ch.room, ch.x, nz, 0.22)) ch.z = nz;
+          if (!blocked(ch.room, nx, ch.z, CH_PAD)) ch.x = nx;
+          if (!blocked(ch.room, ch.x, nz, CH_PAD)) ch.z = nz;
           if (Math.abs(ch.x - beforeX) < 1e-5 && Math.abs(ch.z - beforeZ) < 1e-5) {
             ch.walking = false;
             ch.nextAt = now + 0.8 + Math.random() * 2;
@@ -6940,19 +6971,23 @@ body.game-on{overflow:hidden}
         ch.sy = houseMotion() ? 1 + Math.sin(now * 1.5 + ch.phase) * 0.012 : 1;
         if (houseMotion() && !reduced && now > ch.nextAt && !document.hidden) pickTarget(ch, now);
       }
-      /* 같은 방에 있으면 서로 너무 붙지 않게 살짝 밀어요 */
+      /* 같은 방에 있으면 서로 너무 붙지 않게 살짝 밀어요 (몸이 커져서 좌우로 더 넓게) */
       for (var i = 0; i < MEMBERS.length; i++) {
         var o = chars[MEMBERS[i].id];
-        if (!o || o === ch || o.room !== ch.room) continue;
+        if (!o || o === ch || o.room !== ch.room || ch.leap) continue;
         var sx = ch.x - o.x, sz = ch.z - o.z;
         var dd = Math.sqrt(sx * sx + sz * sz);
-        if (dd < 0.36 && dd > 0.0001 && !ch.leap) {
-          ch.x += sx / dd * 0.005;
-          ch.z += sz / dd * 0.005;
+        if (Math.abs(sx) < CH_GAP && dd < CH_GAP * 1.3) {
+          var sgn = sx > 0.0001 ? 1 : (sx < -0.0001 ? -1 : (ch.idx > o.idx ? 1 : -1));
+          var push = Math.min(0.03, (CH_GAP - Math.abs(sx)) * 0.08 + 0.004);
+          ch.x += sgn * push;
         }
       }
       var w = HOUSE[ch.room].walk;
-      ch.x = clamp(ch.x, w.x0 - 0.05, w.x1 + 0.05);
+      /* 크게 보기는 화면에 보이는 폭이 좁아서, 몸이 잘리지 않게 조금 안쪽까지만 걸어요 */
+      var wx0 = bigMode ? Math.max(w.x0, -2.4) : w.x0;
+      var wx1 = bigMode ? Math.min(w.x1, 2.4) : w.x1;
+      ch.x = clamp(ch.x, wx0 - 0.05, wx1 + 0.05);
       ch.z = clamp(ch.z, w.z0 - 0.05, w.z1 + 0.05);
     }
     function paintChar(ch) {
@@ -6972,9 +7007,11 @@ body.game-on{overflow:hidden}
     }
 
     /* ---- 화면 좌표로 말풍선·이름표 옮기기 ---- */
+    var faceBoxes = [];                 /* 이번 프레임 가족 얼굴 자리 (말풍선이 얼굴을 가리지 않게) */
     function projectDom() {
       var rect = canvas.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
+      faceBoxes.length = 0;
       MEMBERS.forEach(function (m) {
         var ch = chars[m.id], node = nodes[m.id];
         if (!ch || !node) return;
@@ -6989,27 +7026,57 @@ body.game-on{overflow:hidden}
         var fx2 = (tmpA.x * 0.5 + 0.5) * rect.width;
         var feetY = (-tmpA.y * 0.5 + 0.5) * rect.height;
         var headY = (-tmpB.y * 0.5 + 0.5) * rect.height;
+        var hiPx = Math.max(20, feetY - headY + 2);
         node.style.transform = 'translate3d(' + fx2.toFixed(1) + 'px,' + feetY.toFixed(1) + 'px,0)';
-        node.style.setProperty('--lrhi', Math.max(20, feetY - headY + 2).toFixed(0) + 'px');
+        node.style.setProperty('--lrhi', hiPx.toFixed(0) + 'px');
+        faceBoxes.push({ id: m.id, node: node, x: fx2, feetY: feetY, headY: headY, hi: hiPx });
+      });
+      /* 이름표(발밑)가 서로 겹치지 않게 — 왼쪽부터 차례로 자리를 비켜요 */
+      var namePills = [];
+      faceBoxes.forEach(function (c) {
+        var nm0 = c.node.querySelector('.lr-name');
+        if (!nm0) return;
+        c.node._nw = nm0.offsetWidth || 44;
+        namePills.push(c);
+      });
+      namePills.sort(function (a, b) { return a.x - b.x; });
+      var lastRight = -999;
+      namePills.forEach(function (c) {
+        var w = c.node._nw, half = w / 2, want = c.x;
+        if (want - half < lastRight + 2) want = lastRight + 2 + half;
+        if (want + half > rect.width - 3) want = rect.width - 3 - half;
+        if (want - half < 3) want = 3 + half;
+        c.nshift = want - c.x;
+        lastRight = want + half;
+      });
+      faceBoxes.forEach(function (c) {
+        var node = c.node;
         var bb = node.querySelector('.lr-bubble');
         if (bb && node.classList.contains('on')) {
           var bw = node._bw || bb.offsetWidth || 60;
           var bh = node._bh || bb.offsetHeight || 34;
           var bhalf = bw / 2 + 3, bshift = 0;
-          if (fx2 - bhalf < 3) bshift = 3 - (fx2 - bhalf);
-          else if (fx2 + bhalf > rect.width - 3) bshift = (rect.width - 3) - (fx2 + bhalf);
+          if (c.x - bhalf < 3) bshift = 3 - (c.x - bhalf);
+          else if (c.x + bhalf > rect.width - 3) bshift = (rect.width - 3) - (c.x + bhalf);
           bb.style.marginLeft = bshift.toFixed(0) + 'px';
-          var hiPx = Math.max(20, feetY - headY + 2);
-          var over = Math.max(0, 6 - (feetY - hiPx - bh));
-          bb.style.bottom = 'calc(' + hiPx.toFixed(0) + 'px + ' + (4 - over).toFixed(0) + 'px)';
+          /* 뒤에 선 가족의 얼굴을 가리면 그 사람 머리 위까지 살짝 올려요 (v1.7.26) */
+          var lift = 0;
+          var bmid = c.x + bshift, halfB = bw / 2 + 1;
+          faceBoxes.forEach(function (o) {
+            if (o.id === c.id) return;
+            if (o.headY >= c.headY - 2) return;             /* 앞에 선 가족은 위로 겹치지 않아요 */
+            var faceHalf = Math.max(9, o.hi * 0.16);        /* 그 사람 얼굴 폭의 반 */
+            var ox = o.x + (o.node._lsh || 0);
+            if (Math.abs(ox - bmid) > halfB + faceHalf) return;
+            lift = Math.max(lift, c.headY - o.headY + 6);
+          });
+          var over = Math.max(0, 6 - (c.feetY - c.hi - lift - bh));
+          bb.style.bottom = 'calc(' + c.hi.toFixed(0) + 'px + ' + (4 + lift - over).toFixed(0) + 'px)';
         }
         var nm = node.querySelector('.lr-name');
         if (nm) {
-          node._nw = nm.offsetWidth || 44;
-          var half = node._nw / 2 + 2, shift = 0;
-          if (fx2 - half < 3) shift = 3 - (fx2 - half);
-          else if (fx2 + half > rect.width - 3) shift = (rect.width - 3) - (fx2 + half);
-          if (shift !== node._lsh) {
+          var shift = c.nshift || 0;
+          if (Math.abs(shift - (node._lsh || 0)) >= 1) {
             node._lsh = shift;
             node.style.setProperty('--lrn', shift.toFixed(0) + 'px');
           }
@@ -7086,13 +7153,13 @@ body.game-on{overflow:hidden}
       /* 거실이 하나라, 바닥을 톡 누르면 늘 그 자리로 걸어가요 */
       var roomId = 'living';
       var t = { x: clamp(pt.x, HOUSE[roomId].walk.x0, HOUSE[roomId].walk.x1), z: clamp(pt.z, HOUSE[roomId].walk.z0, HOUSE[roomId].walk.z1) };
-      if (blocked(roomId, t.x, t.z, 0.26)) {
+      if (blocked(roomId, t.x, t.z, CH_PAD + 0.04)) {
         var found = false;
         for (var i = 0; i < 12 && !found; i++) {
           var a = Math.random() * Math.PI * 2, r = 0.3 + Math.random() * 0.5;
           var tx = clamp(t.x + Math.cos(a) * r, HOUSE[roomId].walk.x0, HOUSE[roomId].walk.x1);
           var tz = clamp(t.z + Math.sin(a) * r, HOUSE[roomId].walk.z0, HOUSE[roomId].walk.z1);
-          if (!blocked(roomId, tx, tz, 0.26)) { t = { x: tx, z: tz }; found = true; }
+          if (!blocked(roomId, tx, tz, CH_PAD + 0.04)) { t = { x: tx, z: tz }; found = true; }
         }
         if (!found) return;
       }
@@ -7167,8 +7234,17 @@ body.game-on{overflow:hidden}
       lrView.room = 'living';
       if (fit) {
         goal.pol = 0.76;
-        goal.dist = 15.6;
-        goal.tx = -0.2;
+        /* 캐릭터가 커져서 크게 보기에서는 조금 더 넓게 (가족이 화면 밖으로 나가지 않게) */
+        goal.dist = 17.4;
+        /* 가족이 서 있는 쪽을 가운데로 — 양 끝 사람이 잘리지 않게 (v1.7.26) */
+        var cxMin = 1e9, cxMax = -1e9;
+        MEMBERS.forEach(function (m) {
+          var c0 = chars[m.id];
+          if (!c0 || c0.room !== 'living') return;
+          cxMin = Math.min(cxMin, c0.x);
+          cxMax = Math.max(cxMax, c0.x);
+        });
+        goal.tx = (cxMax > cxMin) ? clamp((cxMin + cxMax) / 2, -1.2, 1.2) : -0.2;
         goal.ty = 0.86;
         goal.tz = -0.1;
       } else {
@@ -7191,7 +7267,7 @@ body.game-on{overflow:hidden}
       var mine = chars[meId()];
       if (mine) {
         var t = walkSpot('living', s2.x, s2.z);
-        if (blocked('living', t.x, t.z, 0.2)) t = walkSpot('living', s2.x, s2.z + 0.8);
+        if (blocked('living', t.x, t.z, CH_PAD)) t = walkSpot('living', s2.x, s2.z + 0.8);
         startLeap(mine, 'living', t, 0.6, 0.32);
         lrSayFlash(mine.id);
       }
@@ -7208,7 +7284,7 @@ body.game-on{overflow:hidden}
         var r = HOUSE[want];
         var sp0 = ROOM_SPOT[m.id] || { x: 0, z: 0.4 };
         var t = walkSpot(want, r.cx + sp0.x, r.cz + sp0.z);
-        if (blocked(want, t.x, t.z, 0.2)) t = walkSpot(want, r.cx, r.cz + 0.9);
+        if (blocked(want, t.x, t.z, CH_PAD)) t = walkSpot(want, r.cx, r.cz + 0.9);
         startLeap(ch, want, t, 1.15, 0.85);
       });
       paintHouse();
@@ -7257,6 +7333,8 @@ body.game-on{overflow:hidden}
       }
     };
     api.raf = requestAnimationFrame(tick);
+    /* 검사용(주소에 ?qa=1 이 있을 때만) — 3D 씬 숫자를 밖에서 재어 볼 수 있게 */
+    try { if (/[?&]qa=1(&|$)/.test(String(location.search || ''))) window.__lr3qa = api; } catch (e) { }
     return api;
   }
 
@@ -9741,33 +9819,72 @@ body.game-on{overflow:hidden}
     render();
     toast('관리자 모드를 나왔어요');
   }
-  /* 🎮 코아 아케이드 하루 판수 — 사람마다 따로 (아빠 관리자 모드) */
+  /* 🎮 하루 판수 — 사람마다 · 게임마다 따로 (아빠 관리자 모드, v1.7.26) */
+  var limitWho = '';
+  function limitWhoNow() {
+    if (limitWho && MEMBERS.some(function (m) { return m.id === limitWho; })) return limitWho;
+    return meId();
+  }
+  function limRowHtml(who, gid, emoji, name) {
+    var n = gid ? gameLimitFor(who, gid) : gameLimitOf(who);
+    var own = gid ? gameOverrideOf(gid, who) !== null : false;
+    var minus = gid
+      ? '<button class="lim-btn" type="button" data-act="limit:gminus" data-id="' + who + '" data-game="' + gid + '"'
+        + ' aria-label="' + esc(name) + ' 판수 줄이기">−</button>'
+      : '<button class="lim-btn" type="button" data-act="limit:minus" data-id="' + who + '"'
+        + ' aria-label="' + esc(name) + ' 판수 줄이기">−</button>';
+    var plus = gid
+      ? '<button class="lim-btn" type="button" data-act="limit:gplus" data-id="' + who + '" data-game="' + gid + '"'
+        + ' aria-label="' + esc(name) + ' 판수 늘리기">＋</button>'
+      : '<button class="lim-btn" type="button" data-act="limit:plus" data-id="' + who + '"'
+        + ' aria-label="' + esc(name) + ' 판수 늘리기">＋</button>';
+    return '<div class="lim-row' + (own ? ' is-own' : '') + '" data-row="' + who + ':' + (gid || '') + '">'
+      + '<span class="lim-ic" aria-hidden="true">' + emoji + '</span>'
+      + '<span class="n">' + esc(name) + '</span>'
+      + minus
+      + '<b class="lim-v" data-id="' + who + '" data-game="' + (gid || '') + '">' + (n ? n : '무제한') + '</b>'
+      + plus
+      + '</div>';
+  }
   function limitsBlockHtml() {
-    var rows = MEMBERS.map(function (m) {
-      var n = gameLimitOf(m.id);
-      return '<div class="lim-row">'
-        + '<span class="avatar sm">' + m.emoji + '</span>'
-        + '<span class="n">' + esc(nickOf(m.id)) + '</span>'
-        + '<button class="lim-btn" type="button" data-act="limit:minus" data-id="' + m.id + '" aria-label="' + esc(nickOf(m.id)) + ' 판수 줄이기">−</button>'
-        + '<b class="lim-v" data-id="' + m.id + '">' + (n ? n : '무제한') + '</b>'
-        + '<button class="lim-btn" type="button" data-act="limit:plus" data-id="' + m.id + '" aria-label="' + esc(nickOf(m.id)) + ' 판수 늘리기">＋</button>'
-        + '</div>';
+    var who = limitWhoNow();
+    var tabs = MEMBERS.map(function (m) {
+      return '<button type="button" class="lim-tab' + (m.id === who ? ' on' : '') + '" data-act="limit:who" data-id="' + m.id + '"'
+        + ' aria-pressed="' + (m.id === who ? 'true' : 'false') + '">'
+        + '<span class="lf" aria-hidden="true">' + m.emoji + '</span>' + esc(nickOf(m.id)) + '</button>';
     }).join('');
-    return '<div class="set-block">'
-      + '<div class="set-block-head"><span class="em">🎮</span><div><b>코아 아케이드 하루 판수</b><small>사람마다 따로 정해요</small></div>'
+    var rows = limRowHtml(who, '', '🎮', '모든 게임')
+      + ROOMS.play.games.map(function (gid) {
+        var g = GAMES[gid];
+        var em = g.img ? '<img src="' + g.img + '" alt="">' : (g.emoji || '🎮');
+        return limRowHtml(who, gid, em, g.name);
+      }).join('');
+    return '<div class="set-block" id="limitBlock">'
+      + '<div class="set-block-head"><span class="em">🎮</span><div><b>하루 판수 · 게임마다</b><small>누구든 · 어떤 게임이든 따로 정해요</small></div>'
       + '<span class="sync-pill ok">가족 함께</span></div>'
+      + '<div class="lim-tabs" role="group" aria-label="누구 판수를 바꿀까요">' + tabs + '</div>'
       + '<div class="lim-rows">' + rows + '</div>'
-      + '<p class="hint" style="margin-top:8px"><b>무제한</b>은 게임이 허용하는 하루 20판이에요. 정한 판수는 <b>모든 가족 폰</b>에 함께 보이고, 게임을 열 때 그 사람 판수로 시작해요.</p>'
-      + '<div class="modal-actions" style="margin-top:9px"><button class="btn ghost sm" type="button" data-act="limit:default">모두 3판으로</button></div>'
+      + '<p class="hint" style="margin-top:8px"><b>모든 게임</b>은 그 사람의 기본 판수예요. 게임 이름 줄에서 따로 정하면 그 게임만 다른 판수로 놀아요. '
+      + '<b>무제한</b>은 게임이 허용하는 하루 20판이고, 정한 판수는 <b>모든 가족 폰</b>에 함께 보여요.</p>'
+      + '<div class="modal-actions" style="margin-top:9px">'
+      + '<button class="btn ghost sm" type="button" data-act="limit:kids">솜이·쭈니 2판으로</button>'
+      + '<button class="btn ghost sm" type="button" data-act="limit:default">모두 3판으로</button></div>'
       + '</div>';
   }
   function paintLimits() {
-    MEMBERS.forEach(function (m) {
-      var el = document.querySelector('.lim-v[data-id="' + m.id + '"]');
-      if (!el) return;
-      var n = gameLimitOf(m.id);
+    Array.prototype.forEach.call(document.querySelectorAll('.lim-v'), function (el) {
+      var id = el.getAttribute('data-id') || '';
+      var gid = el.getAttribute('data-game') || '';
+      var n = gid ? gameLimitFor(id, gid) : gameLimitOf(id);
       el.textContent = n ? String(n) : '무제한';
+      var row = el.parentNode;
+      if (row && gid) row.classList.toggle('is-own', gameOverrideOf(gid, id) !== null);
     });
+  }
+  function repaintLimitBlock() {
+    var box = document.getElementById('limitBlock');
+    if (!box) return;
+    box.outerHTML = limitsBlockHtml();
   }
   function adminBadgeHtml() {
     if (!isAdmin()) return '';
@@ -9983,7 +10100,42 @@ body.game-on{overflow:hidden}
     return Math.min(LIMIT_MAX, n);
   }
   function limitPass(id) { var n = gameLimitOf(id); return n ? n : LIMIT_MAX; }   /* 게임에서 쓸 하루 판수 */
+  function limitPassFor(id, gid) { var n = gameLimitFor(id, gid); return n ? n : LIMIT_MAX; }
   function limitLabel(id) { var n = gameLimitOf(id); return n ? n + '판' : '무제한'; }
+  /* ---- 게임마다 따로 정하는 판수 (v1.7.26) ----
+     state.gameLimitGames = { brick: { somi: 2 }, ... } 처럼 게임×사람으로 덮어써요.
+     정한 값이 없으면 그 사람의 '모든 게임' 판수를 그대로 써요. */
+  function gameOverrideOf(gid, id) {
+    var g = state.gameLimitGames && state.gameLimitGames[gid];
+    if (!g || typeof g !== 'object') return null;
+    var raw = g[id];
+    if (raw === 0) return 0;
+    var n = Math.round(Number(raw));
+    if (!isFinite(n) || n < 1) return null;
+    return Math.min(LIMIT_MAX, n);
+  }
+  function gameLimitFor(id, gid) {
+    var o = gameOverrideOf(gid, id);
+    return o === null ? gameLimitOf(id) : o;
+  }
+  function gameLimitLabelFor(id, gid) { var n = gameLimitFor(id, gid); return n ? n + '판' : '무제한'; }
+  function setGameLimitFor(id, gid, n) {
+    if (!MEMBERS.some(function (m) { return m.id === id; })) return;
+    if (!GAMES[gid]) return;
+    var v = Math.max(0, Math.min(LIMIT_MAX, Math.round(Number(n) || 0)));
+    if (!state.gameLimitGames || typeof state.gameLimitGames !== 'object') state.gameLimitGames = {};
+    if (v === gameLimitOf(id)) {
+      /* 사람 판수와 같으면 덮어쓴 값을 지워요 (깔끔하게) */
+      if (state.gameLimitGames[gid]) delete state.gameLimitGames[gid][id];
+      if (state.gameLimitGames[gid] && !Object.keys(state.gameLimitGames[gid]).length) delete state.gameLimitGames[gid];
+    } else {
+      if (!state.gameLimitGames[gid] || typeof state.gameLimitGames[gid] !== 'object') state.gameLimitGames[gid] = {};
+      state.gameLimitGames[gid][id] = v;
+    }
+    state.gameLimitsAt = Date.now();          /* /hub/gameLimits 로 함께 올라가요 */
+    persist();
+    screenDirty = true;
+  }
   function setGameLimit(id, n) {
     if (!MEMBERS.some(function (m) { return m.id === id; })) return;
     var v = Math.max(0, Math.min(LIMIT_MAX, Math.round(Number(n) || 0)));
@@ -9996,6 +10148,20 @@ body.game-on{overflow:hidden}
   function limitsForHub() {
     var out = { at: state.gameLimitsAt || Date.now() };
     MEMBERS.forEach(function (m) { out[m.id] = gameLimitOf(m.id); });
+    /* 게임마다 따로 정한 값이 있으면 함께 보내요 */
+    var games = {};
+    Object.keys(state.gameLimitGames || {}).forEach(function (gid) {
+      if (!GAMES[gid]) return;
+      var row = state.gameLimitGames[gid];
+      if (!row || typeof row !== 'object') return;
+      var one = {};
+      MEMBERS.forEach(function (m) {
+        var o = gameOverrideOf(gid, m.id);
+        if (o !== null) one[m.id] = o;
+      });
+      if (Object.keys(one).length) games[gid] = one;
+    });
+    if (Object.keys(games).length) out.games = games;
     return out;
   }
   function applyGameLimits(obj) {
@@ -10014,6 +10180,25 @@ body.game-on{overflow:hidden}
     });
     if (!any) return false;
     state.gameLimits = next;
+    /* 게임마다 따로 정한 값도 함께 받아요 */
+    var gnext = null;
+    if (obj.games && typeof obj.games === 'object') {
+      gnext = {};
+      Object.keys(obj.games).forEach(function (gid) {
+        if (!GAMES[gid]) return;
+        var row = obj.games[gid];
+        if (!row || typeof row !== 'object') return;
+        var one = {};
+        MEMBERS.forEach(function (m) {
+          if (row[m.id] === undefined) return;
+          var n2 = Math.round(Number(row[m.id]));
+          if (!isFinite(n2) || n2 < 0) return;
+          one[m.id] = Math.min(LIMIT_MAX, n2);
+        });
+        if (Object.keys(one).length) gnext[gid] = one;
+      });
+    }
+    state.gameLimitGames = gnext;
     state.gameLimitsAt = at || Date.now();
     return true;
   }
@@ -10266,6 +10451,7 @@ body.game-on{overflow:hidden}
         + gameFaceHtml(g)
         + '<span class="gt-body"><b>' + esc(g.name) + '</b><small>' + esc(g.desc) + '</small>'
         + (best ? '<span class="gt-best">' + (key === 'quiz' ? '지금까지 ' + best + '문제 정답' : '최고 ' + best.toLocaleString('ko-KR') + '점') + '</span>' : '')
+        + (g.room === 'play' ? '<span class="gt-lim">하루 ' + gameLimitLabelFor(who, key) + '</span>' : '')
         + '</span><span class="gt-go" aria-hidden="true">›</span></button>';
     }).join('');
     var note = isLearn
@@ -10313,7 +10499,7 @@ body.game-on{overflow:hidden}
     gameRoom.kid = who;
     gameRoom.sig = '';
     var q = ['player=' + encodeURIComponent(memberById(who).name), 'lock=1', 'nick=' + encodeURIComponent(nickOf(who)),
-      'limit=' + limitPass(who)];
+      'limit=' + limitPassFor(who, game)];
     if (KID_LEVEL[who]) q.push('age=' + KID_LEVEL[who].age);   /* 아이 나이에 맞춰 난이도 */
     if (g.q) q.push(g.q);
     var title = document.getElementById('grTitle');
@@ -11739,9 +11925,42 @@ body.game-on{overflow:hidden}
       setGameLimit(id, Math.max(0, gameLimitOf(id) - 1));
       paintLimits();
     },
+    /* 게임 하나만 따로 (v1.7.26) */
+    'limit:gplus': function (el) {
+      var id = el.getAttribute('data-id') || '';
+      var gid = el.getAttribute('data-game') || '';
+      if (!GAMES[gid]) return;
+      setGameLimitFor(id, gid, Math.min(LIMIT_MAX, gameLimitFor(id, gid) + 1));
+      paintLimits();
+    },
+    'limit:gminus': function (el) {
+      var id = el.getAttribute('data-id') || '';
+      var gid = el.getAttribute('data-game') || '';
+      if (!GAMES[gid]) return;
+      setGameLimitFor(id, gid, Math.max(0, gameLimitFor(id, gid) - 1));
+      paintLimits();
+    },
+    'limit:who': function (el) {
+      limitWho = el.getAttribute('data-id') || '';
+      repaintLimitBlock();
+    },
+    'limit:kids': function () {
+      /* 아이들 게임별로 따로 정해 둔 값은 지우고, 아이들 기본 판수만 2판으로 */
+      ['somi', 'jjuni'].forEach(function (id) {
+        ROOMS.play.games.forEach(function (gid) {
+          if (state.gameLimitGames && state.gameLimitGames[gid]) delete state.gameLimitGames[gid][id];
+        });
+      });
+      ['somi', 'jjuni'].forEach(function (id) { setGameLimit(id, 2); });
+      repaintLimitBlock();
+      toast('솜이·쭈니는 하루 2판이에요 🎮');
+    },
     'limit:default': function () {
       MEMBERS.forEach(function (m) { setGameLimit(m.id, 3); });
-      paintLimits();
+      state.gameLimitGames = null;
+      state.gameLimitsAt = Date.now();
+      persist();
+      repaintLimitBlock();
       toast('모두 하루 3판으로 맞췄어요 🎮');
     },
     'admin:exit': function () { adminExit(); },

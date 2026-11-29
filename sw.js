@@ -2,7 +2,7 @@
    - 네트워크 우선(pass-through): 항상 최신 index.html을 받아오고,
      인터넷이 끊겼을 때만 마지막으로 받아 둔 사본을 보여줘요.
    - Chrome의 "설치" 버튼은 fetch 핸들러가 있는 서비스 워커가 있어야 떠요. */
-const CACHE = 'somjjuni-v20';  /* 1.7.23 — 🗣️ 폰 앱(APK)에서 발음을 폰의 글자 읽어주기(TTS)로 직접 재생 · 설정에 음성 합성(TTS) 설정 열기 버튼 */
+const CACHE = 'somjjuni-v21';  /* 1.7.24 — 학습 언어 칩 일곱 개를 한 줄로(줄바꿈 0) · 일본어·중국어·독일어 문제에 실제 낱말+읽기 크게 표시 */
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

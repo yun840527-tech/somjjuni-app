@@ -769,7 +769,7 @@ b { font-family: var(--font-cute); font-weight: 400; }
   min-height: 66px;
 }
 .quiz-prompt .q-emoji { font-size: 40px; vertical-align: middle; margin-right: 6px; }
-.quiz-prompt .q-en { color: #35596e; }
+.quiz-prompt .q-en { color: #35596e; font-size: 1.18em; word-break: break-word; }   /* v1.7.24 — 실제 낱말을 조금 더 크게 */
 .quiz-prompt .q-small { display: block; font-family: var(--font-body); font-size: 13px; color: var(--ink-soft); margin-top: 4px; }
 
 .speak-btn {
@@ -1211,39 +1211,53 @@ b { font-family: var(--font-cute); font-weight: 400; }
 }
 .tab-ico { font-size: clamp(12px, 3.2vw, 15px); }
 
-/* ---------- 학습 언어 칩 (영어·일본어·중국어·독일어·한국어·수학) ---------- */
+/* ---------- 학습 언어 칩 (섞어서·영어·일본어·중국어·독일어·한국어·수학) ----------
+   v1.7.24 — 360px 화면에서도 일곱 칩이 '한 줄'에 서도록 컴팩트하게.
+   · 줄바꿈 금지(nowrap) + 칩 폭을 줄여 한 줄에 맞추고, 아주 좁은 화면(≤320px)에서만
+     가로로 살짝 밀리며 스크롤돼요(스크롤바는 숨김 · 선택한 칩은 자동으로 보이게). */
 .cat-bar {
   flex: none;
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: 3px;
-  padding: 1px;
+  gap: 1.5px;
+  padding: 1px 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;      /* Firefox */
+  -ms-overflow-style: none;   /* 구형 Edge */
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
 }
+.cat-bar::-webkit-scrollbar { display: none; width: 0; height: 0; }
 .cat-chip {
+  flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
-  gap: 2px;
-  padding: 4px 6px;
+  gap: 1px;
+  padding: 5px 4px;
   border-radius: 999px;
   font-family: var(--font-cute);
-  font-size: clamp(10px, 2.5vw, 11.5px);
+  font-size: clamp(9.5px, 2.55vw, 11px);
+  line-height: 1.15;
   letter-spacing: -.3px;
   color: var(--ink-soft);
   background: rgba(255, 255, 255, .8);
   box-shadow: inset 0 0 0 1.2px rgba(216, 190, 155, .7), var(--shadow-sm);
   transition: background .16s, color .16s, box-shadow .16s, transform .1s;
   white-space: nowrap;
+  scroll-snap-align: center;
 }
-.cat-chip span { font-size: 1.08em; line-height: 1; }
+.cat-chip span { font-size: .95em; line-height: 1; }
 .cat-chip:active { transform: translateY(1px); }
 .cat-chip.is-on {
   color: #fff;
   background: linear-gradient(180deg, #6ecf9b, #46b37c);
   box-shadow: inset 0 0 0 1.2px #3d9c6b, 0 2px 6px rgba(60, 150, 100, .28);
 }
-.cat-bar-quiz { justify-content: center; margin: 2px 0 0; }
-.cat-bar-quiz .cat-chip { padding: 4px 7px; }
+.cat-bar-quiz { justify-content: flex-start; justify-content: safe center; margin: 2px 0 0; }
+.cat-bar-quiz .cat-chip { padding: 5px 4px; }
 
 /* ---------- 퀴즈 레인 ---------- */
 .hud-hearts .hud-value {
@@ -1407,7 +1421,7 @@ b { font-family: var(--font-cute); font-weight: 400; }
 
 /* ---------- 다국어 문제·카드 표기 ---------- */
 .quiz-prompt .q-ko { color: #7a4a2c; }
-.quiz-prompt .q-read { display: block; font-family: var(--font-body); font-size: 15px; color: var(--ink-soft); margin-top: 2px; }
+.quiz-prompt .q-read { display: block; font-family: var(--font-body); font-size: 16px; color: var(--ink-soft); margin-top: 2px; }
 .quiz-badge.lang-ja { color: #8a4a52; background: #fdeef0; box-shadow: inset 0 0 0 1px #f6d6dc; }
 .quiz-badge.lang-zh { color: #8a5a2c; background: #fff2e4; box-shadow: inset 0 0 0 1px #f6dcbc; }
 .quiz-badge.lang-de { color: #55603a; background: #f1f6e6; box-shadow: inset 0 0 0 1px #dde8c8; }

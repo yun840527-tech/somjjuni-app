@@ -1443,7 +1443,7 @@
     },
     speech: {
       supported: Speech.supported,
-      speak: (t) => Speech.speak(t),
+      speak: (t, lang) => Speech.speak(t, lang),   /* v1.7.24 — 언어 코드도 넘길 수 있게 */
       cancel: () => Speech.cancel(),
       debug: () => Speech._debug(),
     },

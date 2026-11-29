@@ -10345,7 +10345,7 @@ body.game-on{overflow:hidden}
       if (!gameRoom.open) return;
       var s = readFrameStats();
       if (!s) return;
-      var sig = [s.app, s.player, JSON.stringify(s.today || ''), JSON.stringify(s.todaySummary || ''), JSON.stringify(s.totals || ''), JSON.stringify(s.rankings || '')].join('|');
+      var sig = [s.app, s.player, JSON.stringify(s.today || ''), JSON.stringify(s.todaySummary || ''), JSON.stringify(s.totals || ''), JSON.stringify(s.rankings || ''), JSON.stringify(s.wrongBank || '')].join('|');
       if (sig === gameRoom.sig) return;
       gameRoom.sig = sig;
       ingestGameStats(s);

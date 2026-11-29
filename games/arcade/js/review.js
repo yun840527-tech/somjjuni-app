@@ -152,11 +152,11 @@
 
   function badgeFor(q) {
     if (!q) return { text: '영어', cls: '' };
-    if (q.kind === 'ma') return { text: '🔢 수학', cls: ' math' };
+    if (q.kind === 'ma') return { text: '수학', cls: ' math' };
     var m = null;
     try { m = window.CoaLang ? CoaLang.langMeta(q.kind) : null; } catch (e) { m = null; }
-    if (!m) return { text: q.src === 'match' ? '🃏 짝 맞추기' : '영어', cls: '' };
-    return { text: m.flag + ' ' + m.name, cls: ' lang-' + (q.kind || 'en') };
+    if (!m) return { text: q.src === 'match' ? '짝 맞추기' : '영어', cls: '' };
+    return { text: m.name, cls: ' lang-' + (q.kind || 'en') };
   }
 
   function renderQuestion() {

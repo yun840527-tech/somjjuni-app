@@ -90,7 +90,7 @@
       b.type = 'button';
       b.className = 'cat-chip';
       b.dataset.lang = c.code;
-      b.innerHTML = '<span aria-hidden="true">' + c.flag + '</span>' + c.name;
+      b.textContent = c.name;
       b.addEventListener('click', function () {
         if (window.Sfx) Sfx.tap();
         setLang(c.code);
@@ -116,14 +116,14 @@
     paintCats();
     var m = meta();
     if (elHint && G.phase === 'idle') {
-      elHint.textContent = m.flag + ' ' + m.name + ' 낱말이 내려와요 · 아래에서 뜻을 골라요';
+      elHint.textContent = m.name + ' 낱말이 내려와요 · 아래에서 뜻을 골라요';
     }
     if (G.phase === 'playing') {
       nextQuestion();
-      if (window.Toast) Toast(m.flag + ' ' + m.name + ' 문제로 바꿨어요');
+      if (window.Toast) Toast(m.name + ' 문제로 바꿨어요');
     } else {
       previewIdle();
-      if (window.Toast) Toast(m.flag + ' ' + m.name + '로 놀아요');
+      if (window.Toast) Toast(m.name + '로 놀아요');
     }
     return true;
   }
@@ -212,7 +212,7 @@
     if (n) n.textContent = left > 0 ? ('오늘 남은 횟수 ' + left + '회') : '오늘 횟수를 다 썼어요 · 문제를 풀면 +1회';
     if (elHint && G.phase === 'idle') {
       var m = meta();
-      elHint.textContent = m.flag + ' ' + m.name + ' 낱말이 내려와요 · 아래에서 뜻을 골라요';
+      elHint.textContent = m.name + ' 낱말이 내려와요 · 아래에서 뜻을 골라요';
     }
     if (elBest) elBest.textContent = (window.Store ? (Store.best('rain') || 0) : 0).toLocaleString('ko-KR');
   }

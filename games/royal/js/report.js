@@ -116,7 +116,7 @@
   /** 오늘 푼 외국어(일·중·독·한) — 없으면 아무것도 그리지 않는다 */
   function langNote(quiz) {
     var langs = (quiz && quiz.langs) || {};
-    var names = { ja: '🇯🇵 일본어', zh: '🇨🇳 중국어', de: '🇩🇪 독일어', ko: '🇰🇷 한국어' };
+    var names = { ja: '일본어', zh: '중국어', de: '독일어', ko: '한국어' };
     var parts = [];
     Object.keys(names).forEach(function (code) {
       var v = langs[code];

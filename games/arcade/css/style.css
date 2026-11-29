@@ -1148,3 +1148,45 @@ b { font-family: var(--font-cute); font-weight: 400; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* ============================================================
+   📚 코아 스터디 전용 모드 (v1.7.21)
+   가족 앱의 코아 스터디는 ?study=1&quiz=1 · ?study=1&game=matching 으로 열려요.
+   아케이드 탭(과일 합치기·퍼즐 블라스트)과 🍉 브랜드를 감추고
+   학습 화면만 깔끔하게 한 화면으로 보여 줍니다.
+   ============================================================ */
+.app.is-study .tabs { display: none; }
+.app.is-study[data-study="quiz"] .stat-row,
+.app.is-study[data-study="quiz"] .stage { display: none; }
+/* 퀴즈는 시트가 아니라 상단 📚 코아 스터디 바 아래를 채우는 학습 화면으로 */
+.app.is-study[data-study="quiz"] .sheet {
+  position: relative;
+  inset: auto;
+  z-index: 1;
+  flex: 1 1 auto;
+  min-height: 0;
+  align-items: flex-start;
+  justify-content: stretch;
+}
+.app.is-study[data-study="quiz"] .sheet[hidden] { display: none; }
+.app.is-study[data-study="quiz"] .sheet-backdrop { display: none; }
+.app.is-study[data-study="quiz"] .sheet-panel {
+  width: 100%;
+  max-width: none;
+  max-height: 100%;
+  height: auto;
+  margin: 0;
+  overflow: auto;
+  border-radius: 22px;
+  box-shadow: var(--shadow-md), inset 0 0 0 1px rgba(215, 190, 155, .45);
+  animation: none;
+  padding: 14px 14px max(14px, calc(10px + var(--safe-bottom)));
+  background: linear-gradient(180deg, #fffdf8, #fff7ea);
+}
+.app.is-study[data-study="quiz"] .close-btn { display: none; }
+.quiz-speech-note {
+  margin: 6px 2px 0;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--ink-faint);
+}

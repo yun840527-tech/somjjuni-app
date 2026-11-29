@@ -12,6 +12,10 @@
   var toastTimer = null;
   var lastEntry = { watermelon: null, match: null, puzzle: null };
   var rankGame = 'watermelon';
+  /* 코아 스터디 전용 모드 — 가족 앱의 코아 스터디는 games/arcade/index.html?study=1&quiz=1
+     (영어·수학 문제) 또는 ?study=1&game=matching (영단어 짝 맞추기) 으로 열렸어요.
+     예전에는 늘 과일 합치기 탭이 먼저 떠서 학습방이 따로 열리지 않았어요 → v1.7.21 에서 분리. */
+  var studyMode = '';
 
   function $(id) { return document.getElementById(id); }
   function clamp(n, a, b) { return Math.max(a, Math.min(b, n)); }
@@ -274,6 +278,57 @@
   }
   App.requestStart = requestStart;
 
+  /* ---------------- 코아 스터디 전용 모드 ---------------- */
+  var STUDY_NAME = { quiz: '영어·수학 문제', matching: '영단어 짝 맞추기' };
+
+  /* 주소에 study=1 · quiz=1 · game=matching 이 있으면 '퀴즈' · '짝 맞추기'를 돌려줘요 */
+  function readStudyMode() {
+    var search = '';
+    try { search = String(window.location.search || ''); } catch (e) { return ''; }
+    if (!search || search.length < 2) return '';
+    var qs;
+    try { qs = new URLSearchParams(search); } catch (e) { return ''; }
+    var flag = qs.get('study');
+    if (flag === '0' || flag === 'false') return '';
+    if (qs.get('quiz') === '1') return 'quiz';
+    if (qs.get('game') === 'matching' || qs.get('game') === 'match') return 'matching';
+    if (flag === 'matching' || flag === 'match') return 'matching';
+    if (flag === 'quiz' || flag === '1') return 'quiz';
+    return '';
+  }
+
+  /* 아케이드 탭·과일 합치기 화면을 감추고 학습 화면만 보여요 */
+  function applyStudyMode(game) {
+    studyMode = (game === 'matching') ? 'matching' : 'quiz';
+    try {
+      var app = $('app') || document.querySelector('.app');
+      if (app) {
+        app.classList.add('is-study');
+        app.setAttribute('data-study', studyMode);
+      }
+      document.documentElement.classList.add('is-study');
+      document.body.classList.add('is-study');
+      var mark = document.querySelector('.brand-mark');
+      var btxt = document.querySelector('.brand-text');
+      if (mark) mark.textContent = '📚';
+      if (btxt) btxt.textContent = '코아 스터디';
+      document.title = '코아 스터디 · ' + STUDY_NAME[studyMode];
+      var desc = document.querySelector('meta[name="description"]');
+      if (desc) desc.setAttribute('content', '코아 스터디 — ' + STUDY_NAME[studyMode] + ' · 영어·수학을 놀면서 익히는 우리 아이 학습방');
+      var tabs = document.querySelector('.tabs');
+      if (tabs) tabs.setAttribute('aria-hidden', 'true');
+      if (studyMode === 'quiz') {
+        var qh = $('quizTitle');
+        if (qh) qh.textContent = '📖 영어·수학 문제';
+        var sub = document.querySelector('#quizSheet .sheet-sub');
+        if (sub) sub.textContent = '영어·수학 5문제 · 맞히면 다음 문제로 넘어가요';
+        var done = $('quizDoneBtn');
+        if (done) done.textContent = '한 번 더 풀기';
+      }
+    } catch (e) { /* noop */ }
+  }
+  App.studyMode = function () { return studyMode; };
+
   function showLimit() {
     var s = $('limitSheet');
     if (!s) return;
@@ -530,7 +585,12 @@
       adminPinChangeBtn: openPinChange,
       limitQuizBtn: function () { hideSheet('limitSheet'); if (window.Quiz) Quiz.open(); },
       limitAdminBtn: function () { hideSheet('limitSheet'); openAdmin(); },
-      quizDoneBtn: function () { if (window.Quiz) Quiz.close(); refresh(); }
+      quizDoneBtn: function () {
+        if (window.Quiz) Quiz.close();
+        refresh();
+        /* 코아 스터디에서는 화면을 닫지 않고 다음 5문제를 바로 이어서 내요 */
+        if (studyMode === 'quiz') setTimeout(function () { if (window.Quiz) Quiz.open(); }, 120);
+      }
     };
     Object.keys(map).forEach(function (id) {
       var el = $(id);
@@ -621,8 +681,11 @@
     if (window.Report) Report.init();
     wire();
     renderPlayers();
-    switchTab('watermelon', true);
+    var study = readStudyMode();
+    if (study) applyStudyMode(study);
+    switchTab(study === 'matching' ? 'matching' : 'watermelon', true);
     refresh();
+    if (study === 'quiz' && window.Quiz) Quiz.open();
   }
 
   window.App = App;

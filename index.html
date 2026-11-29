@@ -1611,12 +1611,12 @@ body.theme-dark .nick-edit{background:var(--btn-bg);color:var(--ink-2)}
   .lr3-btn span{font-size:11px}
 }
 /* --- 방 고르기 알약 (집 전체 보기 · 방 안 공통) --- */
-.lr-rooms{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:0 0 9px}
+.lr-rooms{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin:0 0 9px}
 .lr-room{
   display:flex;align-items:center;justify-content:center;flex-wrap:nowrap;gap:3px;min-width:0;
-  padding:7px 4px 8px;border:1.3px solid rgba(255,255,255,.95);border-radius:13px;
+  padding:9px 6px 10px;border:1.3px solid rgba(255,255,255,.95);border-radius:13px;
   background:rgba(255,253,248,.9);color:#7A5A44;
-  font-size:11px;font-weight:900;letter-spacing:-.5px;line-height:1;white-space:nowrap;
+  font-size:12px;font-weight:900;letter-spacing:-.5px;line-height:1;white-space:nowrap;
   box-shadow:0 5px 12px -10px rgba(120,86,60,1),0 1px 0 rgba(255,255,255,.9) inset;
   transition:transform .12s ease,background .12s ease,box-shadow .12s ease;
 }
@@ -1694,7 +1694,7 @@ body.theme-dark .nick-edit{background:var(--btn-bg);color:var(--ink-2)}
   display:grid;place-items:center;box-shadow:0 4px 10px -8px rgba(120,86,60,1);
 }
 .rb-x:active{transform:scale(.92)}
-.roombig .lr-rooms{margin:0;grid-template-columns:repeat(3,1fr);gap:5px}
+.roombig .lr-rooms{margin:0;grid-template-columns:repeat(2,1fr);gap:7px}
 .roombig .lr-room{font-size:10.5px;padding:6px 3px 7px;gap:2px}
 .roombig .lr-room .rp-c{flex:0 0 auto}
 .rb-scene{flex:1;min-height:0;aspect-ratio:auto!important;border-radius:18px}
@@ -1745,6 +1745,20 @@ body.theme-dark .nick-edit{background:var(--btn-bg);color:var(--ink-2)}
   box-shadow:0 4px 10px -9px rgba(120,86,60,1);
 }
 .qs-edit:active{transform:scale(.94)}
+.qs-edit.locked{color:#B9A796;background:rgba(255,255,255,.7)}
+/* 접기/펼치기 — 누구나 (v1.7.15) */
+.qs-fold{
+  margin-left:6px;display:inline-flex;align-items:center;gap:3px;
+  padding:4px 9px 5px;border-radius:999px;border:1.2px solid var(--line);
+  background:rgba(255,255,255,.9);color:#8A7462;font-size:10.5px;font-weight:900;letter-spacing:-.3px;
+  box-shadow:0 4px 10px -9px rgba(120,86,60,1);
+}
+.qs-fold:active{transform:scale(.94)}
+.quick-shop.closed .qs-body{display:none}
+.quick-shop.closed .qs-edit{display:none}
+.quick-shop.closed .qs-head small{display:none}
+.quick-shop.closed{padding-top:9px;padding-bottom:9px}
+.quick-shop.closed .qs-head{margin-bottom:0;min-height:24px}
 .qedit-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .chip.qedit{display:inline-flex;align-items:center;gap:5px;padding:6px 7px 6px 11px;font-size:12.5px;font-weight:800}
 .chip.qedit b{font-size:13px;font-weight:400}
@@ -1756,9 +1770,19 @@ body.theme-dark .nick-edit{background:var(--btn-bg);color:var(--ink-2)}
 .qedit-empty{font-size:12px;color:var(--ink-3);font-weight:700}
 .modal-card form[data-form="quick:add"]{margin-top:13px}
 .qedit-add{display:flex;gap:7px;align-items:stretch}
-.qedit-add .qe-emoji{width:56px;flex:0 0 56px;text-align:center;padding-left:6px;padding-right:6px;font-size:17px}
+/* 이모지 칸 — input 이 아니라 button 이라 커서·키보드가 뜨지 않아요 */
+.qedit-add .qe-pick{
+  width:52px;flex:0 0 52px;border-radius:var(--r-sm);border:1.5px solid var(--line);
+  background:var(--card-2);font-size:23px;line-height:1;display:grid;place-items:center;
+  box-shadow:0 1px 0 rgba(255,255,255,.9) inset;
+}
+.qedit-add .qe-pick:active{transform:scale(.94)}
 .qedit-add .input{flex:1;min-width:0}
 .qedit-add .btn{flex:0 0 auto}
+.qe-palette{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin-top:9px;padding:9px;border-radius:var(--r-sm);background:var(--line-2)}
+.qe-palette[hidden]{display:none}
+.qe-e{aspect-ratio:1;border-radius:9px;border:1.2px solid transparent;background:rgba(255,255,255,.92);font-size:17px;line-height:1;display:grid;place-items:center}
+.qe-e:active{transform:scale(.92)}
 .wish-meta .w-added{color:#B07A46;font-weight:900}
 .icon-mini.del.lock{opacity:.5;font-size:10px}
 /* --- ↩ 가족톡 답장 · 이모지 공지 시트 (v1.7.13) --- */
@@ -1830,6 +1854,10 @@ body.theme-dark .nick-edit{background:var(--btn-bg);color:var(--ink-2)}
 .rt-txt small{font-size:11.5px;color:var(--ink-3);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* 놀이방/학습방 창 */
+.game-me{display:flex;align-items:center;gap:8px;margin:2px 0 14px;padding:10px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--line-2);font-weight:800;font-size:14px;color:var(--ink-2)}
+.game-me .gm-face{font-size:19px;line-height:1}
+.game-me .gm-txt b{color:var(--ink);font-weight:900}
+.game-me .gm-lock{margin-left:auto;font-size:13px;opacity:.6}
 .game-kids{display:flex;gap:7px;margin:4px 0 14px;flex-wrap:wrap}
 .gk{display:inline-flex;align-items:center;gap:5px;padding:8px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--card-2);font-weight:800;font-size:13.5px;color:var(--ink-2)}
 .gk-face{font-size:16px}
@@ -1844,6 +1872,19 @@ body.theme-dark .nick-edit{background:var(--btn-bg);color:var(--ink-2)}
 .gt-best{font-size:11.5px;color:var(--accent-ink,#B84A24);font-weight:900;margin-top:3px}
 .gt-go{font-size:20px;color:var(--ink-3)}
 .game-note{display:flex;flex-direction:column;gap:4px;margin-top:14px;font-size:12px;color:var(--ink-3);font-weight:700;background:var(--line-2);border-radius:var(--r-sm);padding:11px 13px}
+/* 학습방 — 부모가 열면 솜이·쭈니 공부 현황 */
+.learn-pick{margin:2px 0 9px}
+.learn-brief{background:var(--line-2);border-radius:var(--r-sm);padding:10px 13px;margin:0 0 13px;display:flex;flex-direction:column;gap:6px}
+.learn-brief .lb-row{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;color:var(--ink-3)}
+.learn-brief .lb-row b{margin-left:auto;font-size:13px;color:var(--ink);font-weight:900}
+/* 관리자 — 사람마다 하루 판수 */
+.lim-rows{display:flex;flex-direction:column;gap:7px;margin-top:9px}
+.lim-row{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:var(--r-sm);background:var(--line-2)}
+.lim-row .n{font-size:13px;font-weight:900;color:var(--ink-2)}
+.lim-btn{width:28px;height:28px;flex:0 0 28px;border-radius:9px;border:1.3px solid var(--line);background:var(--card);font-size:15px;font-weight:900;color:var(--ink-2);display:grid;place-items:center;line-height:1}
+.lim-btn:active{transform:scale(.92)}
+.lim-row .lim-btn:first-of-type{margin-left:auto}
+.lim-v{min-width:44px;text-align:center;font-size:13px;font-weight:900;color:var(--ink)}
 
 /* 전체 화면 게임 틀 */
 .game-room{position:fixed;inset:0;z-index:55;display:flex;flex-direction:column;background:var(--bg)}
@@ -2004,7 +2045,7 @@ body.game-on{overflow:hidden}
   var APP_KEY = 'familyApp.v2';
   var WKEY = 'familyApp.weather.v2.';
   var GH_API = 'https://api.github.com';
-  var APP_VERSION = '1.7.14';
+  var APP_VERSION = '1.7.15';
   var ADMIN_KEY = 'somjjuni_admin';            /* 관리자 모드 표시 (탭 단위) */
   var LOCK_KEY = 'somjjuni_profile_locked';    /* 이 기기의 주인 (한 명) */
   var ADMIN_TAPS = 0;                          /* 앱(웹뷰)에서 숨은 관리자 입구 */
@@ -2047,15 +2088,38 @@ body.game-on{overflow:hidden}
   /* 장보기 탭 '자주 사는 식재료' 칩 — 누르면 바로 장보기에 담겨요 */
   var QUICK_SHOP_ITEMS = ['계란', '우유', '두부', '대파', '양파', '삼겹살', '김치', '감자', '당근', '식빵', '딸기', '치즈'];
 
+  /* 이름에 들어 있는 말로 어울리는 이모지를 찾아요 (앞에 있는 것이 먼저) */
   var EMOJI_MAP = [
-    [['딸기'], '🍓'], [['마라'], '🌶️'], [['삼겹살', '고기', '돼지'], '🥓'],
-    [['케이크'], '🍰'], [['초코', '초콜릿'], '🍫'], [['우유'], '🥛'],
-    [['아이스크림'], '🍦'], [['피자'], '🍕'], [['치킨'], '🍗'],
+    [['딸기'], '🍓'], [['마라'], '🌶️'], [['삼겹살', '고기', '돼지', '소고기', '불고기'], '🥓'],
+    [['케이크'], '🍰'], [['초코', '초콜릿'], '🍫'], [['우유', '밀크'], '🥛'],
+    [['아이스크림'], '🍦'], [['피자'], '🍕'], [['치킨', '닭'], '🍗'],
     [['떡볶이', '떡'], '🍡'], [['김밥'], '🍙'], [['라면'], '🍜'],
-    [['사과', '귤', '포도', '수박', '과일'], '🍎'], [['빵'], '🍞'],
-    [['쿠키', '과자'], '🍪'], [['주스', '음료'], '🧃'], [['초밥'], '🍣'],
-    [['만두'], '🥟'], [['파스타'], '🍝'], [['샐러드'], '🥗'], [['바나나'], '🍌']
+    [['사과'], '🍎'], [['귤', '오렌지'], '🍊'], [['포도'], '🍇'], [['수박'], '🍉'],
+    [['과일'], '🍎'], [['빵'], '🍞'],
+    [['쿠키', '과자'], '🍪'], [['주스'], '🧃'], [['음료'], '🧃'], [['초밥'], '🍣'],
+    [['만두'], '🥟'], [['파스타'], '🍝'], [['샐러드'], '🥗'], [['바나나'], '🍌'],
+    /* --- 장보기에서 자주 쓰는 것들 --- */
+    [['달걀', '계란', '에그'], '🥚'], [['치즈'], '🧀'], [['버터'], '🧈'],
+    [['요거트', '요구르트'], '🥣'], [['두부'], '🍲'], [['김치'], '🥬'],
+    [['휴지', '화장지', '티슈'], '🧻'], [['생수'], '💧'], [['물'], '💧'],
+    [['커피'], '☕'], [['맥주', '소주'], '🍺'], [['어묵'], '🍢'],
+    [['생선', '고등어', '연어', '참치', '멸치'], '🐟'], [['새우'], '🍤'],
+    [['양파'], '🧅'], [['대파'], '🥬'], [['쪽파'], '🥬'], [['마늘'], '🧄'],
+    [['당근'], '🥕'], [['감자'], '🥔'], [['고구마'], '🍠'], [['무'], '🥬'],
+    [['토마토'], '🍅'], [['버섯'], '🍄'], [['오이'], '🥒'], [['고추'], '🌶️'],
+    [['옥수수'], '🌽'], [['브로콜리'], '🥦'], [['양배추'], '🥬'], [['상추'], '🥬'],
+    [['시금치'], '🥬'], [['채소', '야채'], '🥬'], [['파'], '🥬'],
+    [['쌀', '현미', '잡곡'], '🍚'], [['소금'], '🧂'], [['설탕'], '🧂'],
+    [['간장', '소스', '된장', '고추장'], '🥫'], [['기름', '식용유', '참기름'], '🧴'],
+    [['꿀'], '🍯'], [['세제', '비누', '수세미'], '🧼'], [['샴푸', '린스'], '🧴'],
+    [['치약', '칫솔'], '🪥'], [['봉투', '비닐'], '🛍️'], [['건전지'], '🔋']
   ];
+  /* 자주 사는 식재료 이모지 팔레트 — 이름으로 못 찾거나 바꾸고 싶을 때 직접 골라요 */
+  var QUICK_EMOJI = ['🥚', '🥛', '🧀', '🧈', '🍞', '🥩', '🍗', '🐟', '🍤',
+    '🍎', '🍌', '🍓', '🍇', '🍊', '🍉', '🥬', '🥕', '🥔', '🧅', '🧄',
+    '🍅', '🥦', '🌽', '🍄', '🍜', '🥟', '🍚', '🧂', '🥫', '🍯',
+    '💧', '🧃', '☕', '🍪', '🍫', '🧻', '🧼', '🧴', '🛍️', '🛒'];
+  var quickPickEmoji = '';      /* 팔레트에서 직접 고른 이모지 (없으면 이름으로 자동) */
 
   // 처음 설치할 때 넣어 두던 예시(가짜) 자료 서명. 이제는 자동으로 넣지 않고
   // 관리자 모드의 '샘플 데이터 다시 넣기'에서만 쓰며, '가짜 일정 지우기'는 아래 서명과
@@ -2281,15 +2345,25 @@ body.game-on{overflow:hidden}
     else state.nicknames[id] = v;
     state.nicknamesAt = Date.now();
   }
+  /* '솜이로 / 록이님으로' — 받침에 따라 로·으로를 골라요 */
+  function roSuffix(name) {
+    var w = String(name || '').trim();
+    var c = w ? w.charCodeAt(w.length - 1) : 0;
+    return (c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28) ? '으로' : '로';
+  }
+  function withRo(name) { return String(name || '').trim() + roSuffix(name); }
   function tagLabel(t) { return TAGS[t] ? TAGS[t].label : '가족'; }
-  function emojiFor(text) {
+  function emojiMatch(text) {
     var t = String(text || '');
     for (var i = 0; i < EMOJI_MAP.length; i++) {
       var keys = EMOJI_MAP[i][0];
       for (var j = 0; j < keys.length; j++) { if (t.indexOf(keys[j]) >= 0) return EMOJI_MAP[i][1]; }
     }
-    return '🍽️';
+    return '';
   }
+  function emojiFor(text) { return emojiMatch(text) || '🍽️'; }
+  /* 장보기 — 이름으로 어울리는 이모지를 찾고, 없으면 🛒 */
+  function groceryEmoji(text) { return emojiMatch(text) || '🛒'; }
   function splitQty(text) {
     var m = String(text).match(/^(.*?)\s+(\d+\s*(?:단|개|모|팩|봉|근|kg|g|ml|L|입|장|통|마리|컵|병|캔|줄|세트))$/i);
     if (m && m[1]) return { text: m[1], qty: m[2] };
@@ -2512,6 +2586,8 @@ body.game-on{overflow:hidden}
       quickGroceriesAt: 0,
       playStats: {},
       playStatsAt: 0,
+      gameLimits: null,          /* 🎮 사람마다 하루 판수 — 아빠 관리자 모드에서 (0 = 무제한) */
+      gameLimitsAt: 0,
       weekReport: null,
       aiMenu: null,
       aiMenuAt: 0,
@@ -2682,6 +2758,8 @@ body.game-on{overflow:hidden}
     if (typeof state.quickGroceriesAt !== 'number') state.quickGroceriesAt = 0;
     if (!state.playStats || typeof state.playStats !== 'object' || Array.isArray(state.playStats)) state.playStats = {};
     if (typeof state.playStatsAt !== 'number') state.playStatsAt = 0;
+    if (state.gameLimits && (typeof state.gameLimits !== 'object' || Array.isArray(state.gameLimits))) state.gameLimits = null;
+    if (typeof state.gameLimitsAt !== 'number') state.gameLimitsAt = 0;
     if (state.weekReport && (typeof state.weekReport !== 'object' || !Array.isArray(state.weekReport.lines))) state.weekReport = null;
     if (state.aiMenu && (typeof state.aiMenu !== 'object' || !state.aiMenu.menu)) state.aiMenu = null;
     if (typeof state.aiMenuAt !== 'number') state.aiMenuAt = 0;
@@ -3595,6 +3673,7 @@ body.game-on{overflow:hidden}
       state.quickGroceriesAt = Number(r.quickGroceriesAt) || 0;
     }
     if (r.playStats && typeof r.playStats === 'object') mergePlayStats(r.playStats, r.playStatsAt);
+    if (r.gameLimits && typeof r.gameLimits === 'object') applyGameLimits(r.gameLimits);
     if (r.nicknames && typeof r.nicknames === 'object' && (Number(r.nicknamesAt) || 0) > (state.nicknamesAt || 0)) {
       state.nicknames = Object.assign({}, r.nicknames);
       state.nicknamesAt = Number(r.nicknamesAt) || Date.now();
@@ -4767,6 +4846,7 @@ body.game-on{overflow:hidden}
     s.driveScriptAt = Number(doc && doc.driveScript && doc.driveScript.at) || 0;
     s.noticeAt = Number(doc && doc.chatNotice && doc.chatNotice.pinnedAt) || 0;
     s.quickAt = Number(doc && doc.quickGroceries && doc.quickGroceries.at) || 0;
+    s.limitsAt = Number(doc && doc.gameLimits && doc.gameLimits.at) || 0;
     if (doc && doc.games && typeof doc.games === 'object') {
       Object.keys(doc.games).forEach(function (mid) {
         var g = doc.games[mid];
@@ -4785,6 +4865,7 @@ body.game-on{overflow:hidden}
           .filter(function (v) { return v && typeof v === 'object'; });
       }
     });
+    if (doc.gameLimits && typeof doc.gameLimits === 'object') r.gameLimits = doc.gameLimits;
     if (doc.nicknames && typeof doc.nicknames === 'object' && doc.nicknames.map) {
       r.nicknames = doc.nicknames.map;
       r.nicknamesAt = Number(doc.nicknames.at) || 0;
@@ -4857,6 +4938,10 @@ body.game-on{overflow:hidden}
         state.nicknamesAt = nat;
         if (hubSent) hubSent.nicknamesAt = nat;
       }
+    } else if (top === 'gameLimits') {
+      if (!data || typeof data !== 'object') return;
+      if (!applyGameLimits(data)) return;
+      if (hubSent) hubSent.limitsAt = Number(data.at) || 0;
     } else if (top === 'receipt') {
       if (!data || typeof data !== 'object') return;
       var rat = Number(data.at) || 0;
@@ -5044,6 +5129,11 @@ body.game-on{overflow:hidden}
     if ((state.quickGroceriesAt || 0) > (hubSent.quickAt || 0)) {
       patch.quickGroceries = { items: state.quickGroceries || [], at: state.quickGroceriesAt };
       next.quickAt = state.quickGroceriesAt;
+    }
+    /* 🎮 사람마다 정한 하루 판수도 가족 폰에 함께 보여요 */
+    if ((state.gameLimitsAt || 0) > (hubSent.limitsAt || 0)) {
+      patch.gameLimits = limitsForHub();
+      next.limitsAt = state.gameLimitsAt;
     }
     /* 🎮 아이들 놀이·공부 기록도 엄마·아빠 폰에서 함께 보이게 (사람별로 올려요) */
     Object.keys(state.playStats || {}).forEach(function (mid) {
@@ -5297,29 +5387,30 @@ body.game-on{overflow:hidden}
   var LR_QUICK = ['😊', '🤩', '😌', '😋', '😴', '🔥'];
   var LR3_H = { dad: 1.74, mom: 1.68, somi: 1.58, jjuni: 1.46 };
 
-  /* ---- 방 6개: 집은 가로 3칸 · 세로 2칸 ---- */
-  var HOUSE_ORDER = ['living', 'kitchen', 'somi', 'jjuni', 'master', 'veranda'];
+  /* ---- 한 칸으로 뚫린 넓은 우리집 거실 (v1.7.15) ----
+     칸막이 없이 하나로 트인 공간에 소파 자리(왼쪽)와 식탁·부엌 자리(오른쪽)를 두었어요. */
+  var HOUSE_ORDER = ['living'];
   var HOUSE = {
-    living:  { name: '거실', emoji: '🛋️', x0: -2.4, x1: 2.4, z0: 0, z1: 3.8, floor: 'wood', slot: 4 },
-    kitchen: { name: '부엌·식탁', emoji: '🍽️', x0: -7.2, x1: -2.4, z0: -3.8, z1: 0, floor: 'tile', slot: 1 },
-    somi:    { name: '솜이방', emoji: '👧🏻', x0: 2.4, x1: 7.2, z0: -3.8, z1: 0, floor: 'rose', slot: 3 },
-    jjuni:   { name: '쭈니방', emoji: '👦🏻', x0: 2.4, x1: 7.2, z0: 0, z1: 3.8, floor: 'mint', slot: 6 },
-    master:  { name: '안방', emoji: '🛏️', x0: -2.4, x1: 2.4, z0: -3.8, z1: 0, floor: 'wood2', slot: 2 },
-    veranda: { name: '베란다', emoji: '🌿', x0: -7.2, x1: -2.4, z0: 0, z1: 3.8, floor: 'deck', slot: 5 }
+    living: { name: '우리집 거실', emoji: '🛋️', x0: -5.3, x1: 5.3, z0: -2.9, z1: 2.9, floor: 'wood' }
   };
   HOUSE_ORDER.forEach(function (id) {
     var r = HOUSE[id];
     r.cx = (r.x0 + r.x1) / 2;
     r.cz = (r.z0 + r.z1) / 2;
     /* 캐릭터가 걸어 다니는 자리 (방 안쪽으로 조금 들어온 범위) */
-    r.walk = { x0: r.x0 + 0.66, x1: r.x1 - 0.66, z0: r.z0 + 0.78, z1: r.z1 - 0.56 };
+    r.walk = { x0: r.x0 + 0.7, x1: r.x1 - 0.7, z0: r.z0 + 0.8, z1: r.z1 - 0.6 };
   });
-  var ROOM_HOME = { dad: 'living', mom: 'kitchen', somi: 'somi', jjuni: 'jjuni' };
-  var ROOM_SPOT = {                              /* 방에 처음 들어왔을 때 서는 자리 */
-    dad: { x: -0.15, z: 0.5 },
-    mom: { x: 0.5, z: 0.2 },
-    somi: { x: 0.35, z: 0.62 },
-    jjuni: { x: -0.45, z: 0.8 }
+  /* 거실 안 두 자리 — 「🛋️ 소파 쪽으로 · 🍽️ 식탁 쪽으로」 */
+  var LR_SPOT = {
+    sofa: { name: '소파 쪽', emoji: '🛋️', x: -2.6, z: 1.15, fx: -2.7, fz: 0.2 },
+    dining: { name: '식탁 쪽', emoji: '🍽️', x: 3.5, z: 0.15, fx: 3.1, fz: 0.1 }
+  };
+  var ROOM_HOME = { dad: 'living', mom: 'living', somi: 'living', jjuni: 'living' };
+  var ROOM_SPOT = {                              /* 거실에 처음 섰을 때 서는 자리 */
+    dad: { x: -2.4, z: 1.0 },
+    mom: { x: 3.6, z: -0.1 },
+    somi: { x: -1.1, z: 1.95 },
+    jjuni: { x: 1.3, z: 1.6 }
   };
   var lrPos = null;                              /* 2D 위치(%) */
   var lrTimer = 0;
@@ -5504,16 +5595,7 @@ body.game-on{overflow:hidden}
   function lr2SceneInner() {
     return '<img class="lr-bg" src="living/room.webp" alt="" draggable="false">' + lrCharsHtml(true);
   }
-  /* 방 이름표 — 집 전체 보기에서 방 위에 뜨고, 톡 누르면 그 방으로 들어가요 */
-  function lrTagsHtml() {
-    return HOUSE_ORDER.map(function (id) {
-      var r = HOUSE[id], n = roomCount(id);
-      return '<button class="lr-tag' + (n ? ' has' : '') + '" type="button" data-act="lr:enter"'
-        + ' data-room="' + id + '" data-tag="' + id + '" aria-label="' + esc(r.name) + ' 들어가기">'
-        + '<span class="rt-e">' + r.emoji + '</span><span class="rt-n">' + esc(r.name) + '</span>'
-        + '<b class="rt-c">' + n + '</b></button>';
-    }).join('');
-  }
+  /* 방 이름표는 방이 하나라 없앴어요 — 위쪽 「🛋️ 우리집 거실 · 가족 4명」 칩이 그 자리예요 */
   function lr3CtrlsHtml() {
     return '<div class="lr3-ctrls" role="group" aria-label="우리집에서 놀기">'
       + '<button class="lr3-btn big" type="button" data-act="lr:myroom" aria-label="내가 있는 방 크게 보기"><span aria-hidden="true">🔎</span>크게 보기</button>'
@@ -5528,15 +5610,14 @@ body.game-on{overflow:hidden}
       + ' aria-label="가족 움직임 ' + (on ? '끄기' : '켜기') + '" aria-pressed="' + (on ? 'true' : 'false') + '">'
       + '<span class="mm-ic" aria-hidden="true">' + (on ? '🐾' : '⏸️') + '</span>움직임 <b>' + (on ? 'ON' : 'OFF') + '</b></button>';
   }
-  /* 방 고르기 알약 — 엄지로도 잘 눌리게 방 이름을 크게 */
-  function lrRoomsHtml(onRoom) {
-    return '<div class="lr-rooms" role="group" aria-label="방 고르기">'
-      + HOUSE_ORDER.map(function (id) {
-        var r = HOUSE[id], n = roomCount(id), on = onRoom === id;
-        return '<button class="lr-room' + (on ? ' on' : '') + '" type="button" data-act="lr:enter"'
-          + ' data-room="' + id + '" data-pill="' + id + '" aria-label="' + esc(r.name) + ' 크게 보기">'
-          + '<span class="rp-e">' + r.emoji + '</span><span class="rp-n">' + esc(r.name) + '</span>'
-          + (n ? '<span class="rp-c">' + n + '</span>' : '') + '</button>';
+  /* 거실 안 두 자리로 바로 가기 — 소파 쪽 / 식탁 쪽 */
+  function lrRoomsHtml() {
+    return '<div class="lr-rooms" role="group" aria-label="거실 둘러보기">'
+      + ['sofa', 'dining'].map(function (k) {
+        var s = LR_SPOT[k];
+        return '<button class="lr-room" type="button" data-act="lr:spot" data-spot="' + k + '"'
+          + ' aria-label="' + esc(s.name) + '으로 가기">'
+          + '<span class="rp-e">' + s.emoji + '</span><span class="rp-n">' + esc(s.name) + '으로</span></button>';
       }).join('')
       + '</div>';
   }
@@ -5557,13 +5638,13 @@ body.game-on{overflow:hidden}
     var list = (state.notes || []).slice().sort(function (a, b) { return (b.at || 0) - (a.at || 0); }).slice(0, NOTE_KEEP_MAX);
     return '<section class="card living-card">'
       + '<div class="living-head"><h2><span class="em">🏠</span>우리집</h2>'
-      + '<span class="side" id="houseSide">' + (three ? '6개 방 · 가족 ' + MEMBERS.length + '명' : '기분 · 할 말 · 메모') + '</span></div>'
-      + (three ? lrRoomsHtml('') : '')
+      + '<span class="side" id="houseSide">' + (three ? '🛋️ 우리집 거실 · 가족 ' + MEMBERS.length + '명' : '기분 · 할 말 · 메모') + '</span></div>'
+      + (three ? lrRoomsHtml() : '')
       + '<div class="living-scene ' + (three ? 'lr3 house' : 'lr2') + '" id="livingScene" data-mode="' + (three ? '3d' : '2d') + '" data-view="overview">'
       + (three
         ? ('<canvas class="lr3-canvas" id="lr3Canvas" role="img" aria-label="우리집 3D 화면"></canvas>'
           + '<div class="lr3-veil" aria-hidden="true"></div>'
-          + lrCharsHtml(false) + lrTagsHtml() + lr3CtrlsHtml())
+          + lrCharsHtml(false) + lr3CtrlsHtml())
         : lr2SceneInner())
       + '</div>'
       + '<p class="living-tip" id="houseTip">' + houseTipText(three) + '</p>'
@@ -5581,23 +5662,13 @@ body.game-on{overflow:hidden}
     if (!three) return '캐릭터나 이름표를 눌러 기분을 남겨 보세요';
     var md = moodOf(meId()) || {};
     var mine = md.emoji ? '지금 내 기분 <b>' + md.emoji + ' ' + esc(md.label || MOOD_MAP[md.emoji] || '') + '</b> · ' : '';
-    return mine + '방을 톡 누르면 <b>크게 열려요</b> · 그 방에서 걸어 다닐 수 있어요';
+    return mine + '바닥을 톡 누르면 그 자리로 걸어가요 · 끌면 둘러볼 수 있어요';
   }
-  /* 카드의 방 이름표·알약 인원을 새로 맞춰요 (3D 씬은 그대로 둬요) */
+  function houseSideText() { return '🛋️ 우리집 거실 · 가족 ' + MEMBERS.length + '명'; }
+  /* 카드의 이름표·인원을 새로 맞춰요 (3D 씬은 그대로 둬요) */
   function paintHouse() {
-    $$('#livingScene .lr-tag').forEach(function (el) {
-      var id = el.getAttribute('data-tag');
-      var n = roomCount(id);
-      el.classList.toggle('has', n > 0);
-      var c = el.querySelector('.rt-c');
-      if (c) c.textContent = n;
-    });
-    $$('.living-card .lr-room').forEach(function (el) {
-      var id = el.getAttribute('data-pill');
-      var n = roomCount(id);
-      var c = el.querySelector('.rp-c');
-      if (c) { c.textContent = n; c.style.display = n ? '' : 'none'; }
-    });
+    var side = document.getElementById('houseSide');
+    if (side) side.textContent = houseSideText();
     var tip = document.getElementById('houseTip');
     if (tip) tip.innerHTML = houseTipText(true);
     paintMotion();
@@ -5639,7 +5710,7 @@ body.game-on{overflow:hidden}
       + '<div class="lr3-ctrls"><button class="lr3-btn jump" type="button" data-act="lr:jump" aria-label="내 캐릭터 점프"><span aria-hidden="true">🦘</span>점프!</button></div>'
       + motionBtnHtml()
       + '</div>'
-      + '<p class="rb-tip" id="rbTip">바닥을 톡 누르면 그 자리로 걸어가요 · 끌면 둘러볼 수 있어요</p>'
+      + '<p class="rb-tip" id="rbTip">바닥을 톡 누르면 그 자리로 걸어가요 · 끌면 좌우로 넘겨 볼 수 있어요</p>'
       + '<div class="living-quick rb-quick">' + moodQuickHtml() + '</div>'
       + '<form class="add-row living-say" data-form="note:add">'
       + '<input class="input" name="text" placeholder="' + esc(r.name) + '에서 한마디!" maxlength="40" required autocomplete="off" data-nofocus>'
@@ -5676,20 +5747,6 @@ body.game-on{overflow:hidden}
     if (lrBig) { try { lrBig.dispose(); } catch (e) { } lrBig = null; }
     setTimeout(function () { if (canRepaint()) render(); }, 0);
   }
-  /* 큰 화면 안에서 방 바꾸기 — 카메라만 그 방으로 옮겨요 */
-  function bigGoRoom(room) {
-    if (!HOUSE[room]) return;
-    roomBig.room = room;
-    lrView.room = room;
-    setRoomLoc(meId(), room);
-    persist();
-    roomPush(meId());
-    if (lrBig) lrBig.setView(room, true);
-    var sc = document.getElementById('bigScene');
-    if (sc) sc.setAttribute('data-view', room);
-    paintBig();
-    syncAllRooms();
-  }
   function paintBig() {
     if (!roomBig.open) return;
     var r = HOUSE[roomBig.room] || HOUSE.living;
@@ -5702,13 +5759,6 @@ body.game-on{overflow:hidden}
     if (wh) wh.textContent = who.length ? who.join(' · ') : '아직 아무도 없어요';
     var inp = document.querySelector('#roomBig .living-say input[name=text]');
     if (inp) inp.setAttribute('placeholder', r.name + '에서 한마디!');
-    $$('#roomBig .lr-room').forEach(function (el) {
-      var id = el.getAttribute('data-pill');
-      el.classList.toggle('on', id === roomBig.room);
-      var c = el.querySelector('.rp-c');
-      var n = roomCount(id);
-      if (c) { c.textContent = n; c.style.display = n ? '' : 'none'; }
-    });
     var q = document.querySelector('#roomBig .living-quick');
     if (q) q.innerHTML = moodQuickHtml();
     lrRefreshNodes(document.getElementById('bigScene'));
@@ -5933,15 +5983,16 @@ body.game-on{overflow:hidden}
 
     var scene = new T.Scene();
     scene.background = new T.Color(0xF8EAD8);
-    var camera = new T.PerspectiveCamera(34, 1.5, 0.4, 80);
+    /* near 를 1.0 으로 올리고 far 를 60 으로 줄여 모바일 16-bit depth 정밀도를 확보해요
+       (끌어서 돌릴 때 바닥·벽이 깜빡이던 원인 중 하나) */
+    var camera = new T.PerspectiveCamera(34, 1.5, 1.0, 60);
     /* 이 씬 하나만의 상태 (카드 씬과 큰 화면 씬이 각각 따로 써요) */
     var self = { now: 0, last: 0, dragging: false, raf: 0, reduced: false };
 
     /* ---- 집 크기 ---- */
-    var H = 2.5;                        /* 바깥 벽 높이 */
-    var PH = 1.15;                      /* 방 사이 낮은 벽 */
+    var H = 2.6;                        /* 벽 높이 */
     var WALL_T = 0.16;
-    var HX0 = -7.2, HX1 = 7.2, HZ0 = -3.8, HZ1 = 3.8;
+    var HX0 = -5.3, HX1 = 5.3, HZ0 = -2.9, HZ1 = 2.9;
 
     /* ---- 팔레트 ---- */
     var C = {
@@ -6228,7 +6279,8 @@ body.game-on{overflow:hidden}
     var floors = [];
     HOUSE_ORDER.forEach(function (id) {
       var r = HOUSE[id];
-      floorMat[id] = new T.MeshLambertMaterial({ map: floorTex(r.floor), color: 0xFFFFFF });
+      /* polygonOffset: 받침대·러그와 거의 같은 깊이에 있어도 바닥이 이겨요 */
+      floorMat[id] = new T.MeshLambertMaterial({ map: floorTex(r.floor), color: 0xFFFFFF, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
       var f = new T.Mesh(new T.PlaneGeometry(r.x1 - r.x0, r.z1 - r.z0), floorMat[id]);
       f.rotation.x = -Math.PI / 2;
       f.position.set(r.cx, 0, r.cz);
@@ -6239,13 +6291,15 @@ body.game-on{overflow:hidden}
       floors.push(f);
     });
 
-    /* 디오라마 받침대 — 집이 살짝 떠 보이게 */
-    var plinth = new T.Mesh(new T.BoxGeometry(HX1 - HX0 + 0.5, 0.36, HZ1 - HZ0 + 0.5), lam(0xD2A87F));
-    plinth.position.set(0, -0.18, 0);
+    /* 디오라마 받침대 — 집이 살짝 떠 보이게
+       윗면이 바닥(y=0)과 겹치면 Z-파이팅으로 깜빡여서, 받침대 판은 윗면을 -0.02 까지 내리고
+       그 아래 몸통은 판 속에 묻히도록(-0.06) 겹쳐 두었어요. */
+    var plinth = new T.Mesh(new T.BoxGeometry(HX1 - HX0 + 0.5, 0.34, HZ1 - HZ0 + 0.5), lam(0xD2A87F));
+    plinth.position.set(0, -0.23, 0);          /* -0.40 ~ -0.06 (판 속) */
     plinth.receiveShadow = true;
     root.add(plinth);
-    var plinthTop = new T.Mesh(new T.BoxGeometry(HX1 - HX0 + 0.6, 0.06, HZ1 - HZ0 + 0.6), lam(0xE3BE97));
-    plinthTop.position.set(0, -0.03, 0);
+    var plinthTop = new T.Mesh(new T.BoxGeometry(HX1 - HX0 + 0.6, 0.08, HZ1 - HZ0 + 0.6), lam(0xE3BE97));
+    plinthTop.position.set(0, -0.06, 0);       /* -0.10 ~ -0.02 : 바닥과 0.02 띄움 */
     root.add(plinthTop);
 
     /* 가구 밑 접지 그늘 — 가구가 바닥에 딱 붙어 보이게 */
@@ -6263,28 +6317,29 @@ body.game-on{overflow:hidden}
     /* 바깥 벽 (뒤·왼쪽·오른쪽) — 앞은 시원하게 열어 둔 돌하우스 */
     var backWallMat = new T.MeshBasicMaterial({ map: wallTex(false) });
     backWallMat.map.wrapS = backWallMat.map.wrapT = T.RepeatWrapping;
-    backWallMat.map.repeat.set(3.2, 1);
+    backWallMat.map.repeat.set(2.4, 1);
     var backWall = new T.Mesh(new T.PlaneGeometry(HX1 - HX0, H), backWallMat);
     backWall.position.set(0, H / 2, HZ0);
     root.add(backWall);
     var sideMatL = new T.MeshBasicMaterial({ map: wallTex(true) });
     sideMatL.map.wrapS = sideMatL.map.wrapT = T.RepeatWrapping;
-    sideMatL.map.repeat.set(1.8, 1);
+    sideMatL.map.repeat.set(1.35, 1);
     var leftWall = new T.Mesh(new T.PlaneGeometry(HZ1 - HZ0, H), sideMatL);
     leftWall.rotation.y = Math.PI / 2;
     leftWall.position.set(HX0, H / 2, 0);
     root.add(leftWall);
     var sideMatR = new T.MeshBasicMaterial({ map: wallTex(true) });
     sideMatR.map.wrapS = sideMatR.map.wrapT = T.RepeatWrapping;
-    sideMatR.map.repeat.set(1.8, 1);
+    sideMatR.map.repeat.set(1.35, 1);
     var rightWall = new T.Mesh(new T.PlaneGeometry(HZ1 - HZ0, H), sideMatR);
     rightWall.rotation.y = -Math.PI / 2;
     rightWall.position.set(HX1, H / 2, 0);
     root.add(rightWall);
-    /* 벽 두께 */
-    put(root, rbox(HX1 - HX0 + 0.3, H, WALL_T, 0.02, lam(C.base)), 0, H / 2, HZ0 - WALL_T / 2);
-    put(root, rbox(WALL_T, H, HZ1 - HZ0, 0.02, lam(C.base)), HX0 - WALL_T / 2, H / 2, 0);
-    put(root, rbox(WALL_T, H, HZ1 - HZ0, 0.02, lam(C.base)), HX1 + WALL_T / 2, H / 2, 0);
+    /* 벽 두께 — 벽지 면(plane)과 겹치지 않게 바깥으로 0.02 더 밀어 두었어요 */
+    var WT_GAP = 0.02;
+    put(root, rbox(HX1 - HX0 + 0.3, H, WALL_T, 0.02, lam(C.base)), 0, H / 2, HZ0 - WT_GAP - WALL_T / 2);
+    put(root, rbox(WALL_T, H, HZ1 - HZ0, 0.02, lam(C.base)), HX0 - WT_GAP - WALL_T / 2, H / 2, 0);
+    put(root, rbox(WALL_T, H, HZ1 - HZ0, 0.02, lam(C.base)), HX1 + WT_GAP + WALL_T / 2, H / 2, 0);
     /* 걸레받이 */
     put(root, rbox(HX1 - HX0 - 0.1, 0.13, 0.05, 0.02, lam(C.base)), 0, 0.065, HZ0 + 0.04, { recv: true });
     var lbL = rbox(HZ1 - HZ0 - 0.1, 0.13, 0.05, 0.02, lam(C.base));
@@ -6292,48 +6347,10 @@ body.game-on{overflow:hidden}
     var lbR = rbox(HZ1 - HZ0 - 0.1, 0.13, 0.05, 0.02, lam(C.base));
     put(root, lbR, HX1 - 0.04, 0.065, 0, { ry: Math.PI / 2, recv: true });
 
-    /* 방 사이 낮은 벽 + 문 자리 */
-    var partMat = lam(C.wall);
-    var capMat = lam(C.cap);
-    function partition(x0, x1, z) {
-      var w = x1 - x0;
-      if (w < 0.05) return;
-      put(root, rbox(w, PH, WALL_T, 0.02, partMat), (x0 + x1) / 2, PH / 2, z, { cast: true, recv: true });
-      put(root, rbox(w + 0.03, 0.05, WALL_T + 0.05, 0.02, capMat), (x0 + x1) / 2, PH + 0.02, z);
-    }
-    function partitionZ(x, z0, z1) {
-      var d = z1 - z0;
-      if (d < 0.05) return;
-      put(root, rbox(WALL_T, PH, d, 0.02, partMat), x, PH / 2, (z0 + z1) / 2, { cast: true, recv: true });
-      put(root, rbox(WALL_T + 0.05, 0.05, d + 0.03, 0.02, capMat), x, PH + 0.02, (z0 + z1) / 2);
-    }
-    /* 가로 벽(z=0): 칸마다 가운데에 문 */
-    [[-7.2, -5.25], [-4.35, -0.45], [0.45, 4.35], [5.25, 7.2]].forEach(function (s) { partition(s[0], s[1], 0); });
-    /* 세로 벽(x=-2.4, 2.4): 앞·뒤 칸마다 문 */
-    [[-3.8, -2.75], [-1.9, -0.35], [0.35, 1.9], [2.75, 3.8]].forEach(function (s) {
-      partitionZ(-2.4, s[0], s[1]);
-      partitionZ(2.4, s[0], s[1]);
-    });
-    /* 문틀 — 문 자리에 얇은 기둥과 윗틀 */
-    function doorFrame(x, z, along) {
-      var m = lam(C.woodL);
-      if (along === 'x') {
-        put(root, rbox(0.06, 0.98, 0.1, 0.02, m), x - 0.45, 0.49, z);
-        put(root, rbox(0.06, 0.98, 0.1, 0.02, m), x + 0.45, 0.49, z);
-        put(root, rbox(0.98, 0.06, 0.1, 0.02, m), x, 1.0, z);
-      } else {
-        put(root, rbox(0.1, 0.98, 0.06, 0.02, m), x, 0.49, z - 0.45);
-        put(root, rbox(0.1, 0.98, 0.06, 0.02, m), x, 0.49, z + 0.45);
-        put(root, rbox(0.1, 0.06, 0.98, 0.02, m), x, 1.0, z);
-      }
-    }
-    doorFrame(-4.8, 0, 'x'); doorFrame(0, 0, 'x'); doorFrame(4.8, 0, 'x');
-    [[-2.4], [2.4]].forEach(function (s) {
-      doorFrame(s[0], -2.3, 'z'); doorFrame(s[0], 1.1, 'z');
-    });
+    /* 칸막이·문은 없앴어요 — 한 칸으로 뚫린 넓은 거실(v1.7.15) */
 
     /* ===================== 작은 가구 만들기 도구 ===================== */
-    var OBST = { living: [], kitchen: [], somi: [], jjuni: [], master: [], veranda: [] };
+    var OBST = { living: [] };
     function roomGroup(id) {
       var r = HOUSE[id];
       var g = new T.Group();
@@ -6432,8 +6449,8 @@ body.game-on{overflow:hidden}
       bx(g, w, 0.34, d, col, x, 0.28, z, { r: 0.1, cast: true, recv: true });
       bx(g, w - 0.24, 0.18, d - 0.2, col2, x, 0.52, z + 0.03, { r: 0.08, cast: true });
       bx(g, w, 0.52, 0.22, col, x, 0.72, z - d / 2 + 0.11, { r: 0.09, cast: true });
-      bx(g, 0.24, 0.46, d, col, x - w / 2 + 0.12, 0.44, z, { r: 0.1, cast: true });
-      bx(g, 0.24, 0.46, d, col, x + w / 2 - 0.12, 0.44, z, { r: 0.1, cast: true });
+      bx(g, 0.24, 0.46, d - 0.03, col, x - w / 2 + 0.135, 0.44, z, { r: 0.1, cast: true });
+      bx(g, 0.24, 0.46, d - 0.03, col, x + w / 2 - 0.135, 0.44, z, { r: 0.1, cast: true });
       var legM = C.woodD;
       [[-1, 1], [1, 1], [-1, -1], [1, -1]].forEach(function (p) {
         cy(g, 0.04, 0.045, 0.14, legM, x + p[0] * (w / 2 - 0.16), 0.07, z + p[1] * (d / 2 - 0.16), { seg: 8, cast: true });
@@ -6567,256 +6584,111 @@ body.game-on{overflow:hidden}
       g.add(pl);
     }
 
-    /* ===================== 1. 거실 ===================== */
+    /* ===================== 한 칸으로 뚫린 넓은 거실 (v1.7.15) =====================
+       왼쪽은 소파 자리 · 오른쪽은 식탁·부엌 자리 · 가운데는 가족이 돌아다니는 넓은 마루예요.
+       칸막이 벽 없이 하나로 트여 있어요. */
     (function buildLiving() {
       var g = roomGroup('living');
-      rugRound(g, 1.18, 0, 0.42, 0xFFFFFF);
-      sofa(g, 0, -1.22, 2.1, 0.86, C.cream, C.cream2);
-      obsR('living', -1.15, 1.15, -1.9, -0.85);
-      tableRect(g, 0, -0.22, 1.0, 0.56, 0.42, 0xE7BE93);
-      obsC('living', 0, -0.22, 0.62);
-      cy(g, 0.05, 0.045, 0.085, 0xFFF6EA, 0.3, 0.49, 0.06, { seg: 12, cast: true });
-      put(g, new T.Mesh(new T.TorusGeometry(0.032, 0.01, 6, 12), lam(0xFFF6EA)), 0.35, 0.49, 0.06, { ry: Math.PI / 2 });
-      bx(g, 0.2, 0.03, 0.14, C.peach, -0.24, 0.46, 0.02, { r: 0.006, ry: 0.2, cast: true });
-      bx(g, 0.17, 0.026, 0.12, C.mint, -0.25, 0.48, 0.02, { r: 0.006, ry: -0.1, cast: true });
-      shelfUnit(g, -2.02, -0.35, 1.15, 1.25, Math.PI / 2, 0.34);
-      obsR('living', -2.4, -1.72, -0.95, 0.25);
-      lampFloor(g, 1.86, -1.42);
-      obsC('living', 1.86, -1.42, 0.3);
-      plantAt(g, 1.86, 1.18, 1.0, 1);
-      obsC('living', 1.86, 1.18, 0.34);
-      /* 낮은 벽 쪽 낮은 장식장 + 화분 */
-      bx(g, 1.1, 0.52, 0.32, C.woodL, 1.35, 0.28, -1.66, { r: 0.04, cast: true, recv: true });
-      sp(g, 0.024, C.woodD, 1.32, 0.3, -1.5);
-      sp(g, 0.024, C.woodD, 1.38, 0.3, -1.5);
-      cy(g, 0.06, 0.05, 0.13, C.mint, 1.12, 0.6, -1.66, { seg: 12, cast: true });
-      sp(g, 0.055, 0xF3A9A9, 1.12, 0.72, -1.66);
-      artFrame(g, -1.1, 0.72, -1.80, 0.5, 0.38, 3);
-      wallClock(g, 2.29, 0.84, 0.9, -Math.PI / 2);
-      /* 바구니 + 담요 */
-      cy(g, 0.22, 0.19, 0.24, 0xE3BC8C, -1.72, 0.12, 1.2, { seg: 14, cast: true });
-      bx(g, 0.24, 0.1, 0.2, 0xF4C5B2, -1.7, 0.28, 1.2, { r: 0.05, ry: 0.3, cast: true });
-      obsC('living', -1.72, 1.2, 0.3);
-      aoBlob(2.6, 1.3, 0, -1.22, 0.42);
-      aoBlob(1.5, 1.0, 0, -0.22, 0.34);
-      aoBlob(1.5, 0.9, -2.05, -0.35, 0.34);
-      aoBlob(0.9, 0.9, 1.86, 1.18, 0.3);
-    })();
 
-    /* ===================== 2. 부엌·식탁 ===================== */
-    (function buildKitchen() {
-      var g = roomGroup('kitchen');
-      /* 냉장고 */
-      bx(g, 0.68, 1.76, 0.62, 0xF6E7CE, -1.92, 0.88, -1.5, { r: 0.05, cast: true, recv: true });
-      bx(g, 0.62, 0.02, 0.02, 0xDCC5A2, -1.92, 1.2, -1.18, { r: 0.005 });
-      cy(g, 0.016, 0.016, 0.26, 0xC7AE8C, -1.66, 1.45, -1.18, { seg: 6, rz: 0.03 });
-      cy(g, 0.016, 0.016, 0.26, 0xC7AE8C, -1.66, 0.85, -1.18, { seg: 6, rz: 0.03 });
-      bx(g, 0.1, 0.1, 0.01, C.rose, -2.06, 1.42, -1.18, { r: 0.01, ry: 0.2 });
-      obsR('kitchen', -2.4, -1.5, -1.9, -1.1);
-      /* 싱크대·조리대 */
-      var cx0 = -0.72;
-      bx(g, 3.3, 0.82, 0.58, 0xF4E4CC, cx0 + 1.03, 0.43, -1.58, { r: 0.03, cast: true, recv: true });
-      bx(g, 3.38, 0.09, 0.64, 0xFBF1E2, cx0 + 1.03, 0.89, -1.58, { r: 0.03, cast: true, recv: true });
-      /* 서랍 손잡이 */
-      for (var i = 0; i < 4; i++) {
-        cy(g, 0.012, 0.012, 0.3, 0xC7AE8C, cx0 + 0.1 + i * 0.72, 0.62, -1.28, { seg: 6, rz: Math.PI / 2 });
+      /* ---- 소파 자리 (왼쪽) ---- */
+      rugRound(g, 1.62, -2.9, 0.35, 0xFFFFFF);
+      sofa(g, -2.9, -2.15, 2.75, 0.95, C.cream, C.cream2);
+      obsR('living', -4.35, -1.45, -2.9, -1.55);
+      tableRect(g, -2.9, -1.12, 1.32, 0.64, 0.42, 0xE7BE93);
+      obsC('living', -2.9, -1.12, 0.82);
+      /* 탁자 위 — 컵·책 */
+      cy(g, 0.05, 0.045, 0.085, 0xFFF6EA, -2.56, 0.49, -1.0, { seg: 12, cast: true });
+      put(g, new T.Mesh(new T.TorusGeometry(0.032, 0.01, 6, 12), lam(0xFFF6EA)), -2.51, 0.49, -1.0, { ry: Math.PI / 2 });
+      bx(g, 0.22, 0.03, 0.16, C.peach, -3.2, 0.46, -1.15, { r: 0.006, ry: 0.2, cast: true });
+      bx(g, 0.19, 0.026, 0.14, C.mint, -3.21, 0.48, -1.15, { r: 0.006, ry: -0.1, cast: true });
+      /* 스탠드 · 화분 · 바구니 */
+      lampFloor(g, -4.5, -1.2);
+      obsC('living', -4.5, -1.2, 0.32);
+      plantAt(g, -4.5, 1.05, 1.2, 1);
+      obsC('living', -4.5, 1.05, 0.44);
+      cy(g, 0.22, 0.19, 0.24, 0xE3BC8C, -4.25, 0.12, 2.2, { seg: 14, cast: true });
+      bx(g, 0.24, 0.1, 0.2, 0xF4C5B2, -4.23, 0.28, 2.2, { r: 0.05, ry: 0.3, cast: true });
+      obsC('living', -4.25, 2.2, 0.3);
+      /* 푹신한 푸프 */
+      cy(g, 0.3, 0.26, 0.34, C.lilac, -1.55, 0.17, 1.55, { seg: 18, cast: true, recv: true });
+      obsC('living', -1.55, 1.55, 0.36);
+
+      /* ---- 가운데: 책장 + 벽 장식 ---- */
+      shelfUnit(g, 0.1, -2.5, 1.7, 1.5, 0, 0.36);
+      obsR('living', -0.8, 1.0, -2.9, -2.22);
+      artFrame(g, -1.7, 1.6, -2.86, 0.44, 0.34, 3);
+      artFrame(g, 2.45, 1.66, -2.86, 0.42, 0.5, 1);
+      windowOn(g, -3.45, 1.72, -2.86, 1.5, 1.0);
+      windowOn(g, 4.05, 1.72, -2.86, 1.15, 1.0);
+      wallClock(g, -5.28, 1.95, 1.6, Math.PI / 2);
+      artFrame(g, -5.28, 1.62, 0.1, 0.92, 0.66, 2, Math.PI / 2);
+
+      /* ---- 식탁·부엌 자리 (오른쪽) ---- */
+      /* 조리대 (오른쪽 벽) */
+      bx(g, 0.62, 0.82, 2.7, 0xF4E4CC, 4.95, 0.43, -1.45, { r: 0.03, cast: true, recv: true });
+      bx(g, 0.7, 0.09, 2.78, 0xFBF1E2, 4.95, 0.89, -1.45, { r: 0.03, cast: true, recv: true });
+      obsR('living', 4.55, 5.3, -2.9, -0.05);
+      for (var i = 0; i < 3; i++) {
+        cy(g, 0.012, 0.012, 0.34, 0xC7AE8C, 4.6, 0.62, -2.35 + i * 0.9, { seg: 6, rx: Math.PI / 2 });
       }
-      /* 싱크볼 + 수전 */
-      bx(g, 0.56, 0.06, 0.36, 0xE5D9C8, cx0 + 0.28, 0.9, -1.58, { r: 0.02 });
-      cy(g, 0.022, 0.022, 0.24, 0xB8A48C, cx0 + 0.28, 1.04, -1.78, { seg: 8 });
-      cy(g, 0.018, 0.018, 0.16, 0xB8A48C, cx0 + 0.28, 1.15, -1.7, { seg: 8, rx: Math.PI / 2 });
-      /* 가스레인지 두 구 */
-      cy(g, 0.12, 0.13, 0.02, 0x6E6357, cx0 + 1.55, 0.945, -1.6, { seg: 14 });
-      cy(g, 0.12, 0.13, 0.02, 0x6E6357, cx0 + 1.85, 0.945, -1.6, { seg: 14 });
-      cy(g, 0.14, 0.16, 0.16, 0xD8C3A5, cx0 + 1.7, 1.02, -1.6, { seg: 14, cast: true });
       /* 상부장 */
-      bx(g, 2.0, 0.62, 0.32, 0xF8EAD5, cx0 + 1.42, 1.92, -1.72, { r: 0.03, cast: true });
-      bx(g, 0.02, 0.56, 0.03, 0xDCC5A2, cx0 + 1.42, 1.92, -1.55, { r: 0.005 });
-      cy(g, 0.012, 0.012, 0.1, 0xC7AE8C, cx0 + 1.36, 1.92, -1.55, { seg: 6 });
-      cy(g, 0.012, 0.012, 0.1, 0xC7AE8C, cx0 + 1.48, 1.92, -1.55, { seg: 6 });
+      bx(g, 0.36, 0.66, 2.1, 0xF8EAD5, 5.06, 2.0, -1.45, { r: 0.03, cast: true });
+      /* 싱크볼 + 수전 */
+      bx(g, 0.44, 0.06, 0.56, 0xE5D9C8, 4.93, 0.9, -2.15, { r: 0.02 });
+      cy(g, 0.022, 0.022, 0.26, 0xB8A48C, 5.11, 1.03, -2.35, { seg: 8 });
+      cy(g, 0.018, 0.018, 0.2, 0xB8A48C, 5.0, 1.17, -2.35, { seg: 8, rz: Math.PI / 2 });
+      /* 가스레인지 두 구 */
+      cy(g, 0.12, 0.13, 0.02, 0x6E6357, 4.95, 0.945, -0.78, { seg: 14 });
+      cy(g, 0.12, 0.13, 0.02, 0x6E6357, 4.95, 0.945, -0.42, { seg: 14 });
+      cy(g, 0.14, 0.16, 0.16, 0xD8C3A5, 4.95, 1.02, -0.6, { seg: 14, cast: true });
       /* 조리대 위 소품 */
-      cy(g, 0.06, 0.05, 0.12, 0xFFF6EA, cx0 + 0.72, 0.99, -1.62, { seg: 12, cast: true });
-      bx(g, 0.16, 0.2, 0.14, 0xF0D2AE, cx0 + 2.05, 1.03, -1.66, { r: 0.02, cast: true });
-      plantAt(g, cx0 + 2.24, -1.62, 0.42, 2);
-      obsR('kitchen', -1.4, 2.0, -1.9, -1.2);
-      /* 발매트 */
-      bx(g, 0.9, 0.02, 0.44, C.peachL, cx0 + 0.28, 0.014, -1.0, { r: 0.04, recv: true });
-      /* 둥근 식탁 + 의자 3개 */
-      tableRound(g, 0.1, 0.62, 0.62, 0.74, 0xE2B183);
-      obsC('kitchen', 0.1, 0.62, 0.78);
-      chair(g, -0.62, 0.62, Math.PI / 2, C.sage);
-      chair(g, 0.82, 0.62, -Math.PI / 2, C.peach);
-      chair(g, 0.1, -0.02, 0, C.lilac);
-      obsC('kitchen', -0.72, 0.62, 0.3);
-      obsC('kitchen', 0.92, 0.62, 0.3);
-      obsC('kitchen', 0.1, -0.08, 0.3);
+      cy(g, 0.06, 0.05, 0.12, 0xFFF6EA, 4.9, 0.99, -1.15, { seg: 12, cast: true });
+      bx(g, 0.16, 0.2, 0.14, 0xF0D2AE, 4.92, 1.03, -1.55, { r: 0.02, cast: true });
+      /* 냉장고 */
+      bx(g, 0.72, 1.82, 0.72, 0xF6E7CE, 4.9, 0.91, 0.45, { r: 0.05, cast: true, recv: true });
+      bx(g, 0.02, 0.02, 0.62, 0xDCC5A2, 4.53, 1.22, 0.45, { r: 0.005 });
+      bx(g, 0.02, 0.02, 0.62, 0xDCC5A2, 4.53, 0.78, 0.45, { r: 0.005 });
+      obsR('living', 4.5, 5.3, 0.05, 0.85);
+
+      /* 둥근 식탁 + 의자 4개 */
+      tableRound(g, 3.1, 1.4, 0.66, 0.74, 0xE2B183);
+      obsC('living', 3.1, 1.4, 0.84);
+      chair(g, 2.3, 1.4, Math.PI / 2, C.sage);
+      obsC('living', 2.3, 1.4, 0.32);
+      chair(g, 3.9, 1.4, -Math.PI / 2, C.peach);
+      obsC('living', 3.9, 1.4, 0.32);
+      chair(g, 3.1, 0.62, 0, C.lilac);
+      obsC('living', 3.1, 0.62, 0.32);
+      chair(g, 3.1, 2.18, Math.PI, C.blue);
+      obsC('living', 3.1, 2.18, 0.32);
       /* 식탁 위 */
       var bowl = new T.Mesh(new T.SphereGeometry(0.15, 16, 9, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2),
         new T.MeshLambertMaterial({ color: 0xFFF6E8, side: T.DoubleSide }));
-      bowl.position.set(0.1, 0.88, 0.62);
+      bowl.position.set(3.1, 0.88, 1.4);
       g.add(bowl);
-      sp(g, 0.052, 0xF5A46E, 0.05, 0.86, 0.63);
-      sp(g, 0.048, 0xE98C86, 0.14, 0.86, 0.6);
-      sp(g, 0.042, 0xAED08F, 0.1, 0.87, 0.68);
-      cy(g, 0.04, 0.034, 0.07, 0xFFF4E6, -0.3, 0.8, 0.5, { seg: 10, cast: true });
-      cy(g, 0.04, 0.034, 0.07, 0xFFF4E6, 0.5, 0.8, 0.78, { seg: 10, cast: true });
-      pendant(g, 0.1, 0.62, 1.98, 0xF8DDB4);
-      /* 작은 꽃병 */
-      cy(g, 0.045, 0.035, 0.12, C.mint, 0.45, 0.81, 0.35, { seg: 10, cast: true });
-      sp(g, 0.05, 0xF3A9A9, 0.45, 0.92, 0.35);
-      aoBlob(2.0, 1.0, 0.1, 0.62, 0.34);
-      aoBlob(0.9, 0.8, -1.92, -1.5, 0.34);
-      /* 벽시계 */
-      wallClock(g, -1.2, 1.95, -1.84);
-    })();
+      sp(g, 0.052, 0xF5A46E, 3.05, 0.86, 1.41);
+      sp(g, 0.048, 0xE98C86, 3.14, 0.86, 1.38);
+      sp(g, 0.042, 0xAED08F, 3.1, 0.87, 1.46);
+      cy(g, 0.04, 0.034, 0.07, 0xFFF4E6, 2.72, 0.8, 1.28, { seg: 10, cast: true });
+      cy(g, 0.04, 0.034, 0.07, 0xFFF4E6, 3.48, 0.8, 1.55, { seg: 10, cast: true });
+      cy(g, 0.045, 0.035, 0.12, C.mint, 3.42, 0.81, 1.15, { seg: 10, cast: true });
+      sp(g, 0.05, 0xF3A9A9, 3.42, 0.92, 1.15);
+      pendant(g, 3.1, 1.4, 2.02, 0xF8DDB4);
 
-    /* ===================== 3. 솜이방 ===================== */
-    (function buildSomi() {
-      var g = roomGroup('somi');
-      bed(g, -1.35, -0.78, 1.05, 1.9, C.rose, 0xE7C39C);
-      obsR('somi', -1.95, -0.75, -1.9, 0.2);
-      /* 이불 위 인형 */
-      sp(g, 0.1, 0xFFFBF3, -1.0, 0.62, 0.1);
-      sp(g, 0.07, 0xFFFBF3, -1.0, 0.74, 0.06);
-      sp(g, 0.03, 0xFFFBF3, -1.06, 0.82, 0.05);
-      sp(g, 0.03, 0xFFFBF3, -0.94, 0.82, 0.05);
-      /* 책상 */
-      deskUnit(g, 1.15, -1.6, 1.2, 0, 0xEBCBA6);
-      obsR('somi', 0.55, 1.75, -1.9, -1.32);
-      chair(g, 1.15, -1.02, Math.PI, C.rose);
-      obsC('somi', 1.15, -1.02, 0.28);
-      shelfUnit(g, 2.16, 0.6, 1.15, 1.3, -Math.PI / 2, 0.32);
-      obsR('somi', 1.85, 2.4, 0.05, 1.15);
-      rugRound(g, 0.85, 0.1, 0.9, 0xF7D9E0);
-      artFrame(g, 1.05, 1.72, -1.84, 0.44, 0.34, 3);
-      artFrame(g, 1.62, 1.6, -1.84, 0.34, 0.44, 1);
-      windowOn(g, -0.4, 1.75, -1.84, 1.15, 0.95);
-      plantAt(g, -0.2, -1.6, 0.55, 2);
-      obsC('somi', -0.2, -1.6, 0.26);
-      bx(g, 0.34, 0.1, 0.26, 0xF3C7CF, 1.4, 0.05, 1.5, { r: 0.04, ry: 0.4, cast: true });
-      aoBlob(1.4, 2.2, -1.35, -0.78, 0.4);
-      aoBlob(1.4, 0.9, 1.15, -1.6, 0.32);
-    })();
+      /* ---- 앞쪽 화분 ---- */
+      plantAt(g, 2.0, 2.35, 0.95, 2);
+      obsC('living', 2.0, 2.35, 0.38);
 
-    /* ===================== 4. 쭈니방 ===================== */
-    (function buildJjuni() {
-      var g = roomGroup('jjuni');
-      bed(g, 1.35, -0.72, 1.05, 1.9, C.mint, 0xDDBE96);
-      obsR('jjuni', 0.75, 1.95, -1.9, 0.25);
-      sp(g, 0.09, 0xC9DDF0, 1.6, 0.62, 0.1);
-      /* 장난감 상자 */
-      bx(g, 0.82, 0.5, 0.52, C.butter, -1.7, 0.25, -1.55, { r: 0.04, cast: true, recv: true });
-      bx(g, 0.86, 0.06, 0.56, 0xE9C879, -1.7, 0.52, -1.55, { r: 0.03, cast: true });
-      bx(g, 0.16, 0.16, 0.16, C.peach, -1.86, 0.6, -1.5, { r: 0.03, ry: 0.4, cast: true });
-      sp(g, 0.09, C.blue, -1.56, 0.6, -1.58);
-      obsR('jjuni', -2.15, -1.25, -1.9, -1.2);
-      deskUnit(g, -0.45, -1.6, 1.0, 0, 0xD9C7A8);
-      obsR('jjuni', -0.98, 0.08, -1.9, -1.32);
-      chair(g, -0.45, -1.02, Math.PI, C.blue);
-      obsC('jjuni', -0.45, -1.02, 0.26);
-      /* 로켓 장난감 */
-      cy(g, 0.07, 0.02, 0.3, 0xF5F0E6, 0.0, 0.86, -1.55, { seg: 10, cast: true });
-      sp(g, 0.05, 0xF2A6A6, 0.0, 1.04, -1.55);
-      rugRect(g, 1.9, 1.15, 0.05, 0.95, 0xD8E8D2, 0xF1F7EC);
-      [[-0.5, 0.7, C.peach], [-0.28, 0.95, C.butter], [0.35, 0.75, C.lilac], [0.5, 1.12, C.blue]].forEach(function (b) {
-        bx(g, 0.16, 0.16, 0.16, b[2], b[0], 0.1, b[1], { r: 0.03, ry: b[0] * 3, cast: true });
-      });
-      shelfUnit(g, -2.16, 0.35, 1.1, 1.15, Math.PI / 2, 0.32);
-      obsR('jjuni', -2.4, -1.85, -0.25, 0.9);
-      artFrame(g, 2.29, 1.6, 0.4, 0.4, 0.5, 0, -Math.PI / 2);
-      artFrame(g, -0.5, 0.78, -1.8, 0.5, 0.36, 2);
-      plantAt(g, 1.9, 1.4, 0.55, 1);
-      obsC('jjuni', 1.9, 1.4, 0.28);
-      aoBlob(1.4, 2.2, 1.35, -0.72, 0.4);
-      aoBlob(1.0, 0.8, -1.7, -1.55, 0.32);
+      /* ---- 접지 그늘 ---- */
+      aoBlob(3.2, 1.5, -2.9, -2.15, 0.42);
+      aoBlob(1.8, 1.2, -2.9, -1.12, 0.34);
+      aoBlob(1.9, 0.8, 0.1, -2.5, 0.34);
+      aoBlob(2.0, 1.0, 3.1, 1.4, 0.32);
+      aoBlob(1.0, 1.0, 4.95, -1.45, 0.3);
+      aoBlob(0.9, 0.9, 4.9, 0.45, 0.3);
+      aoBlob(0.9, 0.9, -4.5, 1.05, 0.3);
+      aoBlob(0.7, 0.7, -1.55, 1.55, 0.26);
     })();
-
-    /* ===================== 5. 안방 ===================== */
-    (function buildMaster() {
-      var g = roomGroup('master');
-      bed(g, 0.25, -0.72, 1.72, 2.0, 0xE3D3E9, 0xD8B68F);
-      obsR('master', -0.75, 1.25, -1.9, 0.35);
-      /* 밤나무 협탁 2개 + 조명 */
-      bx(g, 0.42, 0.4, 0.36, C.woodL, -0.85, 0.2, -1.55, { r: 0.03, cast: true });
-      lampTable(g, -0.85, -1.55);
-      obsC('master', -0.85, -1.55, 0.3);
-      bx(g, 0.42, 0.4, 0.36, C.woodL, 1.35, 0.2, -1.55, { r: 0.03, cast: true });
-      lampTable(g, 1.35, -1.55);
-      obsC('master', 1.35, -1.55, 0.3);
-      wardrobe(g, 2.02, 0.75, 1.5, 2.05, -Math.PI / 2, C.woodL);
-      obsR('master', 1.7, 2.4, 0.0, 1.5);
-      /* 화장대 */
-      bx(g, 1.1, 0.72, 0.4, C.woodL, -1.95, 0.36, 1.05, { r: 0.03, ry: Math.PI / 2, cast: true, recv: true });
-      bx(g, 0.56, 0.7, 0.05, 0xCFE3EA, -1.72, 1.08, 1.05, { r: 0.14, ry: Math.PI / 2 });
-      obsR('master', -2.4, -1.7, 0.55, 1.55);
-      rugRound(g, 0.9, 0.25, 1.0, 0xFFF6EC);
-      windowOn(g, -1.2, 1.72, -1.84, 1.1, 0.95);
-      artFrame(g, 1.55, 1.85, -1.84, 0.4, 0.32, 0);
-      plantAt(g, -1.85, -1.45, 0.6, 2);
-      obsC('master', -1.85, -1.45, 0.28);
-      bx(g, 0.3, 0.08, 0.22, 0xF4C5B2, 1.5, 0.04, 1.45, { r: 0.04, ry: 0.3, cast: true });
-      bx(g, 0.3, 0.08, 0.22, 0xF4C5B2, 1.78, 0.04, 1.5, { r: 0.04, ry: -0.2, cast: true });
-      aoBlob(2.2, 2.3, 0.25, -0.72, 0.44);
-      aoBlob(1.0, 1.0, 2.0, 0.75, 0.32);
-    })();
-
-    /* ===================== 6. 베란다 ===================== */
-    (function buildVeranda() {
-      var g = roomGroup('veranda');
-      /* 큰 창 (왼쪽 벽) */
-      windowOn(g, -2.28, 1.6, 0.1, 2.6, 1.3, Math.PI / 2);
-      plantAt(g, -1.85, -1.25, 1.45, 1);
-      obsC('veranda', -1.85, -1.25, 0.46);
-      plantAt(g, -1.9, 0.65, 1.05, 2);
-      obsC('veranda', -1.9, 0.65, 0.36);
-      plantAt(g, 1.85, -1.5, 1.1, 1);
-      obsC('veranda', 1.85, -1.5, 0.38);
-      plantAt(g, 2.0, 1.35, 0.7, 2);
-      obsC('veranda', 2.0, 1.35, 0.3);
-      /* 벤치 */
-      bx(g, 1.5, 0.1, 0.46, C.woodL, 0.55, 0.4, -1.45, { r: 0.03, cast: true, recv: true });
-      bx(g, 1.38, 0.12, 0.4, C.sage, 0.55, 0.48, -1.45, { r: 0.05, cast: true });
-      var bl = C.woodD;
-      [[-0.6, -0.14], [0.6, -0.14], [-0.6, 0.14], [0.6, 0.14]].forEach(function (p) {
-        cy(g, 0.03, 0.03, 0.4, bl, 0.55 + p[0], 0.2, -1.45 + p[1], { seg: 7, cast: true });
-      });
-      bshelfBack();
-      function bshelfBack() {
-        bx(g, 1.5, 0.5, 0.06, C.woodL, 0.55, 0.72, -1.68, { r: 0.03, cast: true });
-      }
-      obsR('veranda', -0.25, 1.35, -1.9, -1.2);
-      /* 빨래 건조대 */
-      var rx = -0.5, rz = 0.5;
-      var bar = C.woodL;
-      [[-0.5, -0.22], [0.5, -0.22], [-0.5, 0.22], [0.5, 0.22]].forEach(function (p) {
-        put(g, cyl(0.018, 0.018, 1.15, 6, lam(bar)), rx + p[0], 0.56, rz + p[1], { rz: p[0] > 0 ? -0.2 : 0.2, cast: true });
-      });
-      for (var i = 0; i < 4; i++) {
-        put(g, cyl(0.014, 0.014, 1.0, 6, lam(0xE0C8A8)), rx, 1.1, rz - 0.22 + i * 0.15, { rx: Math.PI / 2, cast: true });
-      }
-      bx(g, 0.4, 0.5, 0.02, 0xF7D9DE, rx - 0.24, 0.86, rz - 0.12, { r: 0.02, cast: true });
-      bx(g, 0.34, 0.42, 0.02, 0xCFE3EA, rx + 0.2, 0.9, rz + 0.05, { r: 0.02, ry: 0.1, cast: true });
-      obsR('veranda', rx - 0.62, rx + 0.62, rz - 0.36, rz + 0.36);
-      /* 작은 티 테이블 */
-      tableRound(g, 1.6, -0.35, 0.32, 0.46, 0xE2B183);
-      cy(g, 0.035, 0.03, 0.06, 0xFFF6EA, 1.6, 0.5, -0.35, { seg: 10, cast: true });
-      obsC('veranda', 1.6, -0.35, 0.42);
-      /* 바구니 */
-      cy(g, 0.24, 0.2, 0.26, 0xE3BC8C, 1.7, 0.13, 0.95, { seg: 14, cast: true });
-      sp(g, 0.1, C.sage, 1.7, 0.3, 0.95);
-      obsC('veranda', 1.7, 0.95, 0.3);
-      bx(g, 1.7, 0.02, 1.1, 0xF2E4CC, 0.55, 0.014, 0.3, { r: 0.05, recv: true });
-      wallClock(g, 2.29, 0.84, 0.9, -Math.PI / 2);
-      aoBlob(1.8, 0.9, 0.55, -1.45, 0.34);
-      aoBlob(1.4, 1.0, rx, rz, 0.28);
-      aoBlob(1.2, 1.2, -1.85, -1.25, 0.34);
-    })();
-
-    /* 방 이름표용 — 방 가운데 위쪽 좌표 */
-    function tagPos(id) {
-      var r = HOUSE[id];
-      return { x: r.cx, y: 0.03, z: r.z0 + 0.66 };
-    }
 
     /* ===================== 가족 캐릭터 ===================== */
     var texLoader = new T.TextureLoader();
@@ -6824,12 +6696,10 @@ body.game-on{overflow:hidden}
     var chars = {};
     var pickables = [];
 
+    /* 거실이 하나라 바닥 위 어디든 'living' 이에요 */
     function roomAt(x, z) {
-      for (var i = 0; i < HOUSE_ORDER.length; i++) {
-        var r = HOUSE[HOUSE_ORDER[i]];
-        if (x >= r.x0 - 0.05 && x <= r.x1 + 0.05 && z >= r.z0 - 0.05 && z <= r.z1 + 0.05) return HOUSE_ORDER[i];
-      }
-      return null;
+      var r = HOUSE.living;
+      return (x >= r.x0 - 0.05 && x <= r.x1 + 0.05 && z >= r.z0 - 0.05 && z <= r.z1 + 0.05) ? 'living' : null;
     }
     function walkSpot(id, x, z) {
       var r = HOUSE[id].walk;
@@ -6898,8 +6768,9 @@ body.game-on{overflow:hidden}
     });
 
     /* ---- 카메라 (집 전체 ↔ 방 안) ---- */
-    var cam = { az: 0.0, pol: 0.82, dist: 16.6, tx: 0, ty: 0.62, tz: -0.1 };
-    var goal = { pol: 0.82, dist: 16.6, tx: 0, ty: 0.62, tz: -0.1 };
+    /* 넓은 거실 한 칸 — 카드에서는 방 전체가 다 보이게, 크게 보기에서는 조금 더 가까이 */
+    var cam = { az: 0.0, pol: 0.8, dist: 13.8, tx: 0, ty: 0.58, tz: -0.05 };
+    var goal = { pol: 0.8, dist: 13.8, tx: 0, ty: 0.58, tz: -0.05 };
     var camAz = 0;
     function applyCam() {
       var sp = Math.sin(cam.pol), cp = Math.cos(cam.pol);
@@ -7080,9 +6951,7 @@ body.game-on{overflow:hidden}
       sh.material.opacity = 0.8 * clamp(1 - bob * 0.5, 0.3, 1);
     }
 
-    /* ---- 화면 좌표로 말풍선·이름표·방 이름표 옮기기 ---- */
-    var tagNodes = {};
-    HOUSE_ORDER.forEach(function (id) { tagNodes[id] = sceneEl.querySelector('.lr-tag[data-tag="' + id + '"]'); });
+    /* ---- 화면 좌표로 말풍선·이름표 옮기기 ---- */
     function projectDom() {
       var rect = canvas.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
@@ -7125,18 +6994,6 @@ body.game-on{overflow:hidden}
             node.style.setProperty('--lrn', shift.toFixed(0) + 'px');
           }
         }
-      });
-      if (sceneEl.getAttribute('data-view') !== 'overview') return;
-      HOUSE_ORDER.forEach(function (id) {
-        var el = tagNodes[id];
-        if (!el) return;
-        var tp = tagPos(id);
-        tmpA.set(tp.x, tp.y, tp.z).project(camera);
-        if (tmpA.z > 1) { el.style.opacity = '0'; return; }
-        el.style.opacity = '1';
-        var px = (tmpA.x * 0.5 + 0.5) * rect.width;
-        var py = (-tmpA.y * 0.5 + 0.5) * rect.height;
-        el.style.transform = 'translate3d(' + px.toFixed(1) + 'px,' + py.toFixed(1) + 'px,0) translate(-50%,-100%)';
       });
     }
 
@@ -7206,18 +7063,8 @@ body.game-on{overflow:hidden}
       var fh = raycaster.intersectObjects(floors, false);
       if (!fh.length) return;
       var pt = fh[0].point;
-      var roomId = fh[0].object.userData.room || roomAt(pt.x, pt.z);
-      if (!roomId) return;
-      var viewId = sceneEl.getAttribute('data-view');
-      if (viewId && viewId !== 'overview') {
-        /* 방 안에서는 그 방 바닥만 — 옆 방 바닥이 보여도 눌러도 그대로 있어요 */
-        if (roomId !== viewId) return;
-      }
-      if (viewId === 'overview') {
-        /* 집 전체에서 방을 톡 → 그 방으로 들어가요 */
-        enterRoom(roomId);
-        return;
-      }
+      /* 거실이 하나라, 바닥을 톡 누르면 늘 그 자리로 걸어가요 */
+      var roomId = 'living';
       var t = { x: clamp(pt.x, HOUSE[roomId].walk.x0, HOUSE[roomId].walk.x1), z: clamp(pt.z, HOUSE[roomId].walk.z0, HOUSE[roomId].walk.z1) };
       if (blocked(roomId, t.x, t.z, 0.26)) {
         var found = false;
@@ -7237,7 +7084,7 @@ body.game-on{overflow:hidden}
     }
     function onDown(ev) {
       if (ev.button != null && ev.button > 0) return;
-      drag = { x: ev.clientX, y: ev.clientY, t: Date.now(), moved: 0, az: camAz, pol: cam.pol, id: ev.pointerId };
+      drag = { x: ev.clientX, y: ev.clientY, t: Date.now(), moved: 0, az: camAz, pol: cam.pol, tx: goal.tx, tz: goal.tz, id: ev.pointerId };
       self.dragging = false;
       try { canvas.setPointerCapture(ev.pointerId); } catch (e) { }
     }
@@ -7247,6 +7094,14 @@ body.game-on{overflow:hidden}
       drag.moved = Math.max(drag.moved, Math.abs(dx) + Math.abs(dy));
       if (!self.dragging && drag.moved > 7) self.dragging = true;
       if (!self.dragging) return;
+      if (bigMode) {
+        /* 넓은 거실 — 끌면 좌우로 넘겨 보고, 위아래로 끌면 조금 더 내려다봐요 */
+        goal.tx = clamp(drag.tx - dx * 0.014, -3.4, 3.4);
+        goal.tz = clamp(drag.tz - dy * 0.004, -1.2, 1.6);
+        cam.pol = clamp(drag.pol - dy * 0.003, 0.62, 1.05);
+        goal.pol = cam.pol;
+        return;
+      }
       camAz = clamp(drag.az - dx * 0.0055, -0.34, 0.34);
       cam.pol = clamp(drag.pol - dy * 0.0042, 0.6, 1.24);
       goal.pol = cam.pol;
@@ -7276,57 +7131,55 @@ body.game-on{overflow:hidden}
 
     var reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
-    /* ---- 방 들어가기 / 나오기 ---- */
-    /* 방 하나를 화면에 꽉 차게 담는 카메라 거리 (화면 비율에 맞춰) */
+    /* ---- 거실 카드 ↔ 크게 보기 ---- */
+    /* 카드(가로로 넓은 화면)에서는 거실 전체가 들어오게, 크게 보기(세로 화면)에서는
+       가까이 들어가 대신 끌어서 좌우로 넘겨 볼 수 있게 맞춰요. */
     function fitRoomDist() {
       var w = canvas.clientWidth || 1, h = canvas.clientHeight || 1;
       var aspect = w / h;
       var hHalf = Math.atan(Math.tan(camera.fov * Math.PI / 360) * aspect);
-      var halfW = 2.45;                          /* 방 절반(2.4) + 살짝 여유 */
+      var halfW = 4.0;                            /* 세로 화면에서 한 번에 보이는 폭의 절반쯤 */
       var dW = halfW / Math.tan(hHalf);
-      var dH = 2.15 / Math.tan(camera.fov * Math.PI / 360);
-      return clamp(Math.max(dW, dH) * 0.86, 6.0, 12);
+      var dH = 2.2 / Math.tan(camera.fov * Math.PI / 360);
+      return clamp(Math.max(dW, dH) * 0.78, 11, 17);
     }
     function setView(roomId, fit) {
-      var id = (roomId && HOUSE[roomId]) ? roomId : null;
-      lrView.room = id;
-      if (id) {
-        var r = HOUSE[id];
-        goal.pol = fit ? 1.0 : 1.02;
-        goal.dist = fit ? fitRoomDist() : 7.0;
-        goal.tx = r.cx;
-        goal.ty = fit ? 0.7 : 0.72;
-        goal.tz = r.cz + (fit ? 0.2 : 0.3);
-      } else {
-        goal.pol = 0.82;
-        goal.dist = 16.6;
-        goal.tx = 0;
-        goal.ty = 0.62;
+      lrView.room = 'living';
+      if (fit) {
+        goal.pol = 0.76;
+        goal.dist = 15.6;
+        goal.tx = -0.2;
+        goal.ty = 0.86;
         goal.tz = -0.1;
+      } else {
+        goal.pol = 0.8;
+        goal.dist = 13.8;
+        goal.tx = 0;
+        goal.ty = 0.58;
+        goal.tz = -0.05;
       }
       paintHouse();
     }
-    function enterRoom(id) {
-      if (!HOUSE[id]) return;
-      setView(id, false);
+    /* 거실 안 한 자리로 걸어가요 — 「🛋️ 소파 쪽으로 · 🍽️ 식탁 쪽으로」 */
+    function focusSpot(key) {
+      var s2 = LR_SPOT[key] || LR_SPOT.sofa;
+      if (bigMode) {
+        goal.tx = s2.fx;
+        goal.tz = s2.fz;
+        goal.dist = Math.min(goal.dist, 12.0);
+      }
       var mine = chars[meId()];
       if (mine) {
-        var r = HOUSE[id];
-        var sp0 = ROOM_SPOT[meId()] || { x: 0, z: 0.4 };
-        var t = walkSpot(id, r.cx + sp0.x, r.cz + sp0.z);
-        if (blocked(id, t.x, t.z, 0.2)) t = walkSpot(id, r.cx, r.cz + 0.9);
-        if (mine.room === id) {
-          startLeap(mine, id, t, 0.55, 0.32);
-        } else {
-          startLeap(mine, id, t, 1.15, 0.85);
-        }
+        var t = walkSpot('living', s2.x, s2.z);
+        if (blocked('living', t.x, t.z, 0.2)) t = walkSpot('living', s2.x, s2.z + 0.8);
+        startLeap(mine, 'living', t, 0.6, 0.32);
         lrSayFlash(mine.id);
       }
-      setRoomLoc(meId(), id);
+      setRoomLoc(meId(), 'living');
       persist();
       roomPush(meId());
-      paintHouse();
     }
+    function enterRoom() { focusSpot('sofa'); }
     function syncRooms() {
       MEMBERS.forEach(function (m) {
         var ch = chars[m.id];
@@ -7347,9 +7200,10 @@ body.game-on{overflow:hidden}
       fx: fx,
       setView: setView,
       enterRoom: enterRoom,
+      focusSpot: focusSpot,
       overview: function () { setView(null); },
       syncRooms: syncRooms,
-      goRoom: function (id) { enterRoom(id); },
+      goRoom: function () { enterRoom(); },
       jumpMine: function () {
         var mine = chars[meId()];
         if (!mine) return;
@@ -7568,9 +7422,21 @@ body.game-on{overflow:hidden}
     toast('장보기 항목은 엄마만 지울 수 있어요 🔒');
     return false;
   }
-  /* 자주 사는 식재료 — 부모님이 목록을 직접 고칠 수 있어요 */
+  /* 자주 사는 식재료 접기/펼치기 — 누구나, 이 기기에 기억 (v1.7.15) */
+  function quickFoldOpen() {
+    try { return localStorage.getItem('somjjuni.quickOpen') !== '0'; } catch (e) { return true; }
+  }
+  function setQuickFold(open) {
+    try { localStorage.setItem('somjjuni.quickOpen', open ? '1' : '0'); } catch (e) { }
+  }
+  /* 자주 사는 식재료 — 목록은 엄마만 고칠 수 있어요 (v1.7.15) */
+  function momOnlyQuick() {
+    if (meId() === 'mom') return true;
+    toast('자주 사는 식재료 목록은 엄마만 바꿀 수 있어요 🔒');
+    return false;
+  }
   function defaultQuickGroceries() {
-    return QUICK_SHOP_ITEMS.map(function (n) { return { name: n, emoji: emojiFor(n) }; });
+    return QUICK_SHOP_ITEMS.map(function (n) { return { name: n, emoji: groceryEmoji(n) }; });
   }
   function quickGroceries() {
     var q = state.quickGroceries;
@@ -7587,26 +7453,42 @@ body.game-on{overflow:hidden}
     if (canRepaint()) render();
   }
   function quickShopEditModal() {
-    if (!isParent()) { toast('자주 사는 식재료 목록은 엄마·아빠만 바꿀 수 있어요 🔒'); return; }
+    if (!momOnlyQuick()) return;
+    quickPickEmoji = '';
     var items = quickGroceries();
     var chips = items.map(function (it, i) {
       return '<span class="chip qedit">' + (it.emoji ? '<b>' + esc(it.emoji) + '</b>' : '') + esc(it.name)
         + '<button type="button" class="qedit-x" data-act="quick:del" data-i="' + i + '"'
         + ' aria-label="' + esc(it.name) + ' 빼기">✕</button></span>';
     }).join('');
+    var palette = QUICK_EMOJI.map(function (e) {
+      return '<button type="button" class="qe-e" data-act="quick:emoji" data-e="' + e + '"'
+        + ' aria-label="이모지 ' + e + '">' + e + '</button>';
+    }).join('');
     openModal('<h3>✏️ 자주 사는 식재료</h3>'
       + '<p class="m-sub">장보기에서 한 번에 담을 재료를 골라 두세요. 여기 있는 재료는 장보기 위에 칩으로 떠요.</p>'
       + '<div class="chips qedit-chips">' + (chips || '<span class="qedit-empty">아직 비었어요 · 기본 목록으로 돌아가요</span>') + '</div>'
       + '<form data-form="quick:add">'
       + '<div class="qedit-add">'
-      + '<input class="input qe-emoji" name="emoji" maxlength="4" placeholder="🥚" aria-label="이모지 (선택)" data-nofocus>'
+      + '<button type="button" class="qe-pick" id="qePick" data-act="quick:emojiOpen" aria-label="이모지 고르기" title="이모지 고르기">🛒</button>'
       + '<input class="input" name="name" maxlength="12" placeholder="예: 치즈" aria-label="재료 이름" required data-nofocus>'
       + '<button class="btn primary sm" type="submit">추가</button>'
-      + '</div></form>'
+      + '</div>'
+      + '<div class="qe-palette" id="qePalette" hidden>' + palette + '</div>'
+      + '</form>'
       + '<div class="modal-actions" style="flex-wrap:wrap;margin-top:14px">'
       + '<button class="btn ghost" type="button" data-act="quick:reset">기본 목록으로 되돌리기</button>'
       + '<button class="btn primary" type="button" data-act="modal:close">완료</button>'
       + '</div>');
+    /* 이름을 치는 동안 이모지가 따라 바뀌어요 (키보드·커서 없이) */
+    var inp = document.querySelector('#modalRoot .qedit-add input[name="name"]');
+    if (inp) {
+      inp.addEventListener('input', function () {
+        if (quickPickEmoji) return;
+        var btn = document.getElementById('qePick');
+        if (btn) btn.textContent = groceryEmoji(inp.value);
+      });
+    }
   }
 
   function viewShop() {
@@ -7627,9 +7509,13 @@ body.game-on{overflow:hidden}
       + '<input class="input" name="text" placeholder="예: 우유 2.3L" maxlength="30" required>'
       + '<button class="add-btn" type="submit" aria-label="장보기 항목 추가">＋</button>'
       + '</form>'
-      + '<div class="quick-shop"><div class="qs-head">자주 사는 식재료 <small>눌러서 바로 추가</small>'
-      + '<button class="qs-edit" type="button" data-act="quick:edit" aria-label="자주 사는 식재료 편집">✏️ 편집</button></div>'
-      + '<div class="chips">' + quick + '</div></div>'
+      + '<div class="quick-shop' + (quickFoldOpen() ? '' : ' closed') + '"><div class="qs-head">자주 사는 식재료 <small>눌러서 바로 추가</small>'
+      + '<button class="qs-edit' + (meId() === 'mom' ? '' : ' locked') + '" type="button" data-act="quick:edit"'
+      + ' aria-label="' + (meId() === 'mom' ? '자주 사는 식재료 편집' : '자주 사는 식재료 편집은 엄마만 할 수 있어요') + '">'
+      + (meId() === 'mom' ? '✏️ 편집' : '🔒 편집') + '</button>'
+      + '<button class="qs-fold" type="button" data-act="quick:fold" aria-expanded="' + (quickFoldOpen() ? 'true' : 'false') + '"'
+      + ' aria-controls="qsBody">' + (quickFoldOpen() ? '▾ 접기' : '▸ 펼치기') + '</button></div>'
+      + '<div class="qs-body" id="qsBody"><div class="chips">' + quick + '</div></div></div>'
       + '<div style="margin-top:10px">' + (rows || emptyBox('🧺', '장보기 리스트가 비었어요', '필요한 재료를 적거나, 위의 자주 사는 식재료를<br>눌러서 바로 담아 보세요.')) + '</div>'
       + (total ? '<div class="shop-actions">'
         + '<button class="btn ghost sm" type="button" data-act="shop:clearDone">체크한 것 지우기</button>'
@@ -9629,6 +9515,34 @@ body.game-on{overflow:hidden}
     render();
     toast('관리자 모드를 나왔어요');
   }
+  /* 🎮 놀이방 하루 판수 — 사람마다 따로 (아빠 관리자 모드) */
+  function limitsBlockHtml() {
+    var rows = MEMBERS.map(function (m) {
+      var n = gameLimitOf(m.id);
+      return '<div class="lim-row">'
+        + '<span class="avatar sm">' + m.emoji + '</span>'
+        + '<span class="n">' + esc(nickOf(m.id)) + '</span>'
+        + '<button class="lim-btn" type="button" data-act="limit:minus" data-id="' + m.id + '" aria-label="' + esc(nickOf(m.id)) + ' 판수 줄이기">−</button>'
+        + '<b class="lim-v" data-id="' + m.id + '">' + (n ? n : '무제한') + '</b>'
+        + '<button class="lim-btn" type="button" data-act="limit:plus" data-id="' + m.id + '" aria-label="' + esc(nickOf(m.id)) + ' 판수 늘리기">＋</button>'
+        + '</div>';
+    }).join('');
+    return '<div class="set-block">'
+      + '<div class="set-block-head"><span class="em">🎮</span><div><b>놀이방 하루 판수</b><small>사람마다 따로 정해요</small></div>'
+      + '<span class="sync-pill ok">가족 함께</span></div>'
+      + '<div class="lim-rows">' + rows + '</div>'
+      + '<p class="hint" style="margin-top:8px"><b>무제한</b>은 게임이 허용하는 하루 20판이에요. 정한 판수는 <b>모든 가족 폰</b>에 함께 보이고, 게임을 열 때 그 사람 판수로 시작해요.</p>'
+      + '<div class="modal-actions" style="margin-top:9px"><button class="btn ghost sm" type="button" data-act="limit:default">모두 3판으로</button></div>'
+      + '</div>';
+  }
+  function paintLimits() {
+    MEMBERS.forEach(function (m) {
+      var el = document.querySelector('.lim-v[data-id="' + m.id + '"]');
+      if (!el) return;
+      var n = gameLimitOf(m.id);
+      el.textContent = n ? String(n) : '무제한';
+    });
+  }
   function adminBadgeHtml() {
     if (!isAdmin()) return '';
     return '<div class="set-block admin-banner">'
@@ -9716,6 +9630,7 @@ body.game-on{overflow:hidden}
       + '</div>'
       : '')
       + (admin ? aiBlockHtml() : '')
+      + (admin ? limitsBlockHtml() : '')
       + (admin ? kmaBlockHtml() : '')
       + themeBlockHtml()
       + nickBlockHtml()
@@ -9795,7 +9710,6 @@ body.game-on{overflow:hidden}
   };
   var gameRoom = { open: false, game: '', kid: '', timer: 0, sig: '' };
 
-  function gameKids() { return ['somi', 'jjuni', 'mom', 'dad']; }
   function memberIdByName(name) {
     var n = String(name || '').trim();
     if (!n) return '';
@@ -9803,10 +9717,65 @@ body.game-on{overflow:hidden}
     for (var j = 0; j < MEMBERS.length; j++) { if (nickOf(MEMBERS[j].id) === n) return MEMBERS[j].id; }
     return '';
   }
-  function roomKid(room) {
-    var saved = state.settings.gameKid;
-    if (saved && memberById(saved)) return saved;
-    return KIDS.indexOf(meId()) >= 0 ? meId() : 'somi';
+  /* 놀이방은 이 폰에 로그인한 사람 한 명만 — 다른 가족으로 바꾸지 않아요 (v1.7.15) */
+  function roomKid() {
+    return meId();
+  }
+  /* 학습방은 아이들만 — 부모가 열면 솜이·쭈니 중에 골라요 */
+  var learnPick = '';
+  function kidsOnly() { return ['somi', 'jjuni']; }
+  function learnKid() {
+    var me = meId();
+    if (me === 'somi' || me === 'jjuni') return me;
+    if (learnPick === 'somi' || learnPick === 'jjuni') return learnPick;
+    learnPick = 'somi';
+    return 'somi';
+  }
+  function actorFor(room) { return room === 'learn' ? learnKid() : roomKid(); }
+
+  /* 🎮 사람마다 하루 판수 (0 = 무제한) — 아빠 관리자 모드에서 정하고 가족과 함께 써요 */
+  var LIMIT_MAX = 20;
+  function gameLimitOf(id) {
+    var v = state.gameLimits ? state.gameLimits[id] : undefined;
+    if (v === 0) return 0;
+    var n = Math.round(Number(v));
+    if (!isFinite(n) || n < 1) return 3;
+    return Math.min(LIMIT_MAX, n);
+  }
+  function limitPass(id) { var n = gameLimitOf(id); return n ? n : LIMIT_MAX; }   /* 게임에서 쓸 하루 판수 */
+  function limitLabel(id) { var n = gameLimitOf(id); return n ? n + '판' : '무제한'; }
+  function setGameLimit(id, n) {
+    if (!MEMBERS.some(function (m) { return m.id === id; })) return;
+    var v = Math.max(0, Math.min(LIMIT_MAX, Math.round(Number(n) || 0)));
+    if (!state.gameLimits || typeof state.gameLimits !== 'object') state.gameLimits = {};
+    state.gameLimits[id] = v;
+    state.gameLimitsAt = Date.now();
+    persist();              /* /hub/gameLimits 로도 올라가요 */
+    screenDirty = true;
+  }
+  function limitsForHub() {
+    var out = { at: state.gameLimitsAt || Date.now() };
+    MEMBERS.forEach(function (m) { out[m.id] = gameLimitOf(m.id); });
+    return out;
+  }
+  function applyGameLimits(obj) {
+    if (!obj || typeof obj !== 'object') return false;
+    var at = Number(obj.at) || 0;
+    if (at < (state.gameLimitsAt || 0)) return false;
+    var next = {};
+    var any = false;
+    MEMBERS.forEach(function (m) {
+      var raw = obj[m.id];
+      if (raw === undefined) return;
+      var n = Math.round(Number(raw));
+      if (!isFinite(n) || n < 0) return;
+      next[m.id] = Math.min(LIMIT_MAX, n);
+      any = true;
+    });
+    if (!any) return false;
+    state.gameLimits = next;
+    state.gameLimitsAt = at || Date.now();
+    return true;
   }
   function playEntry(mid) {
     var e = (state.playStats || {})[mid];
@@ -9909,16 +9878,47 @@ body.game-on{overflow:hidden}
   }
 
   /* --- 게임 화면 열기/닫기 --- */
+  /* 학습방 — 아이 둘의 오늘 공부 요약 (부모가 열었을 때) */
+  function learnBriefHtml(kid) {
+    var e = playEntry(kid) || {};
+    var t = (e.tetris && e.tetris.date === todayISO()) ? e.tetris : {};
+    var a = (e.arcade && e.arcade.date === todayISO()) ? e.arcade : null;
+    var qa = 0, qc = 0;
+    if (t.quiz) { qa += Number(t.quiz.asked) || 0; qc += Number(t.quiz.correct) || 0; }
+    if (a && a.quiz) { qa += Number(a.quiz.asked) || 0; qc += Number(a.quiz.correct) || 0; }
+    var mt = (a && a.match) ? Number(a.match.plays) || 0 : 0;
+    var mb = (a && a.match) ? Number(a.match.best) || 0 : 0;
+    var ai = e.aiQuiz || null;
+    return '<div class="learn-brief">'
+      + '<div class="lb-row"><span>📖 영어·수학 문제</span><b>' + qc + ' / ' + qa + '</b></div>'
+      + '<div class="lb-row"><span>🃏 짝 맞추기</span><b>' + (mt ? mt + '판' + (mb ? ' · 최고 ' + mb.toLocaleString('ko-KR') + '점' : '') : '아직 안 했어요') + '</b></div>'
+      + (ai && ai.asked ? '<div class="lb-row"><span>🤖 AI 퀴즈</span><b>' + (Number(ai.correct) || 0) + ' / ' + (Number(ai.asked) || 0) + '</b></div>' : '')
+      + '</div>';
+  }
+  function learnPickHtml(who) {
+    return '<div class="game-kids learn-pick" role="group" aria-label="누구 공부할까요">' + kidsOnly().map(function (id) {
+      var m = memberById(id);
+      return '<button type="button" class="gk' + (id === who ? ' on' : '') + '" data-act="room:learner" data-kid="' + id + '">'
+        + '<span class="gk-face" aria-hidden="true">' + m.emoji + '</span><span>' + esc(nickOf(id)) + '</span></button>';
+    }).join('') + '</div>';
+  }
   function openRoom(room, kid) {
     var r = ROOMS[room] || ROOMS.play;
-    var who = kid && memberById(kid) ? kid : roomKid(room);
+    var isLearn = room === 'learn';
+    var who = actorFor(room);                 /* 놀이방은 이 폰 주인 · 학습방은 아이 */
     state.settings.gameKid = who;
     persist();
-    var chips = gameKids().map(function (id) {
-      var m = memberById(id);
-      return '<button type="button" class="gk' + (id === who ? ' on' : '') + '" data-act="room:kid" data-room="' + room + '" data-kid="' + id + '">'
-        + '<span class="gk-face" aria-hidden="true">' + m.emoji + '</span><span>' + esc(nickOf(id)) + '</span></button>';
-    }).join('');
+    var busy = isLearn ? '공부' : '놀이';
+    var meM = memberById(who) || MEMBERS[0];
+    var meLine = '<div class="game-me">'
+      + '<span class="gm-face" aria-hidden="true">' + meM.emoji + '</span>'
+      + '<span class="gm-txt"><b>' + esc(nickOf(who)) + '</b>' + roSuffix(nickOf(who)) + ' ' + busy + ' 중</span>'
+      + '<span class="gm-lock" aria-hidden="true">🔒</span></div>';
+    /* 부모가 학습방을 열면 엄마·아빠 대신 솜이·쭈니의 공부 현황을 보여 줘요 */
+    var parentLearn = isLearn && kidsOnly().indexOf(meId()) < 0;
+    var head = parentLearn ? learnPickHtml(who) + learnBriefHtml(who) : meLine;
+    var lim = limitPass(who);
+    var limText = gameLimitOf(who) ? '하루 ' + lim + '번' : '하루 무제한';
     var tiles = r.games.map(function (key) {
       var g = GAMES[key];
       var best = bestOf(who, g.stat);
@@ -9928,13 +9928,18 @@ body.game-on{overflow:hidden}
         + (best ? '<span class="gt-best">' + (key === 'quiz' ? '지금까지 ' + best + '문제 정답' : '최고 ' + best.toLocaleString('ko-KR') + '점') + '</span>' : '')
         + '</span><span class="gt-go" aria-hidden="true">›</span></button>';
     }).join('');
+    var note = isLearn
+      ? '<span>📚 오늘 ' + esc(nickOf(who)) + ' 공부 <b>' + playsTodayText(who) + '판</b></span>'
+      : '<span>🎮 오늘 ' + esc(nickOf(who)) + ' 놀이 <b>' + playsTodayText(who) + '판</b></span>';
     openModal('<h3>' + r.emoji + ' ' + esc(r.name) + '</h3>'
-      + '<p class="m-sub">' + esc(r.sub) + ' · 하루 3번, 문제를 풀면 한 번 더!</p>'
-      + '<div class="game-kids">' + chips + '</div>'
+      + '<p class="m-sub">' + esc(r.sub) + ' · ' + limText + ', 문제를 풀면 한 번 더!</p>'
+      + head
       + '<div class="game-list">' + tiles + '</div>'
       + '<div class="game-note">'
-      + '<span>🎮 오늘 ' + esc(nickOf(who)) + ' 놀이 <b>' + playsTodayText(who) + '판</b></span>'
-      + '<span>⚙️ 관리자 PIN <b>5927</b> · 게임 화면 오른쪽 위 ⚙️</span>'
+      + note
+      + (meId() === 'mom' || meId() === 'dad'
+        ? '<span>⚙️ 관리자 PIN <b>5927</b> · 게임 화면 오른쪽 위 ⚙️</span>'
+        : '<span>🙋 궁금한 건 엄마·아빠에게 물어봐요</span>')
       + '</div>'
       + '<div class="modal-actions"><button class="btn ghost" type="button" data-act="modal:close">닫기</button></div>');
   }
@@ -9952,12 +9957,13 @@ body.game-on{overflow:hidden}
       document.body.style.overflow = '';
       confirmCb = null;
     }
-    var who = kid && memberById(kid) ? kid : roomKid(g.room);
+    var who = actorFor(g.room);                /* 놀이방은 이 폰 주인 · 학습방은 아이 */
     gameRoom.open = true;
     gameRoom.game = game;
     gameRoom.kid = who;
     gameRoom.sig = '';
-    var q = ['player=' + encodeURIComponent(memberById(who).name)];
+    var q = ['player=' + encodeURIComponent(memberById(who).name), 'lock=1', 'nick=' + encodeURIComponent(nickOf(who)),
+      'limit=' + limitPass(who)];
     if (KID_LEVEL[who]) q.push('age=' + KID_LEVEL[who].age);   /* 아이 나이에 맞춰 난이도 */
     if (g.q) q.push(g.q);
     var title = document.getElementById('grTitle');
@@ -10042,8 +10048,6 @@ body.game-on{overflow:hidden}
       + (ai && ai.asked ? '<div class="gcs"><b>' + (Number(ai.correct) || 0) + '/' + (Number(ai.asked) || 0) + '</b><span>AI 퀴즈</span></div>' : '')
       + '</div>'
       + '<div class="chips" style="margin-top:10px">'
-      + '<button type="button" class="chip" data-act="room:open" data-room="play" data-kid="' + kid + '">🎮 놀이방</button>'
-      + '<button type="button" class="chip" data-act="room:open" data-room="learn" data-kid="' + kid + '">📚 학습방</button>'
       + '<button type="button" class="chip ghost" data-act="ai:quiz" data-kid="' + kid + '">🤖 AI 맞춤 퀴즈</button>'
       + '</div></section>';
   }
@@ -10848,8 +10852,11 @@ body.game-on{overflow:hidden}
     'room:open': function (el) {
       openRoom(el.getAttribute('data-room') || 'play', el.getAttribute('data-kid') || '');
     },
-    'room:kid': function (el) {
-      openRoom(el.getAttribute('data-room') || 'play', el.getAttribute('data-kid') || '');
+    'room:learner': function (el) {
+      var id = el.getAttribute('data-kid') || '';
+      if (kidsOnly().indexOf(id) < 0) return;
+      learnPick = id;
+      openRoom('learn');
     },
     'game:open': function (el) {
       openGameRoom(el.getAttribute('data-game') || 'tetris', el.getAttribute('data-kid') || '');
@@ -10996,8 +11003,32 @@ body.game-on{overflow:hidden}
       render();
     },
     'quick:edit': function () { quickShopEditModal(); },
+    'quick:fold': function () {
+      var open = !quickFoldOpen();
+      setQuickFold(open);
+      var box = document.querySelector('.quick-shop');
+      if (box) box.classList.toggle('closed', !open);
+      var btn = document.querySelector('.qs-fold');
+      if (btn) {
+        btn.textContent = open ? '▾ 접기' : '▸ 펼치기';
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      }
+    },
+    'quick:emojiOpen': function () {
+      var pal = document.getElementById('qePalette');
+      if (!pal) return;
+      pal.hidden = !pal.hidden;
+    },
+    'quick:emoji': function (el) {
+      var e = el.getAttribute('data-e') || '';
+      quickPickEmoji = e;
+      var btn = document.getElementById('qePick');
+      if (btn) btn.textContent = e || '🛒';
+      var pal = document.getElementById('qePalette');
+      if (pal) pal.hidden = true;
+    },
     'quick:del': function (el) {
-      if (!isParent()) { toast('자주 사는 식재료 목록은 엄마·아빠만 바꿀 수 있어요 🔒'); return; }
+      if (!momOnlyQuick()) return;
       var i = Number(el.getAttribute('data-i'));
       var items = quickGroceries().slice();
       if (!(i >= 0 && i < items.length)) return;
@@ -11008,7 +11039,7 @@ body.game-on{overflow:hidden}
       toast(gone + ' 을(를) 뺐어요');
     },
     'quick:reset': function () {
-      if (!isParent()) { toast('자주 사는 식재료 목록은 엄마·아빠만 바꿀 수 있어요 🔒'); return; }
+      if (!momOnlyQuick()) return;
       quickSave(defaultQuickGroceries());
       quickShopEditModal();
       toast('기본 목록으로 되돌렸어요');
@@ -11304,6 +11335,21 @@ body.game-on{overflow:hidden}
       render();
       toast('이 폰을 ' + nickOf(sv) + ' 폰으로 설정했어요 ' + memberById(sv).emoji);
     },
+    'limit:plus': function (el) {
+      var id = el.getAttribute('data-id') || '';
+      setGameLimit(id, Math.min(LIMIT_MAX, gameLimitOf(id) + 1));
+      paintLimits();
+    },
+    'limit:minus': function (el) {
+      var id = el.getAttribute('data-id') || '';
+      setGameLimit(id, Math.max(0, gameLimitOf(id) - 1));
+      paintLimits();
+    },
+    'limit:default': function () {
+      MEMBERS.forEach(function (m) { setGameLimit(m.id, 3); });
+      paintLimits();
+      toast('모두 하루 3판으로 맞췄어요 🎮');
+    },
     'admin:exit': function () { adminExit(); },
     'admin:tap': function () {
       /* 앱(웹뷰)에서는 주소창이 없어서, 버전 글자를 5번 빠르게 누르면 관리자 모드 */
@@ -11333,16 +11379,16 @@ body.game-on{overflow:hidden}
       if (!isAdmin() && nid !== meId()) { toast('내 애칭만 바꿀 수 있어요 ✏️'); return; }
       nickModal(nid);
     },
-    /* 3D 우리집 — 방을 크게 열기 / 내 방 크게 보기 / 점프 / 움직임 켜고 끄기 */
-    'lr:enter': function (el) {
-      var rid = el.getAttribute('data-room') || '';
-      if (!HOUSE[rid]) return;
-      if (roomBigOpen()) { bigGoRoom(rid); return; }
-      openRoomBig(rid);
+    /* 3D 우리집 — 거실 크게 열기 / 소파·식탁 쪽으로 / 점프 / 움직임 켜고 끄기 */
+    'lr:spot': function (el) {
+      var key = el.getAttribute('data-spot') || 'sofa';
+      var sc = roomBigOpen() ? lrBig : lr3;
+      if (sc && sc.focusSpot) sc.focusSpot(key);
+      else openRoomBig('living');
     },
     'lr:myroom': function () {
       if (roomBigOpen()) return;
-      openRoomBig(roomLocOf(meId()));
+      openRoomBig('living');
     },
     'lr:motion': function () {
       state.settings.lrMove = !houseMotion();
@@ -11655,15 +11701,16 @@ body.game-on{overflow:hidden}
       return;
     }
     if (kind === 'quick:add') {
-      if (!isParent()) { toast('자주 사는 식재료 목록은 엄마·아빠만 바꿀 수 있어요 🔒'); return; }
+      if (!momOnlyQuick()) return;
       var qn = String(fd.get('name') || '').trim();
       if (!qn) return;
-      var qe = String(fd.get('emoji') || '').trim();
+      var qe = quickPickEmoji || groceryEmoji(qn);
       var items2 = quickGroceries().slice();
       if (items2.some(function (it) { return normName(it.name) === normName(qn); })) {
         toast('이미 목록에 있어요'); return;
       }
-      items2.push({ name: qn.slice(0, 12), emoji: qe || emojiFor(qn) });
+      quickPickEmoji = '';
+      items2.push({ name: qn.slice(0, 12), emoji: qe });
       quickSave(items2);
       quickShopEditModal();
       toast(qn + ' 을(를) 자주 사는 식재료에 넣었어요 ✏️');

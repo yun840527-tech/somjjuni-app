@@ -77,6 +77,8 @@
     registered: false, dropCounter: 0, startedAt: 0
   };
   var paddle = { x: 0, y: 0, w: 86, baseW: 86, h: 13 };
+  /* v1.7.26 — 손가락이 가리키는 자리. 여기로 '순간이동'하지 않고 부드럽게 따라가요 */
+  var paddleTargetX = null;
   var balls = [];
   var bricks = [];
   var items = [];
@@ -343,16 +345,22 @@
       var r = canvas.getBoundingClientRect();
       return clamp(e.clientX - r.left, 0, W);
     }
+    function aim(e) {
+      paddleTargetX = px(e);
+      /* 놀이 중이 아니면(시작 전)에는 바로 자리를 잡아도 괜찮아요 */
+      if (G.phase !== 'playing') { movePaddle(paddleTargetX); paddleTargetX = null; }
+    }
     canvas.addEventListener('pointerdown', function (e) {
       e.preventDefault();
       canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
-      movePaddle(px(e));
+      aim(e);
       if (G.phase === 'playing' && balls.some(function (b) { return b.stuck; })) launch();
     }, { passive: false });
     canvas.addEventListener('pointermove', function (e) {
       if (G.phase !== 'playing') return;
-      movePaddle(px(e));
+      aim(e);
     }, { passive: true });
+    canvas.addEventListener('pointercancel', function () { });
     canvas.addEventListener('pointerup', function (e) {
       if (hint) hint.classList.add('is-hidden');
     });
@@ -419,9 +427,19 @@
     else paddle.w = effPaddleW();
     paddle.w = Math.max(paddle.baseW, paddle.w);
 
-    /* 키보드 패들 */
-    if (keys.left) paddle.x -= 420 * dt;
-    if (keys.right) paddle.x += 420 * dt;
+    /* 패들 — 키보드는 그대로, 손가락은 최고 속도 + 부드러운 감속으로 따라가요 */
+    if (keys.left || keys.right) {
+      paddleTargetX = null;                       /* 키를 쓰면 손가락 목표는 놓아요 */
+      if (keys.left) paddle.x -= 420 * dt;
+      if (keys.right) paddle.x += 420 * dt;
+    } else if (paddleTargetX != null) {
+      var vmax = Math.max(520, W * 2.5);          /* 초당 화면 폭의 2.5배까지만 */
+      var want = (paddleTargetX - paddle.x) * 13; /* 가까워질수록 천천히 (감속) */
+      want = clamp(want, -vmax, vmax);
+      var step = want * dt;
+      if (Math.abs(paddleTargetX - paddle.x) <= Math.abs(step)) paddle.x = paddleTargetX;
+      else paddle.x += step;
+    }
     paddle.x = clamp(paddle.x, paddle.w / 2, W - paddle.w / 2);
 
     /* 공 — 잘게 나눠 충돌을 놓치지 않게 */
@@ -870,6 +888,7 @@
       combo: G.combo, maxCombo: G.maxCombo, best: G.best,
       playing: G.phase === 'playing',
       paddle: { x: Math.round(paddle.x), w: Math.round(paddle.w), y: Math.round(paddle.y) },
+      paddleTarget: paddleTargetX == null ? null : Math.round(paddleTargetX),
       balls: balls.map(function (b) {
         return { x: Math.round(b.x), y: Math.round(b.y), r: Math.round(b.r), stuck: !!b.stuck, vx: Math.round(b.vx), vy: Math.round(b.vy) };
       }),

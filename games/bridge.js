@@ -124,7 +124,9 @@
 
   function tab(name) {
     try {
-      var b = document.querySelector('.tab[data-tab="' + name + '"]') || document.getElementById('tabMatching');
+      /* 게임 주소의 이름(match·matching)과 화면 탭 이름을 맞춰요 — 퍼즐 블라스트(v1.7.16)도 같은 길로 */
+      var nm = name === 'match' ? 'matching' : name;
+      var b = document.querySelector('.tab[data-tab="' + nm + '"]') || document.getElementById('tabMatching');
       if (b) b.click();
     } catch (e) { }
   }
@@ -146,7 +148,8 @@
     else if (p) setPlayer(p);
     var lm = qs('limit');
     if (lm !== null) setLimit(lm);
-    if (qs('game') === 'matching') tab('matching');
+    var gm = qs('game');
+    if (gm) tab(gm);
     if (qs('quiz')) setTimeout(openQuiz, 450);
     try { parent.postMessage({ type: 'coa:ready' }, '*'); } catch (e) { }
     post();

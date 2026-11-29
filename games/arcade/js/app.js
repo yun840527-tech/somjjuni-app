@@ -10,7 +10,7 @@
   var newPinBuf = '';
   var pinStep = 1;
   var toastTimer = null;
-  var lastEntry = { watermelon: null, match: null, puzzle: null };
+  var lastEntry = { watermelon: null, match: null, puzzle: null, rain: null };
   var rankGame = 'watermelon';
   /* 코아 스터디 전용 모드 — 가족 앱의 코아 스터디는 games/arcade/index.html?study=1&quiz=1
      (영어·수학 문제) 또는 ?study=1&game=matching (영단어 짝 맞추기) 으로 열렸어요.
@@ -51,7 +51,7 @@
       add.addEventListener('click', openPlayerSheet);
       box.appendChild(add);
     });
-    ['wmResultPlayer', 'mtResultPlayer', 'pbResultPlayer'].forEach(function (id) {
+    ['wmResultPlayer', 'mtResultPlayer', 'pbResultPlayer', 'rnResultPlayer'].forEach(function (id) {
       var el = $(id);
       if (el) el.textContent = p.current;
     });
@@ -83,7 +83,7 @@
     renderPlayers();
     if (window.Sfx) Sfx.tap();
     // 결과 화면에서 바꿨다면 방금 기록의 이름도 바꿔 준다
-    ['watermelon', 'match', 'puzzle'].forEach(function (g) {
+    ['watermelon', 'match', 'puzzle', 'rain'].forEach(function (g) {
       if (lastEntry[g] && window.Ranking) {
         Ranking.rename(g, lastEntry[g].id, nm);
       }
@@ -103,7 +103,7 @@
   }
 
   function openRank(game) {
-    rankGame = (game === 'match' || game === 'puzzle') ? game : 'watermelon';
+    rankGame = (game === 'match' || game === 'puzzle' || game === 'rain') ? game : 'watermelon';
     hideSheet('limitSheet');
     hideSheet('playerSheet');
     renderRank();
@@ -191,16 +191,19 @@
 
   /* ---------------- 탭 ---------------- */
   function switchTab(name, silent) {
-    if (name !== 'watermelon' && name !== 'matching' && name !== 'puzzle') name = 'watermelon';
+    if (name !== 'watermelon' && name !== 'matching' && name !== 'puzzle' && name !== 'rain') name = 'watermelon';
     if (!silent && currentTab === name) return;
 
     // 다른 탭으로 갈 때 진행 중인 게임은 잠시 멈춘다
     if (name !== 'watermelon' && window.Watermelon) Watermelon.pause();
     if (name !== 'matching' && window.Matching) Matching.stop();
     if (name !== 'puzzle' && window.Puzzle) Puzzle.pause();
+    if (name !== 'rain' && window.QuizRain) QuizRain.stop();
 
     currentTab = name;
-    if (window.Sfx) Sfx.setBgmVariant(name === 'matching' ? 'matching' : (name === 'puzzle' ? 'puzzle' : 'watermelon'));
+    if (window.Sfx) {
+      Sfx.setBgmVariant(name === 'matching' ? 'matching' : (name === 'puzzle' ? 'puzzle' : (name === 'rain' ? 'rain' : 'watermelon')));
+    }
     Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (t) {
       var on = t.dataset.tab === name;
       t.classList.toggle('is-active', on);
@@ -209,14 +212,18 @@
     var wm = $('view-watermelon');
     var mt = $('view-matching');
     var pz = $('view-puzzle');
+    var rn = $('view-rain');
     if (wm) { wm.classList.toggle('is-active', name === 'watermelon'); wm.hidden = name !== 'watermelon'; }
     if (mt) { mt.classList.toggle('is-active', name === 'matching'); mt.hidden = name !== 'matching'; }
     if (pz) { pz.classList.toggle('is-active', name === 'puzzle'); pz.hidden = name !== 'puzzle'; }
+    if (rn) { rn.classList.toggle('is-active', name === 'rain'); rn.hidden = name !== 'rain'; }
 
     if (name === 'watermelon') {
       if (window.Watermelon) Watermelon.resume();
     } else if (name === 'matching') {
       if (window.Matching) Matching.resume();
+    } else if (name === 'rain') {
+      if (window.QuizRain) QuizRain.resume();
     } else if (window.Puzzle) {
       Puzzle.resume();
     }
@@ -237,6 +244,7 @@
     if (window.Watermelon) Watermelon.updateIdleNote();
     if (window.Matching) Matching.updateIdleNote();
     if (window.Puzzle) Puzzle.updateIdleNote();
+    if (window.QuizRain) QuizRain.updateIdleNote();
 
     var statUsed = $('statUsed');
     var statLeft = $('statLeft');
@@ -264,12 +272,14 @@
     if (Store.remaining() <= 0) { showLimit(); return false; }
     if (!Store.consume()) { showLimit(); return false; }
     hideSheet('limitSheet');
-    var tab = game === 'matching' ? 'matching' : (game === 'puzzle' ? 'puzzle' : 'watermelon');
+    var tab = game === 'matching' ? 'matching' : (game === 'puzzle' ? 'puzzle' : (game === 'rain' ? 'rain' : 'watermelon'));
     switchTab(tab);
     if (game === 'matching') {
       if (window.Matching) Matching.start();
     } else if (game === 'puzzle') {
       if (window.Puzzle) Puzzle.start();
+    } else if (game === 'rain') {
+      if (window.QuizRain) QuizRain.start();
     } else if (window.Watermelon) {
       Watermelon.start();
     }
@@ -279,7 +289,7 @@
   App.requestStart = requestStart;
 
   /* ---------------- 코아 스터디 전용 모드 ---------------- */
-  var STUDY_NAME = { quiz: '영어·수학 문제', matching: '영단어 짝 맞추기' };
+  var STUDY_NAME = { quiz: '영어·수학 문제', matching: '영단어 짝 맞추기', rain: '🌧️ 퀴즈 레인' };
 
   /* 주소에 study=1 · quiz=1 · game=matching 이 있으면 '퀴즈' · '짝 맞추기'를 돌려줘요 */
   function readStudyMode() {
@@ -292,14 +302,16 @@
     if (flag === '0' || flag === 'false') return '';
     if (qs.get('quiz') === '1') return 'quiz';
     if (qs.get('game') === 'matching' || qs.get('game') === 'match') return 'matching';
+    if (qs.get('game') === 'rain') return 'rain';
     if (flag === 'matching' || flag === 'match') return 'matching';
+    if (flag === 'rain') return 'rain';
     if (flag === 'quiz' || flag === '1') return 'quiz';
     return '';
   }
 
   /* 아케이드 탭·과일 합치기 화면을 감추고 학습 화면만 보여요 */
   function applyStudyMode(game) {
-    studyMode = (game === 'matching') ? 'matching' : 'quiz';
+    studyMode = (game === 'matching' || game === 'rain') ? game : 'quiz';
     try {
       var app = $('app') || document.querySelector('.app');
       if (app) {
@@ -417,7 +429,7 @@
     var left = $('statLeft');
     if (d) d.textContent = String(s.daily);
     if (a) a.textContent = String(s.age);
-    if (hint) hint.textContent = Store.ageBandLabel(s.age) + ' · 영어·수학 난이도';
+    if (hint) hint.textContent = Store.ageBandLabel(s.age) + ' · 외국어·수학 난이도';
     if (used) used.textContent = Store.used() + '회';
     if (left) left.textContent = Store.remaining() + '회';
     refresh();
@@ -509,7 +521,7 @@
 
     var btnRank = $('btnRank');
     if (btnRank) btnRank.addEventListener('click', function () {
-      openRank(currentTab === 'matching' ? 'match' : (currentTab === 'puzzle' ? 'puzzle' : 'watermelon'));
+      openRank(currentTab === 'matching' ? 'match' : (currentTab === 'puzzle' ? 'puzzle' : (currentTab === 'rain' ? 'rain' : 'watermelon')));
     });
 
     Array.prototype.forEach.call(document.querySelectorAll('[data-open-rank]'), function (b) {
@@ -569,6 +581,9 @@
       pbStartBtn: function () { requestStart('puzzle'); },
       pbRetryBtn: function () { requestStart('puzzle'); },
       pbHomeBtn: function () { if (window.Puzzle) Puzzle.toIdle(); refresh(); },
+      rnStartBtn: function () { requestStart('rain'); },
+      rnRetryBtn: function () { requestStart('rain'); },
+      rnHomeBtn: function () { if (window.QuizRain) QuizRain.toIdle(); refresh(); },
       adminDoneBtn: function () { hideSheet('adminSheet'); adminUnlocked = false; },
       adminResetBtn: function () {
         Store.resetToday();
@@ -677,13 +692,14 @@
     if (window.Watermelon) Watermelon.init();
     if (window.Matching) Matching.init();
     if (window.Puzzle) Puzzle.init();
+    if (window.QuizRain) QuizRain.init();
     if (window.Quiz) Quiz.init();
     if (window.Report) Report.init();
     wire();
     renderPlayers();
     var study = readStudyMode();
     if (study) applyStudyMode(study);
-    switchTab(study === 'matching' ? 'matching' : 'watermelon', true);
+    switchTab(study === 'matching' ? 'matching' : (study === 'rain' ? 'rain' : 'watermelon'), true);
     refresh();
     if (study === 'quiz' && window.Quiz) Quiz.open();
   }

@@ -2,7 +2,7 @@
    - 네트워크 우선(pass-through): 항상 최신 index.html을 받아오고,
      인터넷이 끊겼을 때만 마지막으로 받아 둔 사본을 보여줘요.
    - Chrome의 "설치" 버튼은 fetch 핸들러가 있는 서비스 워커가 있어야 떠요. */
-const CACHE = 'somjjuni-v14';  /* 1.7.18 — 📖 사용설명서를 지금 앱 기능(3D 우리집·놀이방 4종·AI·알림)에 맞게 새로 씀 */
+const CACHE = 'somjjuni-v15';  /* 1.7.18 — 아케이드 퍼즐블라스트 하단 트레이 높이 고정(세로 막대 4·5칸) 수정 반영 */
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

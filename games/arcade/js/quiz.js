@@ -29,6 +29,9 @@
     elSpeak = $('quizSpeakBtn');
     elSpeakLabel = elSpeak;
 
+    var note = $('quizSpeechNote');
+    if (note) note.hidden = !!(window.Speech && Speech.supported);
+
     if (elSpeak) {
       elSpeak.addEventListener('click', function () {
         var q = questions[qi];

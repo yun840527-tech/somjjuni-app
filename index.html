@@ -1866,6 +1866,8 @@ body.theme-dark .nick-edit{background:var(--btn-bg);color:var(--ink-2)}
 .game-tile{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:15px 16px;border-radius:var(--r-md);border:1.5px solid var(--line);background:linear-gradient(140deg,var(--card),var(--card-2));box-shadow:var(--shadow-soft)}
 .game-tile:active{transform:scale(.985)}
 .gt-emoji{font-size:30px;line-height:1}
+.gt-emoji.gt-ico{width:34px;height:34px;flex:0 0 34px;border-radius:11px;overflow:hidden;background:var(--line-2)}
+.gt-emoji.gt-ico img{width:100%;height:100%;object-fit:cover;display:block}
 .gt-body{display:flex;flex-direction:column;flex:1;min-width:0}
 .gt-body b{font-size:16.5px}
 .gt-body small{font-size:12px;color:var(--ink-3);font-weight:700;line-height:1.35}
@@ -1895,6 +1897,7 @@ body.game-on{overflow:hidden}
 .gr-back:active,.gr-help:active{transform:scale(.94)}
 .gr-title{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}
 .gr-title b{font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gr-title b .gr-ico{width:19px;height:19px;border-radius:6px;object-fit:cover;margin-right:5px;vertical-align:-4px}
 .gr-title span{font-size:11.5px;color:var(--ink-3);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gr-frame{flex:1;min-height:0;position:relative;background:#FFF8F0}
 .gr-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#FFF8F0}
@@ -2045,7 +2048,7 @@ body.game-on{overflow:hidden}
   var APP_KEY = 'familyApp.v2';
   var WKEY = 'familyApp.weather.v2.';
   var GH_API = 'https://api.github.com';
-  var APP_VERSION = '1.7.20';
+  var APP_VERSION = '1.7.21';
   var ADMIN_KEY = 'somjjuni_admin';            /* 관리자 모드 표시 (탭 단위) */
   var LOCK_KEY = 'somjjuni_profile_locked';    /* 이 기기의 주인 (한 명) */
   var ADMIN_TAPS = 0;                          /* 앱(웹뷰)에서 숨은 관리자 입구 */
@@ -9818,14 +9821,19 @@ body.game-on{overflow:hidden}
     watermelon: { room: 'play', name: '과일 합치기', emoji: '🍉', desc: '같은 과일끼리 붙여 수박까지 키워요', url: 'games/arcade/index.html', q: 'game=watermelon', stat: 'watermelon' },
     puzzle: { room: 'play', name: '퍼즐 블라스트', emoji: '🧩', desc: '블록을 채워 한 줄씩 시원하게 터뜨려요', url: 'games/arcade/index.html', q: 'game=puzzle', stat: 'puzzle' },
     royal: { room: 'play', name: '코아 킹덤', emoji: '👑', desc: '보석 3개를 맞춰 로켓·폭탄을 만들어요', url: 'games/royal/index.html', q: '', stat: 'royal' },
-    tetris: { room: 'play', name: '코아 블럭', emoji: '🐶', desc: '줄을 지우면 폭탄·번개 아이템이 터져요', url: 'games/tetris/index.html', q: '', stat: 'tetris' },
-    quiz: { room: 'learn', name: '영어·수학 문제', emoji: '📖', desc: '5문제를 맞히면 오늘 놀이 +1회', url: 'games/arcade/index.html', q: 'quiz=1', stat: 'quiz' },
-    matching: { room: 'learn', name: '그림·영단어 짝 맞추기', emoji: '🃏', desc: '카드를 뒤집어 영어 단어를 익혀요', url: 'games/arcade/index.html', q: 'game=matching', stat: 'match' }
+    tetris: { room: 'play', name: '코아 블럭', img: 'icon-192.png', desc: '줄을 지우면 폭탄·번개 아이템이 터져요', url: 'games/tetris/index.html', q: '', stat: 'tetris' },
+    quiz: { room: 'learn', name: '영어·수학 문제', emoji: '📖', desc: '5문제를 맞히면 오늘 놀이 +1회', url: 'games/arcade/index.html', q: 'quiz=1&study=1', stat: 'quiz' },
+    matching: { room: 'learn', name: '그림·영단어 짝 맞추기', emoji: '🃏', desc: '카드를 뒤집어 영어 단어를 익혀요', url: 'games/arcade/index.html', q: 'game=matching&study=1', stat: 'match' }
   };
   var ROOMS = {
     play: { name: '코아 아케이드', emoji: '🎮', sub: '신나게 놀아요', games: ['watermelon', 'puzzle', 'royal', 'tetris'] },
     learn: { name: '코아 스터디', emoji: '📚', sub: '놀면서 영어·수학', games: ['quiz', 'matching'] }
   };
+  /* 게임 아이콘 — 기본은 이모지, 코아 블럭은 실제 코아 캐릭터 아이콘(icon-192.png)을 써요 (v1.7.21) */
+  function gameFaceHtml(g) {
+    if (g && g.img) return '<span class="gt-emoji gt-ico" aria-hidden="true"><img src="' + g.img + '" alt=""></span>';
+    return '<span class="gt-emoji" aria-hidden="true">' + (g.emoji || '🎮') + '</span>';
+  }
   var KID_LEVEL = {
     somi: { grade: '중학교 1학년', age: 13 },
     jjuni: { grade: '초등학교 4학년', age: 10 }
@@ -10074,7 +10082,7 @@ body.game-on{overflow:hidden}
       var g = GAMES[key];
       var best = bestOf(who, g.stat);
       return '<button type="button" class="game-tile" data-act="game:open" data-game="' + key + '" data-kid="' + who + '">'
-        + '<span class="gt-emoji" aria-hidden="true">' + g.emoji + '</span>'
+        + gameFaceHtml(g)
         + '<span class="gt-body"><b>' + esc(g.name) + '</b><small>' + esc(g.desc) + '</small>'
         + (best ? '<span class="gt-best">' + (key === 'quiz' ? '지금까지 ' + best + '문제 정답' : '최고 ' + best.toLocaleString('ko-KR') + '점') + '</span>' : '')
         + '</span><span class="gt-go" aria-hidden="true">›</span></button>';
@@ -10119,7 +10127,10 @@ body.game-on{overflow:hidden}
     if (g.q) q.push(g.q);
     var title = document.getElementById('grTitle');
     var sub = document.getElementById('grSub');
-    if (title) title.textContent = g.emoji + ' ' + g.name;
+    if (title) {
+      if (g.img) title.innerHTML = '<img class="gr-ico" src="' + g.img + '" alt="">' + esc(g.name);
+      else title.textContent = g.emoji + ' ' + g.name;
+    }
     if (sub) sub.textContent = ROOMS[g.room].name + ' · ' + nickOf(who);
     frame.src = g.url + '?' + q.join('&');
     el.hidden = false;

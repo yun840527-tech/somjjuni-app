@@ -1542,6 +1542,9 @@ body.theme-dark .nick-edit{background:var(--btn-bg);color:var(--ink-2)}
 
 /* --- 내 기분 바로 고르기 --- */
 .living-quick{display:flex;gap:5px;margin-top:11px;align-items:stretch}
+.quick-shop .qs-lock-note{color:var(--ink-3)}
+.quick-shop .chip.quick-q.locked{opacity:.62}
+.quick-shop .chip.quick-q.locked:active{transform:none}
 .living-quick .q{
   flex:1 1 0;display:grid;place-items:center;padding:6px 0 5px;min-width:0;
   border:1.3px solid var(--line);border-radius:13px;background:var(--surface,#FFFDFA);
@@ -6034,6 +6037,8 @@ body.game-on{overflow:hidden}
     var CH_PAD = 0.22 * LR3_CHAR_SCALE;
     /* 화면 왼쪽·오른쪽으로 이만큼은 떨어져 서요 (몸이 커져서 몸·이름표가 겹치지 않게) */
     var CH_GAP = 0.95 * LR3_CHAR_SCALE;
+    /* 크게 보기는 화면에 보이는 폭이 좁아서, 조금 더 가까이 서요 (몸이 잘리지 않게) */
+    function gapNow() { return bigMode ? CH_GAP * 0.85 : CH_GAP; }
     var HX0 = -5.3, HX1 = 5.3, HZ0 = -2.9, HZ1 = 2.9;
 
     /* ---- 팔레트 ---- */
@@ -6888,7 +6893,7 @@ body.game-on{overflow:hidden}
         for (var j = 0; j < MEMBERS.length; j++) {
           var o = chars[MEMBERS[j].id];
           if (!o || o === ch || o.room !== ch.room) continue;
-          if (Math.abs(x - o.x) < CH_GAP * 0.95) { near = true; break; }
+          if (Math.abs(x - o.x) < gapNow() * 0.95) { near = true; break; }
         }
         if (near) continue;
         ch.tx = x; ch.tz = z;
@@ -6977,16 +6982,17 @@ body.game-on{overflow:hidden}
         if (!o || o === ch || o.room !== ch.room || ch.leap) continue;
         var sx = ch.x - o.x, sz = ch.z - o.z;
         var dd = Math.sqrt(sx * sx + sz * sz);
-        if (Math.abs(sx) < CH_GAP && dd < CH_GAP * 1.3) {
+        var gNow = gapNow();
+        if (Math.abs(sx) < gNow && dd < gNow * 1.3) {
           var sgn = sx > 0.0001 ? 1 : (sx < -0.0001 ? -1 : (ch.idx > o.idx ? 1 : -1));
-          var push = Math.min(0.03, (CH_GAP - Math.abs(sx)) * 0.08 + 0.004);
+          var push = Math.min(0.03, (gNow - Math.abs(sx)) * 0.08 + 0.004);
           ch.x += sgn * push;
         }
       }
       var w = HOUSE[ch.room].walk;
       /* 크게 보기는 화면에 보이는 폭이 좁아서, 몸이 잘리지 않게 조금 안쪽까지만 걸어요 */
-      var wx0 = bigMode ? Math.max(w.x0, -2.4) : w.x0;
-      var wx1 = bigMode ? Math.min(w.x1, 2.4) : w.x1;
+      var wx0 = bigMode ? Math.max(w.x0, -2.15) : w.x0;
+      var wx1 = bigMode ? Math.min(w.x1, 2.15) : w.x1;
       ch.x = clamp(ch.x, wx0 - 0.05, wx1 + 0.05);
       ch.z = clamp(ch.z, w.z0 - 0.05, w.z1 + 0.05);
     }
@@ -7241,8 +7247,10 @@ body.game-on{overflow:hidden}
         MEMBERS.forEach(function (m) {
           var c0 = chars[m.id];
           if (!c0 || c0.room !== 'living') return;
-          cxMin = Math.min(cxMin, c0.x);
-          cxMax = Math.max(cxMax, c0.x);
+          /* 실제로 서게 될 자리(±2.4m)로 계산해야 카메라가 가족을 가운데 잡아요 */
+          var vx = clamp(c0.x, -2.15, 2.15);
+          cxMin = Math.min(cxMin, vx);
+          cxMax = Math.max(cxMax, vx);
         });
         goal.tx = (cxMax > cxMin) ? clamp((cxMin + cxMax) / 2, -1.2, 1.2) : -0.2;
         goal.ty = 0.86;
@@ -7596,6 +7604,11 @@ body.game-on{overflow:hidden}
     var rows = state.shopping.map(shopRow).join('');
     var quick = quickGroceries().map(function (it) {
       var have = state.shopping.some(function (s) { return !s.checked && normName(s.text) === normName(it.name); });
+      if (meId() !== 'mom') {
+        return '<button type="button" class="chip quick-q locked" data-act="shop:quick" data-name="' + esc(it.name) + '"'
+          + ' data-locked="1" title="자주 사는 식재료 추가는 엄마만 할 수 있어요">'
+          + (it.emoji ? esc(it.emoji) + ' ' : '') + esc(it.name) + ' 🔒</button>';
+      }
       return '<button type="button" class="chip quick-q' + (have ? ' on' : '') + '" data-act="shop:quick" data-name="' + esc(it.name) + '">'
         + (have ? '✓ ' : '+ ') + (it.emoji ? esc(it.emoji) + ' ' : '') + esc(it.name) + '</button>';
     }).join('');
@@ -7607,7 +7620,9 @@ body.game-on{overflow:hidden}
       + '<input class="input" name="text" placeholder="예: 우유 2.3L" maxlength="30" required>'
       + '<button class="add-btn" type="submit" aria-label="장보기 항목 추가">＋</button>'
       + '</form>'
-      + '<div class="quick-shop' + (quickFoldOpen() ? '' : ' closed') + '"><div class="qs-head">자주 사는 식재료 <small>눌러서 바로 추가</small>'
+      + '<div class="quick-shop' + (quickFoldOpen() ? '' : ' closed') + (meId() === 'mom' ? '' : ' is-locked') + '">'
+      + '<div class="qs-head">자주 사는 식재료 '
+      + (meId() === 'mom' ? '<small>눌러서 바로 추가</small>' : '<small class="qs-lock-note">엄마만 추가 가능 🔒</small>')
       + '<button class="qs-edit' + (meId() === 'mom' ? '' : ' locked') + '" type="button" data-act="quick:edit"'
       + ' aria-label="' + (meId() === 'mom' ? '자주 사는 식재료 편집' : '자주 사는 식재료 편집은 엄마만 할 수 있어요') + '">'
       + (meId() === 'mom' ? '✏️ 편집' : '🔒 편집') + '</button>'
@@ -11539,6 +11554,8 @@ body.game-on{overflow:hidden}
       toast('장보기 리스트에 담았어요 🛒');
     },
     'shop:quick': function (el) {
+      /* 자주 사는 식재료는 엄마 몫이에요 — 다른 가족이 눌러도 담기지 않아요 (v1.7.26) */
+      if (meId() !== 'mom') { toast('자주 사는 식재료 추가는 엄마만 할 수 있어요 🔒'); return; }
       var qname = String(el.getAttribute('data-name') || '').trim();
       if (!qname) return;
       var dup = state.shopping.filter(function (s) { return !s.checked && normName(s.text) === normName(qname); })[0];

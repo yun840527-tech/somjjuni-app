@@ -9418,7 +9418,7 @@ body.game-on{overflow:hidden}
       + '<li><b>아이들 탭</b> — 위에서 <b>솜이 / 쭈니</b>를 골라 오늘 학원, 주간 학원 시간표, 학교 일정, <b>준비물 체크리스트</b>를 봐요. 준비물은 누르면 완료로 바뀌어요.</li>'
       + '<li><b>🌟 칭찬 스티커</b> — 미션을 하나 끝낼 때마다 ⭐이 붙어요. 목표(기본 10개)를 채우면 보상(예: 주말 간식) 받을 시간! 목표 개수와 보상 이름은 그 자리에서 바꿔요.</li>'
       + '<li><b>🎮 코아 아케이드 4종</b> — <b>🍉 과일 합치기</b>(같은 과일을 붙여 수박까지) · <b>🧩 퍼즐 블라스트</b>(블록을 채워 한 줄씩 터뜨리기) · <b>👑 코아 킹덤</b>(보석 3개를 맞춰 로켓·폭탄 만들기) · <b>🐶 코아 블럭</b>(줄을 지우면 폭탄·번개 아이템)</li>'
-      + '<li><b>📚 코아 스터디</b> — <b>📖 영어·수학 문제</b>와 <b>🃏 그림·영단어 짝 맞추기</b>. 영어 문제는 발음도 들려줘요 🔊</li>'
+      + '<li><b>📚 코아 스터디</b> — <b>📖 영어·수학 문제</b> · <b>🃏 그림·영단어 짝 맞추기</b> · <b>🌧️ 퀴즈 레인</b>. 영어·일본어·중국어·독일어·한국어와 수학을 골라 풀고, 발음도 들려줘요 🔊</li>'
       + '<li><b>🗓️ 일정 탭</b> — 달력에 <b>공휴일(빨간 날)</b>이 표시돼요. 날짜를 누르면 그날 일정이 보이고 가족 일정을 더해요. <b>💘 D-Day · 기념일</b>에 생일·결혼기념일·여행 날짜를 담아 두면 지난 날은 <b>N일 지남</b>, 앞으로는 <b>D-N</b>, 오늘은 <b>D-DAY</b>로 보여 줘요. <b>매년 반복</b>을 켜면 다음 기념일까지 남은 날도 알려 줘요.</li>'
       + '<li><b>📸 사진첩</b> — 사진을 누르면 화면 가득 크게 보여요. 🔍+ / 🔍− 로 확대·축소, 두 번 톡톡이면 1x↔2.2x, 두 손가락으로 꼬집어도 돼요. ✕ 로 닫아요.</li>'
       + '<li><b>🎬 동영상 올리기</b> — 버튼 한 번이면 <b>가족 구글 드라이브에 자동 저장</b>되고 로그인이 필요 없어요. 유튜브·구글 드라이브 링크를 붙여넣는 🔗 링크 추가도 있어요.</li>'
@@ -10197,7 +10197,7 @@ body.game-on{overflow:hidden}
       + '<button type="button" class="room-tile play" data-act="room:open" data-room="play">'
       + '<span class="rt-emoji" aria-hidden="true">🎮</span><span class="rt-txt"><b>코아 아케이드</b><small>미니게임 4종</small></span></button>'
       + '<button type="button" class="room-tile learn" data-act="room:open" data-room="learn">'
-      + '<span class="rt-emoji" aria-hidden="true">📚</span><span class="rt-txt"><b>코아 스터디</b><small>문제 · 짝 맞추기</small></span></button>'
+      + '<span class="rt-emoji" aria-hidden="true">📚</span><span class="rt-txt"><b>코아 스터디</b><small>문제 · 짝 맞추기 · 퀴즈 레인</small></span></button>'
       + '</div></section>';
   }
   /* 아이들 탭 — 그 아이의 오늘 놀이·공부 */
@@ -10552,7 +10552,7 @@ body.game-on{overflow:hidden}
         ok += numOr((e.tetris.quiz || {}).correct);
       }
       if (e.arcade && (e.arcade.date || '') >= f.from) {
-        plays += numOr((e.arcade.watermelon || {}).plays) + numOr((e.arcade.puzzle || {}).plays) + numOr((e.arcade.match || {}).plays);
+        plays += numOr((e.arcade.watermelon || {}).plays) + numOr((e.arcade.puzzle || {}).plays) + numOr((e.arcade.match || {}).plays) + numOr((e.arcade.rain || {}).plays);
         asked += numOr((e.arcade.quiz || {}).asked);
         ok += numOr((e.arcade.quiz || {}).correct);
       }
@@ -10562,7 +10562,7 @@ body.game-on{overflow:hidden}
         ok += numOr((e.royal.quiz || {}).correct);
       }
       if (e.aiQuiz) { asked += numOr(e.aiQuiz.asked); ok += numOr(e.aiQuiz.correct); }
-      if (plays || asked) f.games.push({ name: m.name, plays: plays, asked: asked, ok: ok, best: Math.max(numOr(e.bestTetris), numOr(e.bestWatermelon), numOr(e.bestMatch), numOr(e.bestPuzzle), numOr(e.bestRoyal)) });
+      if (plays || asked) f.games.push({ name: m.name, plays: plays, asked: asked, ok: ok, best: Math.max(numOr(e.bestTetris), numOr(e.bestWatermelon), numOr(e.bestMatch), numOr(e.bestPuzzle), numOr(e.bestRoyal), numOr(e.bestRain)) });
       f.quizzes += asked; f.quizOk += ok;
     });
     return f;
@@ -10760,7 +10760,7 @@ body.game-on{overflow:hidden}
       + '<p class="m-sub">하루 놀이 횟수(기본 3회)가 있고, 영어·수학 5문제를 다 맞히면 한 번 더 놀 수 있어요.</p>'
       + '<ul class="ai-help">'
       + '<li><b>코아 아케이드</b> — 🍉 과일 합치기 · 🧩 퍼즐 블라스트 · 👑 코아 킹덤 · 🐶 코아 블럭</li>'
-      + '<li><b>코아 스터디</b> — 📖 영어·수학 문제 · 🃏 그림·영단어 짝 맞추기</li>'
+      + '<li><b>코아 스터디</b> — 📖 영어·수학 문제 · 🃏 그림·영단어 짝 맞추기 · 🌧️ 퀴즈 레인</li>'
       + '<li>영어 문제는 🔊 발음 듣기로 원어민 발음을 들려줘요.</li>'
       + '<li>게임마다 <b>가족 랭킹 Top 10</b>이 쌓이고, 아이들 기록은 엄마·아빠 폰에서도 보여요.</li>'
       + '<li>하루 횟수·나이(5~13세)는 게임 화면 오른쪽 위 <b>⚙️ 관리자</b>에서 PIN <b>5927</b> 로 바꿔요.</li>'

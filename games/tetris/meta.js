@@ -742,16 +742,53 @@
     return out;
   }
 
-  /* ───────────── 영어 발음 (Web Speech API) ─────────────
+  /* ───────────── v1.7.23 — 폰 앱(APK)의 네이티브 TTS 찾기 ─────────────
+     웹뷰 speechSynthesis 가 삼성 폰 등에서 소리를 못 내는 문제 때문에,
+     앱 다리(window.SomjjuniNative · Capacitor SomjjuniNativePlugin)가 있으면
+     폰의 글자 읽어주기(TTS)로 바로 읽어요. 게임은 앱 안 iframe 으로 떠서 부모 창도 살펴요. */
+  function findNativeTts(w) {
+    if (!w) return null;
+    try {
+      const n = w.SomjjuniNative;
+      if (n && typeof n.speak === 'function') {
+        return {
+          kind: 'bridge',
+          speak: (t, lang) => n.speak(String(t), String(lang || 'en-US')),
+          stop: () => { try { if (typeof n.stopSpeak === 'function') n.stopSpeak(); } catch (e) { /* noop */ } },
+        };
+      }
+    } catch (e) { /* noop */ }
+    try {
+      const p = w.Capacitor && w.Capacitor.Plugins && w.Capacitor.Plugins.SomjjuniNative;
+      if (p && typeof p.speak === 'function') {
+        return {
+          kind: 'plugin',
+          speak: (t, lang) => p.speak({ text: String(t), lang: String(lang || 'en-US') }),
+          stop: () => { try { p.stopSpeak(); } catch (e) { /* noop */ } },
+        };
+      }
+    } catch (e) { /* noop */ }
+    return null;
+  }
+  let NativeTts = findNativeTts(window);
+  if (!NativeTts) {
+    try { if (window.parent && window.parent !== window) NativeTts = findNativeTts(window.parent); } catch (e) { /* noop */ }
+  }
+  if (!NativeTts) {
+    try { if (window.top && window.top !== window) NativeTts = findNativeTts(window.top); } catch (e) { /* noop */ }
+  }
+  const WebSpeechOk = (() => {
+    try { return !!(window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function'); } catch (e) { return false; }
+  })();
+
+  /* ───────────── 영어 발음 (네이티브 TTS → Web Speech API) ─────────────
      안드로이드 크롬 · 삼성 인터넷 · 인앱 웹뷰 대응
      - voiceschanged + en-US/en 음성 안전 선택 (없으면 lang='en-US' 만)
      - cancel() 직후 speak() 하면 씹히는 버그 → 40ms 뒤 재생
      - utterance 참조 유지 (GC 로 발음이 끊기지 않게) · paused 면 resume()
      - speechSynthesis 자체가 없는 웹뷰: 콘솔 에러 없이 false 반환 + 안내 토스트  ───────────── */
   const Speech = {
-    supported: (() => {
-      try { return !!(window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function'); } catch (e) { return false; }
-    })(),
+    supported: !!(NativeTts || WebSpeechOk),
     voices: [],
     preferred: null,
     timer: null,
@@ -816,7 +853,7 @@
 
     /** 첫 터치에서 음성 목록을 깨우고 멈춰 있으면 풀어 준다 */
     warm() {
-      if (!this.supported) return;
+      if (NativeTts || !WebSpeechOk) return;
       const sy = window.speechSynthesis;
       this.loadVoices();
       try { if (sy.paused) sy.resume(); } catch (e) { /* noop */ }
@@ -825,11 +862,23 @@
     speak(text, lang) {
       if (!text) return false;
       if (!this.supported) return false;         // 콘솔 에러 없이 조용히 실패 (화면에서 안내)
-      const sy = window.speechSynthesis;
       this.lastText = String(text);
       this.lastLang = String(lang || 'en-US');
       this.spoken += 1;
-      const token = ++this.seq;
+      this.seq += 1;
+      const token = this.seq;
+
+      /* 폰 앱 안이면 폰 TTS 가 직접 읽어요 */
+      if (NativeTts) {
+        try { NativeTts.stop(); } catch (e) { /* noop */ }
+        try {
+          const out = NativeTts.speak(String(text), this.lastLang);
+          if (out && typeof out.then === 'function') out.then(() => {}, () => {});
+        } catch (e) { /* noop */ }
+        return true;
+      }
+
+      const sy = window.speechSynthesis;
 
       // 이전 발음 정리 — cancel() 직후 바로 speak() 하면 일부 안드로이드에서 씹힌다
       try { sy.cancel(); } catch (e) { /* noop */ }
@@ -886,13 +935,18 @@
       this.seq += 1;
       if (this.timer) { clearTimeout(this.timer); this.timer = null; }
       this.current = null;
-      if (!this.supported) return;
+      if (NativeTts) {
+        try { NativeTts.stop(); } catch (e) { /* noop */ }
+        return;
+      }
+      if (!WebSpeechOk) return;
       try { window.speechSynthesis.cancel(); } catch (e) { /* noop */ }
     },
 
     _debug() {
       return {
         supported: this.supported,
+        native: NativeTts ? NativeTts.kind : null,
         voices: this.voices.length,
         voice: this.preferred ? this.preferred.name + ' / ' + this.preferred.lang : null,
         spoken: this.spoken,
@@ -902,7 +956,7 @@
     },
   };
 
-  if (Speech.supported) {
+  if (WebSpeechOk && !NativeTts) {
     Speech.loadVoices();
     try {
       if (typeof window.speechSynthesis.addEventListener === 'function') {

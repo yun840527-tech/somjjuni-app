@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
+<meta name="theme-color" content="#FFF3E2" />
+<meta name="robots" content="noindex, nofollow" />
+<meta name="description" content="코아 아케이드 — 벽돌 깨기. 파스텔 벽돌을 깨며 콤보를 쌓고, 문제를 풀면 한 번 더 놀 수 있어요." />
+<title>🧱 벽돌 깨기 · 코아 아케이드</title>
+<link rel="icon" href="../arcade/assets/icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="../arcade/assets/icon-192.png" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+<div id="app" class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">🧱</span>
+      <span class="brand-text">벽돌 깨기</span>
+    </div>
+    <div class="top-actions">
+      <button id="btnRank" class="icon-btn" type="button" aria-label="가족 랭킹" title="가족 랭킹">🏆</button>
+      <button id="btnMute" class="icon-btn sound-btn" type="button" aria-label="소리 끄기" aria-pressed="false" title="소리 켜짐 · 누르면 끄기">🔊</button>
+      <button id="btnAdmin" class="icon-btn" type="button" aria-label="관리자 모드" title="관리자">⚙️</button>
+    </div>
+  </header>
+
+  <div class="stat-row">
+    <div class="plays-chip" id="playsChip" title="오늘 남은 놀이 횟수">
+      <span class="plays-label">남은 횟수</span>
+      <b id="playsLeft">3</b><span class="plays-unit">회</span>
+      <span class="plays-of" id="playsOf">/ 3</span>
+    </div>
+    <button id="btnQuiz" class="quiz-chip" type="button">
+      <span aria-hidden="true">📚</span> 문제 풀고 <b>+1회</b>
+    </button>
+  </div>
+
+  <div class="hud hud-bk">
+    <div class="hud-cell">
+      <span class="hud-label">점수</span>
+      <b class="hud-value" id="bkScore">0</b>
+    </div>
+    <div class="hud-cell">
+      <span class="hud-label">콤보</span>
+      <b class="hud-value combo" id="bkCombo">x1</b>
+    </div>
+    <div class="hud-cell hud-hearts">
+      <span class="hud-label">하트</span>
+      <b class="hud-value" id="bkLives">❤️❤️❤️</b>
+    </div>
+    <div class="hud-cell">
+      <span class="hud-label">스테이지</span>
+      <b class="hud-value" id="bkStage">1</b>
+    </div>
+  </div>
+
+  <div class="bk-shell" id="bkShell">
+    <div class="bk-board" id="bkBoard">
+      <canvas id="bkCanvas" aria-label="벽돌 깨기 놀이판"></canvas>
+      <div class="hint-layer bk-hint" id="bkHint" aria-hidden="true">
+        <span class="hint-pill">손가락으로 패들을 움직이고, 화면을 누르면 공이 나가요</span>
+      </div>
+
+      <div class="board-overlay" id="bkOverlay">
+        <div class="ov-card">
+          <div class="ov-emoji" aria-hidden="true">🧱</div>
+          <h2>벽돌 깨기</h2>
+          <p class="ov-desc">알록달록 벽돌을 모두 깨면<br />다음 스테이지로 가요!</p>
+          <div class="item-legend" aria-hidden="true">
+            <span>🪄 넓은 패들</span><span>🔮 멀티볼</span><span>🔥 불꽃 공</span><span>✨ 점수 2배</span><span>🐢 느린 공</span>
+          </div>
+          <div class="player-pick">
+            <span class="player-pick-label">누가 놀까요?</span>
+            <div class="player-chips" data-picker="bk"></div>
+          </div>
+          <button class="btn btn-primary" id="bkStartBtn" type="button">
+            놀이 시작 <span class="btn-cost">-1회</span>
+          </button>
+          <p class="ov-note" id="bkOverlayNote">오늘 남은 횟수 3회</p>
+        </div>
+      </div>
+
+      <div class="board-overlay" id="bkClear" hidden>
+        <div class="ov-card">
+          <div class="ov-emoji" aria-hidden="true">✨</div>
+          <h2 id="bkClearTitle">스테이지 1 클리어!</h2>
+          <div class="result-score">
+            <span>지금 점수</span>
+            <b id="bkClearScore">0점</b>
+          </div>
+          <p class="ov-note" id="bkClearNote">보너스 점수가 더해졌어요</p>
+          <div class="ov-buttons">
+            <button class="btn btn-primary" id="bkNextBtn" type="button">스테이지 2 시작</button>
+            <button class="btn btn-ghost" id="bkClearHomeBtn" type="button">그만두기</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="board-overlay gameover" id="bkGameover" hidden>
+        <div class="ov-card">
+          <div class="ov-emoji" aria-hidden="true">🧱</div>
+          <h2>하트를 다 잃었어요!</h2>
+          <div class="result-score">
+            <span>이번 점수</span>
+            <b id="bkFinalScore">0</b>
+          </div>
+          <p class="ov-note" id="bkBestNote">최고 기록 0점</p>
+          <p class="ov-note" id="bkStageNote">스테이지 1까지 왔어요</p>
+          <p class="result-player">이번 판 <b id="bkResultPlayer">솜이</b>
+            <button class="link-btn" type="button" data-change-player="1">바꾸기</button></p>
+          <div class="ov-buttons">
+            <button class="btn btn-primary" id="bkRetryBtn" type="button">한 번 더 <span class="btn-cost">-1회</span></button>
+            <button class="btn btn-ghost" id="bkHomeBtn" type="button">그만두기</button>
+          </div>
+          <button class="link-btn result-rank-link" type="button" data-open-rank="brick">🏆 가족 랭킹 보기</button>
+          <p class="ov-note" id="bkRetryNote">오늘 남은 횟수 3회</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======== 문제 풀기 (퀴즈) ======== -->
+  <div class="sheet" id="quizSheet" hidden>
+    <div class="sheet-backdrop" data-close="quiz"></div>
+    <div class="sheet-panel quiz-panel" role="dialog" aria-modal="true" aria-labelledby="quizTitle">
+      <div class="sheet-head">
+        <div>
+          <h2 id="quizTitle">📚 문제 풀고 +1회</h2>
+          <p class="sheet-sub" id="quizSub">영어·수학·외국어 5문제를 맞히면 놀이 1회가 충전돼요</p>
+        </div>
+        <button class="icon-btn close-btn" type="button" data-close="quiz" aria-label="닫기">✕</button>
+      </div>
+
+      <div class="cat-bar cat-bar-quiz" id="quizLangs" role="group" aria-label="문제 언어 고르기"></div>
+
+      <div class="quiz-top">
+        <div class="quiz-progress" id="quizDots" aria-label="문제 진행"></div>
+        <div class="quiz-scorebox">
+          <span>정답</span><b id="quizCorrectCount">0</b><span>/ 5</span>
+        </div>
+      </div>
+
+      <div class="quiz-body" id="quizBody">
+        <div class="quiz-badge" id="quizBadge">영어</div>
+        <div class="quiz-prompt" id="quizPrompt"></div>
+        <button class="speak-btn" id="quizSpeakBtn" type="button">
+          <span aria-hidden="true">🔊</span> 발음 듣기
+        </button>
+        <p class="quiz-speech-note" id="quizSpeechNote" hidden>이 폰에서는 발음 소리가 안 나와요 · 폰 설정에서 음성 합성(Google TTS)을 설치해 주세요</p>
+        <div class="quiz-choices" id="quizChoices"></div>
+        <div class="quiz-feedback" id="quizFeedback" role="status" aria-live="polite"></div>
+      </div>
+
+      <div class="quiz-done" id="quizDone" hidden>
+        <div class="done-emoji" aria-hidden="true">🎉</div>
+        <h3>5문제 모두 맞혔어요!</h3>
+        <p>오늘 놀이 <b>+1회</b>가 충전됐어요</p>
+        <p class="ov-note" id="quizDoneNote">오늘 남은 횟수 4회</p>
+        <button class="btn btn-primary" id="quizDoneBtn" type="button">신나게 놀러 가기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======== 관리자 (PIN) ======== -->
+  <div class="sheet" id="adminSheet" hidden>
+    <div class="sheet-backdrop" data-close="admin"></div>
+    <div class="sheet-panel admin-panel" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+      <div class="sheet-head">
+        <div>
+          <h2 id="adminTitle">⚙️ 관리자</h2>
+          <p class="sheet-sub">보호자만 열 수 있어요</p>
+        </div>
+        <button class="icon-btn close-btn" type="button" data-close="admin" aria-label="닫기">✕</button>
+      </div>
+
+      <div class="pin-pad" id="adminPinPad">
+        <div class="pin-dots" id="adminPinDots" aria-label="입력한 PIN"><i></i><i></i><i></i><i></i></div>
+        <p class="pin-msg" id="adminPinMsg">PIN 4자리를 눌러 주세요</p>
+        <div class="pin-keys" id="adminKeys">
+          <button type="button" data-key="1">1</button>
+          <button type="button" data-key="2">2</button>
+          <button type="button" data-key="3">3</button>
+          <button type="button" data-key="4">4</button>
+          <button type="button" data-key="5">5</button>
+          <button type="button" data-key="6">6</button>
+          <button type="button" data-key="7">7</button>
+          <button type="button" data-key="8">8</button>
+          <button type="button" data-key="9">9</button>
+          <button type="button" data-key="clear" class="key-fn">지우기</button>
+          <button type="button" data-key="0">0</button>
+          <button type="button" data-key="back" class="key-fn" aria-label="한 글자 지우기">⌫</button>
+        </div>
+      </div>
+
+      <div class="admin-body" id="adminBody" hidden>
+        <div class="admin-grid">
+          <div class="setting-card">
+            <span class="setting-label">하루 횟수</span>
+            <div class="stepper" data-stepper="daily">
+              <button type="button" data-step="-1" aria-label="줄이기">−</button>
+              <b id="setDaily">3</b><span class="stepper-unit">회</span>
+              <button type="button" data-step="1" aria-label="늘리기">+</button>
+            </div>
+            <span class="setting-hint">1 ~ 20회</span>
+          </div>
+        </div>
+
+        <div class="admin-actions">
+          <button class="btn btn-soft" id="adminResetBtn" type="button">오늘 횟수 초기화</button>
+          <button class="btn btn-soft" id="adminChargeBtn" type="button">+1회 충전</button>
+        </div>
+
+        <div class="today-card">
+          <div class="today-row"><span>오늘 쓴 횟수</span><b id="statUsed">0회</b></div>
+          <div class="today-row"><span>지금 남은 횟수</span><b id="statLeft">3회</b></div>
+        </div>
+
+        <div class="admin-foot">
+          <button class="link-btn" id="adminDoneBtn" type="button">닫기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======== 횟수 소진 안내 ======== -->
+  <div class="sheet" id="limitSheet" hidden>
+    <div class="sheet-backdrop" data-close="limit"></div>
+    <div class="sheet-panel limit-panel" role="dialog" aria-modal="true" aria-labelledby="limitTitle">
+      <div class="ov-card">
+        <div class="ov-emoji" aria-hidden="true">🌙</div>
+        <h2 id="limitTitle">오늘 놀이를 다 했어요</h2>
+        <p class="ov-desc" id="limitDesc">문제를 풀면 한 번 더 놀 수 있어요!</p>
+        <div class="ov-buttons">
+          <button class="btn btn-primary" id="limitQuizBtn" type="button">📚 문제 풀고 +1회</button>
+          <button class="btn btn-ghost" id="limitAdminBtn" type="button">⚙️ 관리자</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======== 🏆 가족 랭킹 ======== -->
+  <div class="sheet" id="rankSheet" hidden>
+    <div class="sheet-backdrop" data-close="rank"></div>
+    <div class="sheet-panel rank-panel" role="dialog" aria-modal="true" aria-labelledby="rankTitle">
+      <div class="sheet-head">
+        <div>
+          <h2 id="rankTitle">🏆 벽돌 깨기 랭킹</h2>
+          <p class="sheet-sub">Top 10 · 점수가 같으면 먼저 세운 기록이 앞서요</p>
+        </div>
+        <button class="icon-btn close-btn" type="button" data-close="rank" aria-label="닫기">✕</button>
+      </div>
+      <ol class="rank-list" id="rankList"></ol>
+      <p class="rank-empty" id="rankEmpty" hidden>아직 기록이 없어요.<br />첫 기록을 세워 볼까요?</p>
+      <p class="rank-foot" id="rankFoot">놀이가 끝나면 내 기록이 자동으로 올라가요</p>
+    </div>
+  </div>
+
+  <!-- ======== 플레이어 정하기 ======== -->
+  <div class="sheet" id="playerSheet" hidden>
+    <div class="sheet-backdrop" data-close="player"></div>
+    <div class="sheet-panel player-panel" role="dialog" aria-modal="true" aria-labelledby="playerTitle">
+      <div class="sheet-head">
+        <div>
+          <h2 id="playerTitle">누가 놀까요?</h2>
+          <p class="sheet-sub">이름을 고르면 랭킹에 그 이름으로 올라가요</p>
+        </div>
+        <button class="icon-btn close-btn" type="button" data-close="player" aria-label="닫기">✕</button>
+      </div>
+      <div class="player-chips player-chips-lg" id="playerSheetChips"></div>
+      <div class="player-custom">
+        <input id="playerInput" type="text" maxlength="8" placeholder="직접 입력 (8자까지)" autocomplete="off" />
+        <button class="btn btn-primary" id="playerSaveBtn" type="button">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="confetti-layer" id="confetti" aria-hidden="true"></div>
+</div>
+
+<script src="js/state.js"></script>
+<script src="js/stats.js"></script>
+<script src="js/ranking.js"></script>
+<script src="../arcade/js/audio.js"></script>
+<script src="../arcade/js/speech.js"></script>
+<script src="../arcade/js/lang-bank.js"></script>
+<script src="../arcade/js/words.js"></script>
+<script src="../arcade/js/quiz-data.js"></script>
+<script src="../arcade/js/quiz.js"></script>
+<script src="js/game.js"></script>
+<script src="js/app.js"></script>
+<script src="../bridge.js" defer></script>
+</body>
+</html>

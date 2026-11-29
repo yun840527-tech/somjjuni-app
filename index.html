@@ -1969,6 +1969,17 @@ body.game-on{overflow:hidden}
 .ai-steps summary{font-size:13px;font-weight:900;color:var(--ink-2);cursor:pointer}
 .ai-steps ol{margin:8px 0 0;padding-left:18px;font-size:13px;line-height:1.6;color:var(--ink-2)}
 
+/* 🔁 오답 복습 — 코아 스터디 목록 아래 버튼 (v1.7.25) */
+.review-entry{display:flex;align-items:center;gap:11px;width:100%;text-align:left;margin-top:10px;padding:13px 15px;border-radius:var(--r-md);border:1.5px dashed #e3cdf2;background:linear-gradient(140deg,#faf5ff,#f3e9fc);box-shadow:var(--shadow-soft)}
+.review-entry:active{transform:scale(.985)}
+.review-entry .re-ico{font-size:22px;line-height:1}
+.review-entry .re-txt{display:flex;flex-direction:column;flex:1;min-width:0}
+.review-entry .re-txt b{font-size:15px;color:#7A4C86}
+.review-entry .re-txt small{font-size:11.5px;color:#9A82A8;font-weight:700;line-height:1.35}
+.review-entry .re-n{font-size:12px;font-weight:900;color:#fff;background:#b98ad6;border-radius:999px;padding:3px 9px;box-shadow:0 2px 0 #9c6cb8}
+.review-entry.is-empty{background:linear-gradient(140deg,#fbfaf7,#f5f1ea);border-color:var(--line)}
+.review-entry.is-empty .re-txt b{color:var(--ink-2)}
+
 </style>
 </head>
 <body>
@@ -2048,7 +2059,7 @@ body.game-on{overflow:hidden}
   var APP_KEY = 'familyApp.v2';
   var WKEY = 'familyApp.weather.v2.';
   var GH_API = 'https://api.github.com';
-  var APP_VERSION = '1.7.24';
+  var APP_VERSION = '1.7.25';
   var ADMIN_KEY = 'somjjuni_admin';            /* 관리자 모드 표시 (탭 단위) */
   var LOCK_KEY = 'somjjuni_profile_locked';    /* 이 기기의 주인 (한 명) */
   var ADMIN_TAPS = 0;                          /* 앱(웹뷰)에서 숨은 관리자 입구 */
@@ -9917,12 +9928,15 @@ body.game-on{overflow:hidden}
     puzzle: { room: 'play', name: '퍼즐 블라스트', emoji: '🧩', desc: '블록을 채워 한 줄씩 시원하게 터뜨려요', url: 'games/arcade/index.html', q: 'game=puzzle', stat: 'puzzle' },
     royal: { room: 'play', name: '코아 킹덤', emoji: '👑', desc: '보석 3개를 맞춰 로켓·폭탄을 만들어요', url: 'games/royal/index.html', q: '', stat: 'royal' },
     tetris: { room: 'play', name: '코아 블럭', img: 'icon-192.png', desc: '줄을 지우면 폭탄·번개 아이템이 터져요', url: 'games/tetris/index.html', q: '', stat: 'tetris' },
+    brick: { room: 'play', name: '벽돌 깨기', emoji: '🧱', desc: '파스텔 벽돌을 깨고 아이템으로 힘을 키워요', url: 'games/brick/index.html', q: '', stat: 'brick' },
     quiz: { room: 'learn', name: '영어·수학 문제', emoji: '📖', desc: '5문제를 맞히면 오늘 놀이 +1회', url: 'games/arcade/index.html', q: 'quiz=1&study=1', stat: 'quiz' },
     matching: { room: 'learn', name: '그림·영단어 짝 맞추기', emoji: '🃏', desc: '카드를 뒤집어 여러 나라 낱말을 익혀요', url: 'games/arcade/index.html', q: 'game=matching&study=1', stat: 'match' },
-    rain: { room: 'learn', name: '퀴즈 레인', emoji: '🌧️', desc: '낱말·수학식이 내려와요, 바닥에 닿기 전에 맞혀요', url: 'games/arcade/index.html', q: 'game=rain&study=1', stat: 'rain' }
+    rain: { room: 'learn', name: '퀴즈 레인', emoji: '🌧️', desc: '낱말·수학식이 내려와요, 바닥에 닿기 전에 맞혀요', url: 'games/arcade/index.html', q: 'game=rain&study=1', stat: 'rain' },
+    /* 🔁 오답 복습 — 코아 스터디 목록의 버튼으로만 열리는 학습 화면 (v1.7.25) */
+    review: { room: 'learn', name: '오답 복습', emoji: '🔁', desc: '틀린 문제만 모아 다시 풀어요', url: 'games/arcade/index.html', q: 'study=1&review=1', stat: 'quiz' }
   };
   var ROOMS = {
-    play: { name: '코아 아케이드', emoji: '🎮', sub: '신나게 놀아요', games: ['watermelon', 'puzzle', 'royal', 'tetris'] },
+    play: { name: '코아 아케이드', emoji: '🎮', sub: '신나게 놀아요', games: ['watermelon', 'puzzle', 'royal', 'tetris', 'brick'] },
     learn: { name: '코아 스터디', emoji: '📚', sub: '놀면서 영어·수학', games: ['quiz', 'matching', 'rain'] }
   };
   /* 게임 아이콘 — 기본은 이모지, 코아 블럭은 실제 코아 캐릭터 아이콘(icon-192.png)을 써요 (v1.7.21) */
@@ -10007,6 +10021,12 @@ body.game-on{overflow:hidden}
     var e = (state.playStats || {})[mid];
     return e && typeof e === 'object' ? e : null;
   }
+  /* 🔁 오답 노트 — 아이가 틀린 문제 (아케이드가 /hub 로 함께 보내 줘요, v1.7.25) */
+  function wrongListOf(mid) {
+    var e = playEntry(mid);
+    return (e && Array.isArray(e.wrongBank)) ? e.wrongBank : [];
+  }
+  function wrongCountOf(mid) { return wrongListOf(mid).length; }
   function bestOf(mid, kind) {
     var e = playEntry(mid);
     if (!e) return 0;
@@ -10015,6 +10035,7 @@ body.game-on{overflow:hidden}
     if (kind === 'match') return Number(e.bestMatch) || 0;
     if (kind === 'puzzle') return Number(e.bestPuzzle) || 0;
     if (kind === 'royal') return Number(e.bestRoyal) || 0;
+    if (kind === 'brick') return Number(e.bestBrick) || 0;
     if (kind === 'rain') return Number(e.bestRain) || 0;
     if (kind === 'quiz') return Number((e.aiQuiz || {}).correct) || 0;
     return 0;
@@ -10031,11 +10052,37 @@ body.game-on{overflow:hidden}
         n += Number((e.arcade.rain || {}).plays) || 0;
       }
       if (e.royal && e.royal.date === todayISO()) n += Number(e.royal.plays) || 0;
+      if (e.brick && e.brick.date === todayISO()) n += Number(e.brick.plays) || 0;
     }
     return n;
   }
   /* 게임이 보내 준 활동 기록(window.CoaGameStats)을 가족 기록에 합쳐요 */
   function numOr(v) { var n = Number(v); return isFinite(n) ? Math.max(0, Math.round(n)) : 0; }
+  /* 🔁 오답 노트 — 폰마다 따로 쌓인 오답을 잃지 않게 합쳐요 (같은 문제는 하나만) */
+  function wrongBankMerge(base, incoming) {
+    var map = {};
+    var out = [];
+    (base || []).concat(incoming || []).forEach(function (e) {
+      if (!e || typeof e !== 'object' || !e.answer) return;
+      var id = String(e.id || '').slice(0, 120);
+      if (!id) return;
+      var cur = map[id];
+      if (!cur) {
+        var one = Object.assign({}, e, { id: id });
+        map[id] = one;
+        out.push(one);
+        return;
+      }
+      var nw = Number(e.n) || 1;
+      var ncur = Number(cur.n) || 1;
+      if (nw > ncur || (Number(e.at) || 0) > (Number(cur.at) || 0)) {
+        map[id] = Object.assign({}, e, { id: id, n: Math.max(nw, ncur) });
+        for (var i = 0; i < out.length; i++) if (out[i].id === id) out[i] = map[id];
+      }
+    });
+    out.sort(function (a, b) { return (Number(b.at) || 0) - (Number(a.at) || 0); });
+    return out.slice(0, 40);
+  }
   function ingestGameStats(snap) {
     if (!snap || !snap.app) return false;
     var mid = memberIdByName(snap.player);
@@ -10085,6 +10132,36 @@ body.game-on{overflow:hidden}
         cur.bestPuzzle = Math.max(numOr(cur.bestPuzzle), next.puzzle.best);
         cur.bestMatch = Math.max(numOr(cur.bestMatch), next.match.best);
         cur.bestRain = Math.max(numOr(cur.bestRain), next.rain.best);
+        changed = true;
+      }
+      /* 🔁 틀린 문제도 함께 보관해요 (v1.7.25) */
+      if (Array.isArray(snap.wrongBank)) {
+        var mergedBank = wrongBankMerge(cur.wrongBank, snap.wrongBank);
+        if (JSON.stringify(mergedBank) !== JSON.stringify(cur.wrongBank || [])) {
+          cur.wrongBank = mergedBank;
+          cur.wrongBankAt = Date.now();
+          changed = true;
+        }
+      }
+    } else if (snap.app === 'coa-brick') {
+      var bday = null;
+      var bdays = Array.isArray(snap.days) ? snap.days : [];
+      for (var bi = 0; bi < bdays.length; bi++) {
+        if (bdays[bi] && bdays[bi].date === todayISO()) { bday = bdays[bi]; break; }
+      }
+      if (!bday && bdays.length) bday = bdays[0];
+      var bk = (bday && bday.brick) || {};
+      var bq = (bday && bday.quiz) || {};
+      next = {
+        date: (bday && bday.date) || todayISO(),
+        plays: numOr(bk.plays),
+        best: numOr(bk.bestScore),
+        stages: numOr(bk.stages),
+        quiz: { asked: numOr(bq.asked), correct: numOr(bq.correct) }
+      };
+      if (JSON.stringify(next) !== JSON.stringify(cur.brick || null)) {
+        cur.brick = next;
+        cur.bestBrick = Math.max(numOr(cur.bestBrick), next.best);
         changed = true;
       }
     } else if (snap.app === 'coa-royal') {
@@ -10194,10 +10271,20 @@ body.game-on{overflow:hidden}
     var note = isLearn
       ? '<span>📚 오늘 ' + esc(nickOf(who)) + ' 공부 <b>' + playsTodayText(who) + '판</b></span>'
       : '<span>🎮 오늘 ' + esc(nickOf(who)) + ' 놀이 <b>' + playsTodayText(who) + '판</b></span>';
+    var wrongN = isLearn ? wrongCountOf(who) : 0;
+    var reviewBtn = isLearn
+      ? '<button type="button" class="review-entry' + (wrongN ? '' : ' is-empty') + '" data-act="game:open" data-game="review">'
+        + '<span class="re-ico" aria-hidden="true">🔁</span>'
+        + '<span class="re-txt"><b>오답 복습' + (wrongN ? ' (' + wrongN + '문제)' : '') + '</b>'
+        + '<small>' + (wrongN ? '틀렸던 문제만 모아 다시 풀어요' : '밀린 오답이 없어요! 🎉') + '</small></span>'
+        + (wrongN ? '<span class="re-n">' + wrongN + '</span>' : '')
+        + '<span class="gt-go" aria-hidden="true">›</span></button>'
+      : '';
     openModal('<h3>' + r.emoji + ' ' + esc(r.name) + '</h3>'
       + '<p class="m-sub">' + esc(r.sub) + ' · ' + limText + ', 문제를 풀면 한 번 더!</p>'
       + head
       + '<div class="game-list">' + tiles + '</div>'
+      + reviewBtn
       + '<div class="game-note">'
       + note
       + (meId() === 'mom' || meId() === 'dad'
@@ -10289,7 +10376,7 @@ body.game-on{overflow:hidden}
       + '<span class="side">' + esc(nickOf(who)) + ' 오늘 ' + play + '판</span></div>'
       + '<div class="room-tiles">'
       + '<button type="button" class="room-tile play" data-act="room:open" data-room="play">'
-      + '<span class="rt-emoji" aria-hidden="true">🎮</span><span class="rt-txt"><b>코아 아케이드</b><small>미니게임 4종</small></span></button>'
+      + '<span class="rt-emoji" aria-hidden="true">🎮</span><span class="rt-txt"><b>코아 아케이드</b><small>미니게임 5종</small></span></button>'
       + '<button type="button" class="room-tile learn" data-act="room:open" data-room="learn">'
       + '<span class="rt-emoji" aria-hidden="true">📚</span><span class="rt-txt"><b>코아 스터디</b><small>문제 · 짝 맞추기 · 퀴즈 레인</small></span></button>'
       + '</div></section>';
@@ -10312,7 +10399,7 @@ body.game-on{overflow:hidden}
       + '<div class="gc-stats">'
       + '<div class="gcs"><b>' + plays + '</b><span>놀이</span></div>'
       + '<div class="gcs"><b>' + qok + '/' + qz + '</b><span>문제 정답</span></div>'
-      + '<div class="gcs"><b>' + Math.max(bestOf(kid, 'tetris'), bestOf(kid, 'watermelon'), bestOf(kid, 'puzzle'), bestOf(kid, 'royal')) + '</b><span>최고 점수</span></div>'
+      + '<div class="gcs"><b>' + Math.max(bestOf(kid, 'tetris'), bestOf(kid, 'watermelon'), bestOf(kid, 'puzzle'), bestOf(kid, 'royal'), bestOf(kid, 'brick')) + '</b><span>최고 점수</span></div>'
       + (ai && ai.asked ? '<div class="gcs"><b>' + (Number(ai.correct) || 0) + '/' + (Number(ai.asked) || 0) + '</b><span>AI 퀴즈</span></div>' : '')
       + '</div>'
       + '<div class="chips" style="margin-top:10px">'
@@ -10659,8 +10746,13 @@ body.game-on{overflow:hidden}
         asked += numOr((e.royal.quiz || {}).asked);
         ok += numOr((e.royal.quiz || {}).correct);
       }
+      if (e.brick && (e.brick.date || '') >= f.from) {
+        plays += numOr(e.brick.plays);
+        asked += numOr((e.brick.quiz || {}).asked);
+        ok += numOr((e.brick.quiz || {}).correct);
+      }
       if (e.aiQuiz) { asked += numOr(e.aiQuiz.asked); ok += numOr(e.aiQuiz.correct); }
-      if (plays || asked) f.games.push({ name: m.name, plays: plays, asked: asked, ok: ok, best: Math.max(numOr(e.bestTetris), numOr(e.bestWatermelon), numOr(e.bestMatch), numOr(e.bestPuzzle), numOr(e.bestRoyal), numOr(e.bestRain)) });
+      if (plays || asked) f.games.push({ name: m.name, plays: plays, asked: asked, ok: ok, best: Math.max(numOr(e.bestTetris), numOr(e.bestWatermelon), numOr(e.bestMatch), numOr(e.bestPuzzle), numOr(e.bestRoyal), numOr(e.bestRain), numOr(e.bestBrick)) });
       f.quizzes += asked; f.quizOk += ok;
     });
     return f;
@@ -10857,8 +10949,8 @@ body.game-on{overflow:hidden}
     openModal('<h3>🎲 코아 아케이드 · 코아 스터디 안내</h3>'
       + '<p class="m-sub">하루 놀이 횟수(기본 3회)가 있고, 영어·수학 5문제를 다 맞히면 한 번 더 놀 수 있어요.</p>'
       + '<ul class="ai-help">'
-      + '<li><b>코아 아케이드</b> — 🍉 과일 합치기 · 🧩 퍼즐 블라스트 · 👑 코아 킹덤 · 🐶 코아 블럭</li>'
-      + '<li><b>코아 스터디</b> — 📖 영어·수학 문제 · 🃏 그림·영단어 짝 맞추기 · 🌧️ 퀴즈 레인</li>'
+      + '<li><b>코아 아케이드</b> — 🍉 과일 합치기 · 🧩 퍼즐 블라스트 · 👑 코아 킹덤 · 🐶 코아 블럭 · 🧱 벽돌 깨기</li>'
+      + '<li><b>코아 스터디</b> — 📖 영어·수학 문제 · 🃏 그림·영단어 짝 맞추기 · 🌧️ 퀴즈 레인 · 🔁 오답 복습</li>'
       + '<li>영어 문제는 🔊 발음 듣기로 원어민 발음을 들려줘요.</li>'
       + '<li>게임마다 <b>가족 랭킹 Top 10</b>이 쌓이고, 아이들 기록은 엄마·아빠 폰에서도 보여요.</li>'
       + '<li>하루 횟수·나이(5~13세)는 게임 화면 오른쪽 위 <b>⚙️ 관리자</b>에서 PIN <b>5927</b> 로 바꿔요.</li>'

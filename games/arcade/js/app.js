@@ -245,6 +245,7 @@
     if (window.Matching) Matching.updateIdleNote();
     if (window.Puzzle) Puzzle.updateIdleNote();
     if (window.QuizRain) QuizRain.updateIdleNote();
+    if (window.Review) Review.paint();
 
     var statUsed = $('statUsed');
     var statLeft = $('statLeft');
@@ -289,7 +290,7 @@
   App.requestStart = requestStart;
 
   /* ---------------- 코아 스터디 전용 모드 ---------------- */
-  var STUDY_NAME = { quiz: '영어·수학 문제', matching: '영단어 짝 맞추기', rain: '🌧️ 퀴즈 레인' };
+  var STUDY_NAME = { quiz: '영어·수학 문제', matching: '영단어 짝 맞추기', rain: '🌧️ 퀴즈 레인', review: '🔁 오답 복습' };
 
   /* 주소에 study=1 · quiz=1 · game=matching 이 있으면 '퀴즈' · '짝 맞추기'를 돌려줘요 */
   function readStudyMode() {
@@ -300,6 +301,7 @@
     try { qs = new URLSearchParams(search); } catch (e) { return ''; }
     var flag = qs.get('study');
     if (flag === '0' || flag === 'false') return '';
+    if (qs.get('review') === '1') return 'review';
     if (qs.get('quiz') === '1') return 'quiz';
     if (qs.get('game') === 'matching' || qs.get('game') === 'match') return 'matching';
     if (qs.get('game') === 'rain') return 'rain';
@@ -311,7 +313,8 @@
 
   /* 아케이드 탭·과일 합치기 화면을 감추고 학습 화면만 보여요 */
   function applyStudyMode(game) {
-    studyMode = (game === 'matching' || game === 'rain') ? game : 'quiz';
+    var want = game === 'matching' || game === 'rain' ? game : (game === 'review' ? 'review' : 'quiz');
+    studyMode = want === 'review' ? 'quiz' : want;
     try {
       var app = $('app') || document.querySelector('.app');
       if (app) {
@@ -324,12 +327,12 @@
       var btxt = document.querySelector('.brand-text');
       if (mark) mark.textContent = '📚';
       if (btxt) btxt.textContent = '코아 스터디';
-      document.title = '코아 스터디 · ' + STUDY_NAME[studyMode];
+      document.title = '코아 스터디 · ' + STUDY_NAME[want];
       var desc = document.querySelector('meta[name="description"]');
-      if (desc) desc.setAttribute('content', '코아 스터디 — ' + STUDY_NAME[studyMode] + ' · 영어·수학을 놀면서 익히는 우리 아이 학습방');
+      if (desc) desc.setAttribute('content', '코아 스터디 — ' + STUDY_NAME[want] + ' · 영어·수학을 놀면서 익히는 우리 아이 학습방');
       var tabs = document.querySelector('.tabs');
       if (tabs) tabs.setAttribute('aria-hidden', 'true');
-      if (studyMode === 'quiz') {
+      if (want === 'quiz' || want === 'review') {
         var qh = $('quizTitle');
         if (qh) qh.textContent = '📖 영어·수학 문제';
         var sub = document.querySelector('#quizSheet .sheet-sub');
@@ -360,8 +363,9 @@
     if (el) el.hidden = true;
   }
   function closeAllSheets() {
-    ['quizSheet', 'adminSheet', 'limitSheet', 'pinSheet', 'rankSheet', 'playerSheet'].forEach(hideSheet);
+    ['quizSheet', 'adminSheet', 'limitSheet', 'pinSheet', 'rankSheet', 'playerSheet', 'reviewSheet'].forEach(hideSheet);
     if (window.Quiz && Quiz.isOpen()) Quiz.close();
+    if (window.Review && Review.isOpen()) Review.close();
     adminUnlocked = false;
   }
 
@@ -598,6 +602,9 @@
         syncAdmin();
       },
       adminPinChangeBtn: openPinChange,
+      reviewBar: function () { if (window.Review) Review.open(); },
+      quizReviewLink: function () { if (window.Review) Review.open(); },
+      quizDoneReview: function () { if (window.Quiz) Quiz.close(); if (window.Review) Review.open(); },
       limitQuizBtn: function () { hideSheet('limitSheet'); if (window.Quiz) Quiz.open(); },
       limitAdminBtn: function () { hideSheet('limitSheet'); openAdmin(); },
       quizDoneBtn: function () {
@@ -621,6 +628,7 @@
         else if (which === 'pin') hideSheet('pinSheet');
         else if (which === 'rank') hideSheet('rankSheet');
         else if (which === 'player') hideSheet('playerSheet');
+        else if (which === 'review') { if (window.Review) Review.close(); }
       });
     });
 
@@ -669,6 +677,7 @@
     });
 
     window.addEventListener('coa:state-updated', function () { refresh(); });
+    window.addEventListener('coa:wrong-updated', function () { if (window.Review) Review.paint(); });
     window.addEventListener('coa:stats-updated', function () { if (adminUnlocked && window.Report) Report.render(); });
     window.addEventListener('coa:ranking-updated', function () {
       var s = $('rankSheet');
@@ -694,6 +703,7 @@
     if (window.Puzzle) Puzzle.init();
     if (window.QuizRain) QuizRain.init();
     if (window.Quiz) Quiz.init();
+    if (window.Review) Review.init();
     if (window.Report) Report.init();
     wire();
     renderPlayers();
@@ -701,7 +711,8 @@
     if (study) applyStudyMode(study);
     switchTab(study === 'matching' ? 'matching' : (study === 'rain' ? 'rain' : 'watermelon'), true);
     refresh();
-    if (study === 'quiz' && window.Quiz) Quiz.open();
+    if (study === 'review' && window.Review) setTimeout(function () { Review.open(); }, 120);
+    else if (study === 'quiz' && window.Quiz) Quiz.open();
   }
 
   window.App = App;

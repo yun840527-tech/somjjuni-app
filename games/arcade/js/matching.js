@@ -364,6 +364,47 @@
     return repeatLast(true);
   }
 
+  /** 짝 카드 두 장으로 오답 노트 항목을 만듭니다 (낱말 카드 + 그 낱말의 그림 카드) */
+  function pairEntry(a, b) {
+    var word = (a && a.type === 'word') ? a : ((b && b.type === 'word') ? b : null);
+    if (!word) return null;
+    var pic = null;
+    for (var i = 0; i < deck.length; i++) {
+      if (deck[i].type === 'pic' && deck[i].pair === word.pair) { pic = deck[i]; break; }
+    }
+    var others = [];
+    deck.forEach(function (d) {
+      if (d.type === 'word' && d.pair !== word.pair && others.length < 3) others.push(d.side.text);
+    });
+    return {
+      word: word.side.text,
+      reading: word.side.reading || '',
+      emoji: pic ? (pic.side.emoji || '') : '',
+      sub: pic ? (pic.side.sub || '') : '',
+      promptText: pic ? (pic.side.text || '') : '',
+      kind: lang,
+      speak: word.speak || word.side.text,
+      speakLang: word.lang || '',
+      others: others
+    };
+  }
+
+  function noteMistake(a, b) {
+    if (!window.WrongBank) return;
+    var o = pairEntry(a, b);
+    if (!o) return;
+    WrongBank.add(WrongBank.fromMatch(o));
+    if (window.Review) Review.paint();
+  }
+
+  function forgetPair(a, b) {
+    if (!window.WrongBank) return;
+    var o = pairEntry(a, b);
+    if (!o) return;
+    WrongBank.removeById(WrongBank.entryId(WrongBank.fromMatch(o)));
+    if (window.Review) Review.paint();
+  }
+
   function checkPair() {
     var i = flipped[0];
     var j = flipped[1];
@@ -373,6 +414,8 @@
 
     if (a.pair === b.pair) {
       a.matched = b.matched = true;
+      /* 이 짝을 이번에 맞혔으면 오답 노트에서 지워요 (v1.7.25) */
+      forgetPair(a, b);
       cardsEls[i].classList.add('is-matched');
       cardsEls[j].classList.add('is-matched');
       cardsEls[i].classList.add('is-locked');
@@ -408,6 +451,8 @@
     } else {
       misses += 1;
       combo = 1;
+      /* 잘못 짝지은 낱말은 오답 노트에 담아 둬요 (v1.7.25) */
+      noteMistake(a, b);
       cardsEls[i].classList.add('is-wrong');
       cardsEls[j].classList.add('is-wrong');
       if (window.Sfx) Sfx.wrong();

@@ -2,7 +2,7 @@
    - 네트워크 우선(pass-through): 항상 최신 index.html을 받아오고,
      인터넷이 끊겼을 때만 마지막으로 받아 둔 사본을 보여줘요.
    - Chrome의 "설치" 버튼은 fetch 핸들러가 있는 서비스 워커가 있어야 떠요. */
-const CACHE = 'somjjuni-v18';  /* 1.7.21 — 코아 블럭 아이콘을 🐶 이모지·단순 SVG 대신 실제 코아 캐릭터(icon-192.png)로 교체 (아케이드 목록 카드·게임 화면 제목·시작 화면·게임 상단 HUD) */
+const CACHE = 'somjjuni-v19';  /* 1.7.22 — 🌧️ 퀴즈 레인 추가 · 영어·일본어·중국어·독일어·한국어 5개 언어 + 수학 바로 고르기 · 코아 킹덤 미션 칩 한 줄 */
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

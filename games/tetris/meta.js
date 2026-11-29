@@ -803,6 +803,10 @@
       try { return localStorage.getItem(KEY_MUTE) === '1'; } catch (e) { return false; }
     },
 
+    /** 폰 앱의 네이티브 TTS 로 읽고 있는지 / 발음이 가능한지 (v1.7.23) */
+    isNative() { return !!NativeTts; },
+    isSupported() { return !!this.supported; },
+
     rank(v) {
       const name = String(v.name || '').toLowerCase();
       const lang = String(v.lang || '').toLowerCase();

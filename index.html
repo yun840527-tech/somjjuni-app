@@ -2045,7 +2045,7 @@ body.game-on{overflow:hidden}
   var APP_KEY = 'familyApp.v2';
   var WKEY = 'familyApp.weather.v2.';
   var GH_API = 'https://api.github.com';
-  var APP_VERSION = '1.7.16';
+  var APP_VERSION = '1.7.17';
   var ADMIN_KEY = 'somjjuni_admin';            /* 관리자 모드 표시 (탭 단위) */
   var LOCK_KEY = 'somjjuni_profile_locked';    /* 이 기기의 주인 (한 명) */
   var ADMIN_TAPS = 0;                          /* 앱(웹뷰)에서 숨은 관리자 입구 */
@@ -2866,12 +2866,19 @@ body.game-on{overflow:hidden}
      (브라우저에서 열면 SomjjuniNative 가 없어서 조용히 지나갑니다) */
   function nativePushProfile() {
     try {
-      if (!window.SomjjuniNative || !window.SomjjuniNative.setProfile) return;
-      window.SomjjuniNative.setProfile(JSON.stringify({
+      var payload = JSON.stringify({
         u: String((personal && personal.chatUrl) || ''),
         m: String(meId() || ''),
         n: !(personal && personal.notif && personal.notif.news === false)
-      }));
+      });
+      var n = window.SomjjuniNative;
+      if (n && typeof n.setProfile === 'function') { n.setProfile(payload); return; }
+      /* v1.7.17 — 정식 Capacitor 플러그인 쪽 다리 (Promise 로 답해요) */
+      var p = nativePlugin();
+      if (p && typeof p.setProfile === 'function') {
+        var r = p.setProfile({ raw: payload });
+        if (r && typeof r.then === 'function') r.then(function () { }, function () { });
+      }
     } catch (e) { }
   }
   function meId() {
@@ -3325,8 +3332,7 @@ body.game-on{overflow:hidden}
        (예전엔 이 다리를 안 쓰고 Capacitor·브라우저 알림만 찾아서 '눌러도 안 떠'였어요) */
     var n = nativeNotif();
     if (n) {
-      var res = '';
-      try { res = String(n.testNotification() || ''); } catch (e) { res = 'failed'; }
+      var res = await nativeCall(function () { return n.testNotification(); });
       nativeTestToast(res);
       return;
     }
@@ -9232,12 +9238,10 @@ body.game-on{overflow:hidden}
     hydrateMedia();
   }
   function notifPermLabel() {
-    if (notifPermState === 'granted') return { text: '알림 허용됨', cls: 'ok' };
-    /* 폰에 설치한 앱(APK)은 안드로이드 알림바로 알려 줘요 — 웹 알림 권한 상태를 보여 주면 오해만 사요 */
-    if (nativeNotif()) return { text: '앱 알림바', cls: '' };
-    if (notifPermState === 'denied') return { text: '권한 필요', cls: 'warn' };
-    if (notifPermState === 'prompt' || notifPermState === 'prompt-with-rationale') return { text: '권한 묻는 중', cls: '' };
-    return { text: '확인 전', cls: '' };
+    /* v1.7.17 — 이 폰에서 앱(APK)으로 열었는지, 크롬으로 열었는지 한눈에 보이게 해요 */
+    if (nativeNotif()) return { text: '앱 연결됨', cls: 'ok' };
+    if (isNative()) return { text: '앱 (구버전)', cls: 'warn' };
+    return { text: '브라우저', cls: notifPermState === 'denied' ? 'warn' : '' };
   }
   function notifToggleRow(key, title, sub, timeKey) {
     var on = !!(personal.notif && personal.notif[key]);
@@ -9445,7 +9449,7 @@ body.game-on{overflow:hidden}
   function notifBlockHtml() {
     var pl = notifPermLabel();
     return '<div class="set-block">'
-      + '<div class="set-block-head"><span class="em">🔔</span><div><b>알림</b><small>' + ((nativeNotif() || isNative()) ? '이 폰 알림으로 알려드려요' : '브라우저 알림으로 알려드려요') + '</small></div>'
+      + '<div class="set-block-head"><span class="em">🔔</span><div><b>알림</b><small>' + (nativeNotif() ? '이 폰 알림으로 알려드려요' : (isNative() ? '앱이 예전 버전이에요 — 새 APK를 설치해 주세요' : '브라우저 알림으로 알려드려요')) + '</small></div>'
       + '<span class="sync-pill ' + pl.cls + '">' + pl.text + '</span></div>'
       + notifToggleRow('morning', '☀️ 아침 등교·날씨·준비물', '매일 아침 오늘 날씨와 준비물을 알려드려요', 'morningTime')
       + notifToggleRow('plan', '🎒 오늘 학원·일정', '학원 시간표와 가족 일정을 미리 알려드려요', 'planTime')
@@ -9455,13 +9459,75 @@ body.game-on{overflow:hidden}
         ? '<p class="hint" style="margin-top:7px">아래 <b>알림바·아이콘 점</b> 버튼과 <b>똑같이</b> 동작해요. 어느 것을 눌러도 알림바에 바로 떠요.</p>'
         : '')
       + barBadgeHtml()
+      + (!nativeNotif() && !isNative() && notifPermState === 'denied'
+        ? '<p class="hint" style="margin-top:7px">이 브라우저의 알림 권한이 꺼져 있어요. 주소창 옆 자물쇠 → 알림을 「허용」으로 바꿔 주세요.</p>'
+        : '')
       + '<p class="hint" style="margin-top:7px">알림을 켜면 폰이 알림 권한을 물어봐요. 앱을 완전히 꺼 두어도 알림은 도착해요.</p>'
       + '</div>';
   }
-  /* ---------- 알림바·아이콘 점 테스트 / 배터리 제한 (안드로이드 앱에서만) ---------- */
+  /* ---------- 알림바·아이콘 점 테스트 / 배터리 제한 (안드로이드 앱에서만) ----------
+     v1.7.17 — 다리가 두 갈래라 둘 다 봐요.
+       ① window.SomjjuniNative          : 앱이 WebView 에 직접 놓은 다리 (문자열 바로 반환)
+       ② Capacitor.Plugins.SomjjuniNative : 정식 Capacitor 플러그인 (Promise 로 { result } 반환)
+     ①이 없는 기기에서도 ②로 붙어서 「🔔 알림바·아이콘 점」·「🔋 배터리 제한 풀기」 버튼이 꼭 보이게 해요. */
+  function nativePlugin() {
+    var cap = window.Capacitor;
+    if (!cap) return null;
+    var p = cap.Plugins && cap.Plugins.SomjjuniNative;
+    if (p && typeof p.testNotification === 'function') return p;
+    /* 앱이 플러그인을 등록했는데 웹 쪽이 registerPlugin 을 안 불렀을 때를 대비해
+       Capacitor 의 다리(nativePromise)로 직접 이어 줘요 */
+    if (typeof cap.nativePromise !== 'function') return null;
+    var found = false;
+    try {
+      (cap.PluginHeaders || []).forEach(function (h) { if (h && h.name === 'SomjjuniNative') found = true; });
+    } catch (e) { }
+    if (!found) return null;
+    var callPlug = function (m, o) { return cap.nativePromise('SomjjuniNative', m, o || {}); };
+    p = {
+      setProfile: function (o) { return callPlug('setProfile', o); },
+      testNotification: function (o) { return callPlug('testNotification', o); },
+      requestBatteryUnrestricted: function (o) { return callPlug('requestBatteryUnrestricted', o); }
+    };
+    try { cap.Plugins = cap.Plugins || {}; cap.Plugins.SomjjuniNative = p; } catch (e) { }
+    return p;
+  }
   function nativeNotif() {
     var n = window.SomjjuniNative;
-    return (n && typeof n.testNotification === 'function') ? n : null;
+    if (n && typeof n.testNotification === 'function') return n;
+    return nativePlugin();
+  }
+  function nativeHasBattery() {
+    var n = window.SomjjuniNative;
+    if (n && typeof n.openBatterySettings === 'function') return true;
+    var p = nativePlugin();
+    return !!(p && typeof p.requestBatteryUnrestricted === 'function');
+  }
+  /* 두 갈래 다리의 답(문자열 / Promise<{result}>)을 똑같이 문자열 하나로 받아요 */
+  function nativeCall(fn) {
+    return new Promise(function (resolve) {
+      var out;
+      try { out = fn(); } catch (e) { resolve('failed'); return; }
+      if (out && typeof out.then === 'function') {
+        out.then(function (v) {
+          if (v && typeof v === 'object' && v.result != null) resolve(String(v.result));
+          else resolve(String(v == null ? '' : v));
+        }, function () { resolve('failed'); });
+        return;
+      }
+      resolve(String(out == null ? '' : out));
+    });
+  }
+  function nativeBatteryCall() {
+    var n = window.SomjjuniNative;
+    if (n && typeof n.openBatterySettings === 'function') {
+      return nativeCall(function () { return n.openBatterySettings(); });
+    }
+    var p = nativePlugin();
+    if (p && typeof p.requestBatteryUnrestricted === 'function') {
+      return nativeCall(function () { return p.requestBatteryUnrestricted(); });
+    }
+    return Promise.resolve('');
   }
   /* 알림바 테스트 결과를 '테스트 알림 보내기'와 '알림바·아이콘 점'이 똑같이 알려 줘요 */
   function nativeTestToast(res) {
@@ -9471,11 +9537,14 @@ body.game-on{overflow:hidden}
   }
   function barBadgeHtml() {
     if (!nativeNotif()) {
+      if (isNative()) {
+        return '<p class="hint" style="margin-top:8px">지금은 <b>예전 버전 앱</b>으로 열렸어요. 새 <b>솜이쭈니 앱(APK)</b>를 설치하면 여기에 <b>🔔 알림바·아이콘 점</b>과 <b>🔋 배터리 제한 풀기</b> 버튼이 생겨요.</p>';
+      }
       return '<p class="hint" style="margin-top:8px">폰에 설치하는 <b>솜이쭈니 앱(APK)</b>에서는 여기에 <b>🔔 알림바·아이콘 점 테스트</b>와 <b>🔋 배터리 제한 풀기</b> 버튼이 생겨요.</p>';
     }
     return '<div class="grid2" style="margin-top:8px">'
       + '<button class="btn ghost sm" type="button" data-act="notif:barTest">🔔 알림바·아이콘 점</button>'
-      + '<button class="btn ghost sm" type="button" data-act="notif:battery">🔋 배터리 제한 풀기</button>'
+      + (nativeHasBattery() ? '<button class="btn ghost sm" type="button" data-act="notif:battery">🔋 배터리 제한 풀기</button>' : '')
       + '</div>'
       + '<p class="hint" style="margin-top:7px">누르면 <b>지금 바로 상단 알림바</b>에 떠요. 알림바를 내려보거나 <b>홈 화면으로 나가면 아이콘 위 점(배지)</b>도 함께 보여요. 폰 알림이 꺼져 있으면 알림 설정 화면을 대신 열어 드려요.</p>';
   }
@@ -11310,18 +11379,15 @@ body.game-on{overflow:hidden}
     'notif:barTest': function () {
       var n = nativeNotif();
       if (!n) { toast('알림바 테스트는 폰에 설치한 솜이쭈니 앱(APK)에서만 쓸 수 있어요'); return; }
-      var res = '';
-      try { res = String(n.testNotification() || ''); } catch (e) { res = 'failed'; }
-      nativeTestToast(res);
+      nativeCall(function () { return n.testNotification(); }).then(nativeTestToast);
     },
     'notif:battery': function () {
-      var n = window.SomjjuniNative;
-      if (!n || typeof n.openBatterySettings !== 'function') { toast('배터리 설정 바로 열기는 폰에 설치한 솜이쭈니 앱(APK)에서만 쓸 수 있어요'); return; }
-      var res = '';
-      try { res = String(n.openBatterySettings() || ''); } catch (e) { res = 'failed'; }
-      if (res === 'already') { toast('이 폰은 이미 「제한 없음」으로 되어 있어요 👍 알림이 잘 와요'); return; }
-      if (res === 'opened_request' || res === 'opened_list' || res === 'opened_appinfo') { toast('「허용」을 눌러 주시면 앱이 꺼져 있어도 1분마다 새 소식을 확인해요 🔋'); return; }
-      toast('설정을 열지 못했어요. 폰 설정 → 배터리 → 백그라운드 사용 제한에서 솜이쭈니를 「제한 없음」으로 해 주세요');
+      if (!nativeHasBattery()) { toast('배터리 설정 바로 열기는 폰에 설치한 솜이쭈니 앱(APK)에서만 쓸 수 있어요'); return; }
+      nativeBatteryCall().then(function (res) {
+        if (res === 'already') { toast('이 폰은 이미 「제한 없음」으로 되어 있어요 👍 알림이 잘 와요'); return; }
+        if (res === 'opened_request' || res === 'opened_list' || res === 'opened_appinfo') { toast('「허용」을 눌러 주시면 앱이 꺼져 있어도 1분마다 새 소식을 확인해요 🔋'); return; }
+        toast('설정을 열지 못했어요. 폰 설정 → 배터리 → 백그라운드 사용 제한에서 솜이쭈니를 「제한 없음」으로 해 주세요');
+      });
     },
     'notif:toggle': function (el) {
       var nk = el.getAttribute('data-k');

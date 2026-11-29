@@ -246,13 +246,12 @@
   function updateMuteBtn() {
     var btn = $('btnMute');
     if (!btn) return;
-    var m = window.Store ? Store.sound() : 'on';
-    var meta = window.SfxMode || { ICON: { on: '🔊', sfx: '🎵', off: '🔇' }, NAME: { on: '배경음악 + 효과음', sfx: '효과음만', off: '음소거' } };
-    btn.textContent = meta.ICON[m] || '🔊';
-    btn.dataset.sound = m;
-    btn.setAttribute('aria-label', '소리: ' + (meta.NAME[m] || '배경음악 + 효과음') + ' · 누르면 소리 설정이 바뀝니다');
-    btn.setAttribute('aria-pressed', m === 'off' ? 'true' : 'false');
-    btn.title = '소리: ' + (meta.NAME[m] || '') + ' · 🔊 배경음악+효과음 → 🎵 효과음만 → 🔇 음소거';
+    var on = (window.Store ? Store.sound() : 'on') !== 'off';
+    btn.textContent = on ? '🔊' : '🔇';
+    btn.dataset.sound = on ? 'on' : 'off';
+    btn.setAttribute('aria-label', on ? '소리 끄기' : '소리 켜기');
+    btn.setAttribute('aria-pressed', on ? 'false' : 'true');
+    btn.title = on ? '소리 켜짐 · 누르면 끄기' : '소리 꺼짐 · 누르면 켜기';
   }
 
   /* ---------------- 게임 시작 ---------------- */
@@ -494,18 +493,13 @@
 
     var btnMute = $('btnMute');
     if (btnMute) btnMute.addEventListener('click', function () {
-      var order = (window.SfxMode && window.SfxMode.MODES) || ['on', 'sfx', 'off'];
-      var cur = Store.sound();
-      var idx = order.indexOf(cur);
-      var next = order[(idx + 1) % order.length];
-      Store.setSound(next);
+      var next = (window.Store ? Store.sound() : 'on') === 'off' ? 'on' : 'off';
+      if (window.Store) Store.setSound(next);
       if (window.Sfx) Sfx.setMode(next);
       if (next === 'off' && window.Speech) Speech.cancel();
       updateMuteBtn();
       if (next === 'on' && window.Sfx) { Sfx.pop(); Sfx.unlock(); }
-      else if (next === 'sfx' && window.Sfx) Sfx.tap();
-      var names = (window.SfxMode && window.SfxMode.NAME) || { on: '배경음악 + 효과음', sfx: '효과음만', off: '음소거' };
-      Toast(next === 'on' ? '🔊 ' + names.on : next === 'sfx' ? '🎵 ' + names.sfx : '🔇 ' + names.off, 1200);
+      Toast(next === 'on' ? '🔊 소리 켬' : '🔇 소리 끔', 1200);
     });
 
     var map = {
@@ -596,7 +590,7 @@
     document.addEventListener('visibilitychange', function () {
       if (!window.Sfx) return;
       if (document.hidden) Sfx.stopBgm(0.2);
-      else if (Store.sound() === 'on') Sfx.startBgm();
+      else if (Store.sound() !== 'off') Sfx.startBgm();
     });
 
     window.addEventListener('coa:state-updated', function () { refresh(); });

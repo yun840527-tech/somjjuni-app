@@ -121,6 +121,15 @@ b { font-family: var(--font-cute); font-weight: 400; }
   transition: background .15s, transform .1s;
 }
 .icon-btn:hover { background: #fff; }
+/* 🔊 소리 버튼 — 늘 눈에 띄게 (한 번 누르면 바로 끄기/켜기) */
+.icon-btn.sound-btn {
+  background: linear-gradient(180deg, #fff7ea, #ffe6c4);
+  box-shadow: var(--shadow-sm), inset 0 0 0 1.5px #f0c68f;
+}
+.icon-btn.sound-btn[aria-pressed="true"] {
+  background: linear-gradient(180deg, #f7f1e8, #e9dfd2);
+  box-shadow: var(--shadow-sm), inset 0 0 0 1.5px #d9c8b4;
+}
 
 /* ---------- 횟수 / 문제 버튼 ---------- */
 .stat-row { display: flex; gap: 8px; flex: none; }

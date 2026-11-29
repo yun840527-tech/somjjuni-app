@@ -1,25 +1,26 @@
 /* ============================================================
    코아 아케이드 사운드 — Web Audio API
    · 효과음(칩튠/마림바)  · 배경음악(BGM, 외부 파일 없이 신디사이저 루프)
-   · 모드: on(배경음악+효과음) / sfx(효과음만) / off(음소거) → localStorage 저장
+   · 모드: on(배경음악+효과음) / off(음소거) — 버튼 한 번에 끄고 켜기 → localStorage 저장
    ============================================================ */
 (function () {
   'use strict';
 
-  var MODES = ['on', 'sfx', 'off'];
-  var MODE_ICON = { on: '🔊', sfx: '🎵', off: '🔇' };
-  var MODE_NAME = { on: '배경음악 + 효과음', sfx: '효과음만', off: '음소거' };
+  var MODES = ['on', 'off'];
+  var MODE_ICON = { on: '🔊', off: '🔇' };
+  var MODE_NAME = { on: '소리 켜짐', off: '소리 꺼짐' };
 
   var ctx = null;
   var master = null;
   var sfxBus = null;
   var bgmBus = null;
+  var bgmTone = null;
   var mode = 'on';
 
   function ensure() {
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
-    if (ctx && ctx.state === 'closed') { ctx = null; master = null; sfxBus = null; bgmBus = null; }
+    if (ctx && ctx.state === 'closed') { ctx = null; master = null; sfxBus = null; bgmBus = null; bgmTone = null; }
     if (!ctx) {
       try {
         ctx = new AC();
@@ -31,7 +32,13 @@
         sfxBus.connect(master);
         bgmBus = ctx.createGain();
         bgmBus.gain.value = 0;
-        bgmBus.connect(master);
+        /* 부드러운 로우패스 — 전자음의 쨍한 고음을 깎아 파스텔 느낌으로 */
+        bgmTone = ctx.createBiquadFilter();
+        bgmTone.type = 'lowpass';
+        bgmTone.frequency.value = 6400;
+        bgmTone.Q.value = 0.4;
+        bgmBus.connect(bgmTone);
+        bgmTone.connect(master);
       } catch (e) { ctx = null; return null; }
     }
     if (ctx.state === 'suspended') { try { ctx.resume(); } catch (e) { /* noop */ } }
@@ -50,59 +57,81 @@
   function parseSeq(str) {
     return String(str || '').trim().split(/\s+/).filter(Boolean).map(function (tok) {
       var p = tok.split(':');
-      return { step: Number(p[0]) || 0, midi: noteMidi(p[1]) };
+      return { step: Number(p[0]) || 0, midi: noteMidi(p[1]), len: Number(p[2]) || 2 };
     });
   }
   function parseBars(list) {
     return list.map(function (bar) {
-      return {
-        mel: parseSeq(bar.mel),
-        bass: parseSeq(bar.bass),
-        pad: String(bar.pad || '').split(',').filter(Boolean).map(noteMidi)
-      };
+      return { chord: CHORDS[bar.chord] ? bar.chord : 'C', mel: parseSeq(bar.mel) };
     });
   }
 
-  /* 4마디 루프 곡들 — 게임마다 다른 리듬 */
+  /* 코드(화음) — 베이스 근음·다섯째음과 따뜻한 파드 화음 (모두 C장조 가족) */
+  var CHORDS = {
+    C: { root: 48, fifth: 55, pad: [55, 60, 64] },
+    Am: { root: 45, fifth: 52, pad: [57, 60, 64] },
+    F: { root: 41, fifth: 48, pad: [53, 57, 60] },
+    G: { root: 43, fifth: 50, pad: [55, 59, 62] },
+    Em: { root: 40, fifth: 47, pad: [52, 55, 59] },
+    Dm: { root: 38, fifth: 45, pad: [50, 53, 57] }
+  };
+
+  /* 게임마다 다른 8마디 곡 — 마림바 멜로디 + 쿵짝 베이스 + 톡톡 화음
+     (16분음표 16칸이 한 마디, 같은 곡이 다시 돌기까지 8마디 = 15~18초) */
   var SONGS = {
     arcade: {
-      tempo: 124,
+      tempo: 114,
       bars: parseBars([
-        { mel: '0:C5 2:E5 4:G5 6:E5 8:A5 10:G5 12:E5 14:D5', bass: '0:C3 8:G2', pad: 'C4,E4,G4' },
-        { mel: '0:D5 2:F5 4:A5 6:F5 8:G5 10:E5 12:C5 14:E5', bass: '0:F2 8:C3', pad: 'F3,A3,C4' },
-        { mel: '0:E5 2:G5 4:C6 6:G5 8:E5 10:D5 12:C5 14:D5', bass: '0:A2 8:E3', pad: 'A3,C4,E4' },
-        { mel: '0:G5 2:B5 4:D6 6:B5 8:G5 10:E5 12:D5 14:B4', bass: '0:G2 8:D3', pad: 'G3,B3,D4' }
+        { chord: 'C',  mel: '0:G4 2:C5 4:E5:2 6:G5 8:A5:2 10:G5 12:E5:2 14:D5' },
+        { chord: 'G',  mel: '0:D5 2:G5 4:B5:2 6:D6 8:C6:2 10:B5 12:G5:4' },
+        { chord: 'Am', mel: '0:A4 2:C5 4:E5:2 8:A5:2 10:G5 12:E5:4' },
+        { chord: 'F',  mel: '0:F5:2 2:A5 4:C6:2 6:A5 8:G5:2 10:F5 12:A5:4' },
+        { chord: 'C',  mel: '0:E5 2:G5 4:C6:2 6:G5 8:E5:2 10:D5 12:C5:4' },
+        { chord: 'G',  mel: '0:B5:2 2:A5 4:G5:2 6:D5 8:G5:2 10:A5 12:B5:4' },
+        { chord: 'F',  mel: '0:C6:2 2:A5 4:F5:2 6:A5 8:C6:2 10:D6 12:C6:4' },
+        { chord: 'C',  mel: '0:G5:2 2:E5 4:C5:4 8:E5 10:G5 12:C6:4' }
       ])
     },
     watermelon: {
-      tempo: 120,
+      tempo: 108,
       bars: parseBars([
-        { mel: '0:F5 2:A5 4:C6 6:A5 8:F5 10:G5 12:A5 14:C6', bass: '0:F2 8:C3', pad: 'F3,A3,C4' },
-        { mel: '0:C6 2:A5 4:F5 6:A5 8:C6 10:D6 12:C6 14:A5', bass: '0:C3 8:G2', pad: 'C4,E4,G4' },
-        { mel: '0:D6 2:C6 4:A5 6:G5 8:A5 10:C6 12:D6 14:F6', bass: '0:G2 8:D3', pad: 'G3,B3,D4' },
-        { mel: '0:C6 2:A5 4:G5 6:F5 8:G5 10:A5 12:C6 14:F5', bass: '0:F2 8:C3', pad: 'F3,A3,C4' }
+        { chord: 'C',  mel: '0:G4:2 2:C5:2 4:E5:2 6:G5:2 8:A5:2 10:G5 12:E5:4' },
+        { chord: 'C',  mel: '0:E5:2 4:G5:2 8:C6:3 11:G5 12:E5:2 14:D5:2' },
+        { chord: 'Am', mel: '0:A4:2 2:C5:2 4:E5:2 6:A5:3 9:G5 10:E5:2 12:C5:4' },
+        { chord: 'F',  mel: '0:F5:2 4:A5:2 8:C6:2 10:A5:2 12:G5:4' },
+        { chord: 'G',  mel: '0:G5:2 2:B5:2 4:D6:3 7:B5 8:A5:2 10:G5:2 12:D5:4' },
+        { chord: 'C',  mel: '0:C6:2 2:G5 4:E5:2 6:G5:2 8:C6:4 12:E5:2 14:G5:2' },
+        { chord: 'F',  mel: '0:A5:2 2:C6 4:D6:2 6:C6:2 8:A5:2 10:G5:2 12:F5:4' },
+        { chord: 'G',  mel: '0:G5:2 2:E5:2 4:D5:2 6:C5:2 8:E5:4 12:G5:4' }
       ])
     },
     matching: {
-      tempo: 128,
+      tempo: 120,
       bars: parseBars([
-        { mel: '0:A5 2:C6 4:E6 6:C6 8:A5 10:G5 12:E5 14:G5', bass: '0:A2 8:E3', pad: 'A3,C4,E4' },
-        { mel: '0:F5 2:A5 4:C6 6:A5 8:F5 10:E5 12:D5 14:E5', bass: '0:F2 8:C3', pad: 'F3,A3,C4' },
-        { mel: '0:G5 2:B5 4:D6 6:B5 8:G5 10:A5 12:B5 14:D6', bass: '0:G2 8:D3', pad: 'G3,B3,D4' },
-        { mel: '0:E6 2:D6 4:B5 6:G5 8:A5 10:B5 12:D6 14:E6', bass: '0:E3 8:B2', pad: 'E3,G3,B3' }
+        { chord: 'C',  mel: '0:E5 1:G5 2:C6:3 6:G5 8:E5:2 10:D5:2 12:C5:4' },
+        { chord: 'Am', mel: '0:A5:2 2:E5 4:A5:2 6:C6:3 9:B5 10:A5:2 12:E5:4' },
+        { chord: 'F',  mel: '0:F5 2:A5 4:C6:2 6:F5:2 8:A5:2 10:G5 12:A5:4' },
+        { chord: 'G',  mel: '0:B5:2 4:D6:2 8:G5:2 10:A5:2 12:B5:4' },
+        { chord: 'C',  mel: '0:C6:2 2:B5 4:G5:2 6:E5:2 8:G5:2 10:A5:2 12:G5:4' },
+        { chord: 'Am', mel: '0:E5 2:A5 4:C6:2 6:A5:2 8:E5:2 10:D5 12:C5:4' },
+        { chord: 'F',  mel: '0:D5 2:F5 4:A5:2 6:C6:2 8:A5:2 10:G5 12:F5:4' },
+        { chord: 'G',  mel: '0:G5:2 2:B5:2 4:D6:2 6:B5:2 8:G5:4 12:C5:4' }
       ])
     },
     puzzle: {
       tempo: 112,
       bars: parseBars([
-        { mel: '0:C5 4:E5 8:G5 12:E5', bass: '0:C3 8:G2', pad: 'C4,E4,G4' },
-        { mel: '0:D5 4:F5 8:A5 12:F5', bass: '0:D3 8:A2', pad: 'D4,F4,A4' },
-        { mel: '0:E5 4:G5 8:B5 12:G5', bass: '0:E3 8:B2', pad: 'E4,G4,B4' },
-        { mel: '0:F5 4:A5 8:C6 12:A5', bass: '0:F2 8:C3', pad: 'F3,A3,C4' }
+        { chord: 'C',  mel: '0:C5 2:E5 4:G5:2 8:E5 10:G5 12:A5:4' },
+        { chord: 'Am', mel: '0:A5 2:E5 4:C5:2 8:E5 10:G5 12:E5:4' },
+        { chord: 'F',  mel: '0:A5 2:G5 4:F5:2 8:A5 10:C6 12:D6:4' },
+        { chord: 'G',  mel: '0:C6:2 2:B5 4:G5:2 8:D5 10:G5 12:B5:4' },
+        { chord: 'C',  mel: '0:E5 2:G5 4:C6:2 6:G5:2 8:E5:2 10:D5 12:C5:4' },
+        { chord: 'Am', mel: '0:C5 2:E5 4:A5:2 6:G5:2 8:E5:2 10:D5 12:E5:4' },
+        { chord: 'F',  mel: '0:F5 2:A5 4:C6:2 8:D6:2 10:C6 11:A5 12:G5:4' },
+        { chord: 'G',  mel: '0:B5:2 4:D6:2 8:B5 10:G5 12:C5:4' }
       ])
     }
   };
-
   /* ───────────────────────── 효과음 ───────────────────────── */
   function tone(freq, dur, opts) {
     if (mode === 'off') return;
@@ -166,7 +195,7 @@
     on: false,
     ducked: false,
     variant: 'arcade',
-    level: 0.3,
+    level: 0.26,
     duckLevel: 0.05,
     beat: 0.12
   };
@@ -200,16 +229,16 @@
     voice(midi, t, dur, 'triangle', 0.5);
     voice(midi + 12, t, dur * 0.42, 'sine', 0.13);
   }
-  function hat(t) {
+  function hat(t, gain) {
     if (!ctx) return;
-    var dur = 0.028;
+    var dur = 0.04;
     var len = Math.max(1, Math.floor(ctx.sampleRate * dur));
     var buf = ctx.createBuffer(1, len, ctx.sampleRate);
     var d = buf.getChannelData(0);
     for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2);
     var src = ctx.createBufferSource(); src.buffer = buf;
     var f = ctx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 6200;
-    var g = ctx.createGain(); g.gain.value = 0.14;
+    var g = ctx.createGain(); g.gain.value = gain == null ? 0.045 : gain;
     src.connect(f); f.connect(g); g.connect(bgmBus);
     src.start(t);
   }
@@ -218,14 +247,33 @@
     var bars = song().bars;
     var bar = bars[Math.floor(step / 16) % bars.length];
     var s = step % 16;
+    var ch = CHORDS[bar.chord] || CHORDS.C;
+    var beat = beatSec();
     var i;
-    for (i = 0; i < bar.mel.length; i++) if (bar.mel[i].step === s) marimba(bar.mel[i].midi, t, 0.28);
-    for (i = 0; i < bar.bass.length; i++) if (bar.bass[i].step === s) voice(bar.bass[i].midi, t, 0.5, 'triangle', 0.4);
-    if (s === 0 || s === 8) {
-      for (i = 0; i < bar.pad.length; i++) voice(bar.pad[i], t, beatSec() * 7, 'sine', 0.045);
-      voice((bar.bass[0] ? bar.bass[0].midi : 36) - 12, t, 0.16, 'sine', 0.3);
+
+    /* 멜로디 — 마림바로 톡톡 (음마다 길이를 달리해 통통 튀게) */
+    for (i = 0; i < bar.mel.length; i++) {
+      if (bar.mel[i].step === s) marimba(bar.mel[i].midi, t, beat * bar.mel[i].len * 1.7);
     }
-    if (s === 2 || s === 6 || s === 10 || s === 14) hat(t);
+
+    /* 베이스 — 0·8 근음 / 4·12 다섯째음 (쿵-짝 리듬) */
+    if (s === 0) voice(ch.root, t, beat * 3.2, 'sine', 0.15);
+    if (s === 8) voice(ch.root, t, beat * 3.2, 'sine', 0.11);
+    if (s === 4 || s === 12) voice(ch.fifth, t, beat * 1.8, 'triangle', 0.06);
+
+    /* 따뜻한 화음 — 마디 앞·뒤 절반 */
+    if (s === 0 || s === 8) {
+      for (i = 0; i < ch.pad.length; i++) voice(ch.pad[i], t, beat * 7.4, 'sine', 0.032);
+    }
+
+    /* 화음 톡톡 — 4·12에 짧게 */
+    if (s === 4 || s === 12) {
+      for (i = 0; i < ch.pad.length; i++) voice(ch.pad[i] + 12, t, beat * 0.9, 'triangle', 0.016);
+    }
+
+    /* 셰이커 — 2칸마다, 첫박만 살짝 크게 */
+    if (s % 2 === 0) hat(t, (s === 0 || s === 8) ? 0.055 : 0.028);
+    else if (s === 6 || s === 14) hat(t, 0.02);
   }
 
   function tick() {
@@ -233,10 +281,11 @@
     var ahead = 0.24;
     var guard = 0;
     bgm.beat = beatSec();
+    var bars = song().bars;
     while (bgm.next < ctx.currentTime + ahead && guard++ < 48) {
       if (bgm.next >= ctx.currentTime - 0.05) playStep(bgm.step, bgm.next);
       bgm.next += bgm.beat;
-      bgm.step = (bgm.step + 1) % 64;
+      bgm.step = (bgm.step + 1) % (bars.length * 16);
     }
   }
 

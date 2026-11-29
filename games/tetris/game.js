@@ -68,11 +68,11 @@
   const SAVE_MUTE = 'coa-tetris-muted';
   const SAVE_ITEMS = 'coa-tetris-items';
 
-  /* ───────────────────────── 사운드 (효과음 + 칩튠 BGM) ───────────────────────── */
-  /* 모드: on = 배경음악 + 효과음 / sfx = 효과음만 / off = 음소거 */
-  const SOUND_MODES = ['on', 'sfx', 'off'];
-  const SOUND_ICON = { on: '🔊', sfx: '🎵', off: '🔇' };
-  const SOUND_NAME = { on: '소리 켜짐', sfx: '효과음만', off: '음소거' };
+  /* ───────────────────────── 사운드 (효과음 + 밝은 아케이드 BGM) ───────────────────────── */
+  /* 모드: on = 배경음악 + 효과음 / off = 음소거 (버튼 한 번에 끄고 켜기) */
+  const SOUND_MODES = ['on', 'off'];
+  const SOUND_ICON = { on: '🔊', off: '🔇' };
+  const SOUND_NAME = { on: '소리 켜짐', off: '소리 꺼짐' };
   const SOUND_KEY = 'coa-tetris-sound';
 
   const NOTE_BASE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
@@ -84,23 +84,43 @@
   }
   function mtof(midi) { return 440 * Math.pow(2, (midi - 69) / 12); }
 
-  /* 4마디 루프 — 마림바/칩튠 느낌의 경쾌한 아케이드 곡 (C → Am → F → G) */
+  /* 16마디 루프 — C장조 · 마림바 톡톡 · 통통 튀는 파스텔 아케이드 곡
+     A(1~8) 주제 → B(9~16) 한 옥타브 위 후렴. 16분음표 16칸이 한 마디. */
   const BGM_BARS = [
-    { mel: '0:E5 2:G5 4:A5 6:G5 8:E5 10:D5 12:C5 14:D5', bass: '0:C3 8:G2', pad: 'C4,E4,G4' },
-    { mel: '0:E5 2:A5 4:C6 6:A5 8:G5 10:E5 12:D5 14:E5', bass: '0:A2 8:E3', pad: 'A3,C4,E4' },
-    { mel: '0:F5 2:A5 4:C6 6:D6 8:C6 10:A5 12:G5 14:F5', bass: '0:F2 8:C3', pad: 'F3,A3,C4' },
-    { mel: '0:G5 2:B5 4:D6 6:B5 8:G5 10:E5 12:D5 14:B4', bass: '0:G2 8:D3', pad: 'G3,B3,D4' },
+    { chord: 'C',  mel: '0:E5:2 2:G5:2 4:A5:3 7:G5 8:E5:2 10:D5:2 12:C5:4' },
+    { chord: 'Am', mel: '0:E5:2 2:A5:3 5:G5 6:E5:2 8:C5:2 10:D5:2 12:E5:4' },
+    { chord: 'F',  mel: '0:F5:2 2:A5:2 4:C6:3 7:A5 8:G5:2 10:F5:2 12:A5:4' },
+    { chord: 'G',  mel: '0:G5:2 2:B5:2 4:D6:3 7:B5 8:A5:2 10:G5:2 12:D5:4' },
+    { chord: 'C',  mel: '0:C5 1:E5 2:G5:2 4:A5:2 6:G5:2 8:E5:2 10:G5:2 12:C6:4' },
+    { chord: 'Am', mel: '0:A5:2 2:G5 3:E5 4:D5:2 6:E5:2 8:A5:2 10:G5:2 12:E5:4' },
+    { chord: 'F',  mel: '0:F5:2 2:C6:2 4:A5:2 6:F5:2 8:A5:2 10:C6:2 12:D6:4' },
+    { chord: 'G',  mel: '0:B5:2 2:G5:2 4:D5:2 6:G5:2 8:A5:2 10:B5:2 12:D6:2 14:B5:2' },
+    { chord: 'F',  mel: '0:C6:3 3:A5 4:F5:2 6:A5:2 8:C6:2 10:D6:2 12:C6:4' },
+    { chord: 'G',  mel: '0:D6:3 3:B5 4:G5:2 6:B5:2 8:D6:2 10:E6:2 12:D6:4' },
+    { chord: 'Em', mel: '0:B5:2 2:G5:2 4:E5:2 6:G5:2 8:B5:2 10:D6:2 12:B5:4' },
+    { chord: 'Am', mel: '0:A5:2 2:E5:2 4:C5:2 6:E5:2 8:A5:2 10:C6:2 12:A5:4' },
+    { chord: 'F',  mel: '0:C6:2 2:A5:2 4:F5:2 6:C6:2 8:A5:2 10:C6:2 12:D6:4' },
+    { chord: 'G',  mel: '0:B5:2 2:D6:2 4:B5:2 6:G5:2 8:A5:2 10:B5:2 12:D6:2 14:B5:2' },
+    { chord: 'C',  mel: '0:C6:4 4:G5:2 6:E5:2 8:C5:4 12:G4:4' },
+    { chord: 'C',  mel: '0:E5:2 2:G5:2 4:C6:4 8:G5:2 10:E5:2 12:C5:4' },
   ];
-  function parseSeq(str, dur) {
+  /* 코드(화음) — 베이스 근음·다섯째음과 따뜻한 파드 화음 */
+  const BGM_CHORDS = {
+    C: { root: 48, fifth: 55, pad: [55, 60, 64] },
+    Am: { root: 45, fifth: 52, pad: [57, 60, 64] },
+    F: { root: 41, fifth: 48, pad: [53, 57, 60] },
+    G: { root: 43, fifth: 50, pad: [55, 59, 62] },
+    Em: { root: 40, fifth: 47, pad: [52, 55, 59] },
+  };
+  function parseSeq(str, defaultLen) {
     return String(str || '').trim().split(/\s+/).filter(Boolean).map((tok) => {
-      const [step, note] = tok.split(':');
-      return { step: Number(step) || 0, midi: noteMidi(note), len: dur };
+      const [step, note, len] = tok.split(':');
+      return { step: Number(step) || 0, midi: noteMidi(note), len: Number(len) || (defaultLen || 2) };
     });
   }
   const BGM_SONG = BGM_BARS.map((bar) => ({
-    mel: parseSeq(bar.mel, 1.7),
-    bass: parseSeq(bar.bass, 3.2),
-    pad: String(bar.pad).split(',').map((n) => noteMidi(n)),
+    chord: BGM_CHORDS[bar.chord] ? bar.chord : 'C',
+    mel: parseSeq(bar.mel, 2),
   }));
 
   const Sfx = {
@@ -116,8 +136,8 @@
     bgmNext: 0,
     bgmOn: false,
     bgmDucked: false,
-    bgmLevel: 0.34,
-    bgmDuckLevel: 0.055,
+    bgmLevel: 0.26,
+    bgmDuckLevel: 0.05,
     bgmBeat: 0.117,   // 16분음표 길이(초) ≈ 128 BPM
     bgmBars: BGM_SONG.length,
 
@@ -138,7 +158,13 @@
         this.sfxBus.connect(this.master);
         this.bgmBus = this.ctx.createGain();
         this.bgmBus.gain.value = 0;
-        this.bgmBus.connect(this.master);
+        /* 부드러운 로우패스 — 전자음의 쨍한 고음을 깎아 파스텔 느낌으로 */
+        this.bgmTone = this.ctx.createBiquadFilter();
+        this.bgmTone.type = 'lowpass';
+        this.bgmTone.frequency.value = 6400;
+        this.bgmTone.Q.value = 0.4;
+        this.bgmBus.connect(this.bgmTone);
+        this.bgmTone.connect(this.master);
       } catch (e) { this.ctx = null; }
     },
     resume() {
@@ -269,27 +295,42 @@
       this._bgmVoice(midi, t, dur, 'triangle', 0.5);
       this._bgmVoice(midi + 12, t, dur * 0.42, 'sine', 0.14);
     },
-    _bgmHat(t) {
+    _bgmHat(t, gain) {
       if (!this.ctx) return;
-      const dur = 0.03;
+      const dur = 0.04;
       const len = Math.max(1, Math.floor(this.ctx.sampleRate * dur));
       const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
       const d = buf.getChannelData(0);
       for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2);
       const src = this.ctx.createBufferSource(); src.buffer = buf;
       const f = this.ctx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 6000;
-      const g = this.ctx.createGain(); g.gain.value = 0.16;
+      const g = this.ctx.createGain(); g.gain.value = gain == null ? 0.05 : gain;
       src.connect(f); f.connect(g); g.connect(this.bgmBus);
       src.start(t);
     },
     _bgmStep(step, t) {
       const bar = BGM_SONG[Math.floor(step / 16) % BGM_SONG.length];
       const s = step % 16;
-      for (const n of bar.mel) if (n.step === s) this._bgmMarimba(n.midi, t, 0.26);
-      for (const n of bar.bass) if (n.step === s) this._bgmVoice(n.midi, t, 0.5, 'triangle', 0.42);
-      if (s === 0 || s === 8) for (const midi of bar.pad) this._bgmVoice(midi, t, this.bgmBeat * 7.2, 'sine', 0.05);
-      if (s === 0 || s === 8) { this._bgmVoice(bar.bass[0] ? bar.bass[0].midi - 12 : 36, t, 0.16, 'sine', 0.32); }
-      if (s === 2 || s === 6 || s === 10 || s === 14) this._bgmHat(t);
+      const ch = BGM_CHORDS[bar.chord] || BGM_CHORDS.C;
+      const beat = this.bgmBeat;
+
+      /* 멜로디 — 마림바로 톡톡 (음마다 길이를 달리해 통통 튀게) */
+      for (const n of bar.mel) if (n.step === s) this._bgmMarimba(n.midi, t, beat * n.len * 1.7);
+
+      /* 베이스 — 0·8 근음 / 4·12 다섯째음 (쿵-짝 리듬) */
+      if (s === 0) this._bgmVoice(ch.root, t, beat * 3.2, 'sine', 0.15);
+      if (s === 8) this._bgmVoice(ch.root, t, beat * 3.2, 'sine', 0.11);
+      if (s === 4 || s === 12) this._bgmVoice(ch.fifth, t, beat * 1.8, 'triangle', 0.06);
+
+      /* 따뜻한 화음 — 마디 앞·뒤 절반 */
+      if (s === 0 || s === 8) for (const midi of ch.pad) this._bgmVoice(midi, t, beat * 7.4, 'sine', 0.032);
+
+      /* 화음 톡톡 — 4·12에 짧게 */
+      if (s === 4 || s === 12) for (const midi of ch.pad) this._bgmVoice(midi + 12, t, beat * 0.9, 'triangle', 0.016);
+
+      /* 셰이커 — 2칸마다, 첫박만 살짝 크게 */
+      if (s % 2 === 0) this._bgmHat(t, s === 0 || s === 8 ? 0.055 : 0.028);
+      else if (s === 6 || s === 14) this._bgmHat(t, 0.02);
     },
     _bgmTick() {
       if (!this.ctx || !this.bgmOn) return;
@@ -1432,19 +1473,18 @@
   });
 
   function paintSoundBtn() {
-    const mode = Sfx.mode;
+    const mode = Sfx.mode === 'off' ? 'off' : 'on';
     btnSound.textContent = SOUND_ICON[mode];
     btnSound.classList.toggle('off', mode === 'off');
-    btnSound.classList.toggle('sfx-only', mode === 'sfx');
-    btnSound.setAttribute('aria-label', `${SOUND_NAME[mode]} · 누르면 소리 설정이 바뀝니다`);
-    btnSound.title = `소리: ${SOUND_NAME[mode]} (M) · 🔊 배경음악+효과음 → 🎵 효과음만 → 🔇 음소거`;
+    btnSound.setAttribute('aria-label', mode === 'on' ? '소리 끄기' : '소리 켜기');
+    btnSound.setAttribute('aria-pressed', mode === 'off' ? 'true' : 'false');
+    btnSound.title = mode === 'on' ? '소리 켜짐 · 누르면 끄기 (M)' : '소리 꺼짐 · 누르면 켜기 (M)';
     btnSound.dataset.sound = mode;
   }
 
-  /** 🔊 배경음악+효과음 → 🎵 효과음만 → 🔇 음소거 → 🔊 … */
+  /** 🔊 소리 켜짐 ⇄ 🔇 소리 꺼짐 (한 번 누르면 바로) */
   function cycleSoundMode() {
-    const i = SOUND_MODES.indexOf(Sfx.mode);
-    const next = SOUND_MODES[(i + 1) % SOUND_MODES.length];
+    const next = Sfx.mode === 'off' ? 'on' : 'off';
     Sfx.setMode(next);
     paintSoundBtn();
     if (next === 'on') {
@@ -1452,11 +1492,9 @@
       if (G.status === 'playing') Sfx.bgmStart();
       Sfx.tone(660, { type: 'sine', dur: 0.09, gain: 0.2 });
       Sfx.tone(880, { type: 'sine', dur: 0.12, gain: 0.16, delay: 0.07 });
-    } else if (next === 'sfx') {
-      Sfx.tone(520, { type: 'triangle', dur: 0.09, gain: 0.18 });
     }
     if (window.CoaMeta && window.CoaMeta.toast) {
-      window.CoaMeta.toast(next === 'on' ? '🔊 배경음악 + 효과음' : next === 'sfx' ? '🎵 효과음만' : '🔇 음소거');
+      window.CoaMeta.toast(next === 'on' ? '🔊 소리 켬' : '🔇 소리 끔');
     }
   }
 

@@ -211,21 +211,15 @@
   App.refresh = refresh;
 
   function updateSoundBtns() {
-    var sfxOn = window.Store ? Store.sfxOn() : true;
-    var bgmOn = window.Store ? Store.bgmOn() : true;
+    /* 🔊 하나로 배경음악·효과음을 함께 끄고 켠다 (아이들이 한 번에) */
+    var on = window.Store ? (Store.sfxOn() || Store.bgmOn()) : true;
     var sb = $('btnSfx');
     if (sb) {
-      sb.textContent = sfxOn ? '🔊' : '🔇';
-      sb.setAttribute('aria-label', sfxOn ? '효과음 끄기' : '효과음 켜기');
-      sb.setAttribute('aria-pressed', sfxOn ? 'true' : 'false');
-      sb.classList.toggle('is-off', !sfxOn);
-    }
-    var bb = $('btnBgm');
-    if (bb) {
-      bb.textContent = '🎵';
-      bb.setAttribute('aria-label', bgmOn ? '배경음악 끄기' : '배경음악 켜기');
-      bb.setAttribute('aria-pressed', bgmOn ? 'true' : 'false');
-      bb.classList.toggle('is-off', !bgmOn);
+      sb.textContent = on ? '🔊' : '🔇';
+      sb.setAttribute('aria-label', on ? '소리 끄기' : '소리 켜기');
+      sb.setAttribute('aria-pressed', on ? 'false' : 'true');
+      sb.classList.toggle('is-off', !on);
+      sb.title = on ? '소리 켜짐 · 누르면 끄기' : '소리 꺼짐 · 누르면 켜기';
     }
   }
 
@@ -451,23 +445,14 @@
 
     var btnSfx = $('btnSfx');
     if (btnSfx) btnSfx.addEventListener('click', function () {
-      var on = !Store.sfxOn();
-      Store.setSfx(on);
+      var on = !(window.Store ? (Store.sfxOn() || Store.bgmOn()) : true);
+      if (window.Store) { Store.setSfx(on); Store.setBgm(on); }
       if (window.Sfx) Sfx.setMuted(!on);
+      if (window.Bgm) Bgm.setEnabled(on);
       if (!on && window.Speech) Speech.cancel();
       updateSoundBtns();
       if (on && window.Sfx) Sfx.pop();
-      Toast(on ? '효과음을 켰어요' : '효과음을 껐어요', 1200);
-    });
-
-    var btnBgm = $('btnBgm');
-    if (btnBgm) btnBgm.addEventListener('click', function () {
-      var on = !Store.bgmOn();
-      Store.setBgm(on);
-      if (window.Bgm) Bgm.setEnabled(on);
-      updateSoundBtns();
-      if (on && window.Sfx) Sfx.pop();
-      Toast(on ? '배경음악을 켰어요 🎵' : '배경음악을 껐어요', 1200);
+      Toast(on ? '🔊 소리 켬' : '🔇 소리 끔', 1200);
     });
 
     var map = {

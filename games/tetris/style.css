@@ -109,6 +109,16 @@ body::before{
 }
 .icon-btn:active{transform:scale(.92);background:#fdf0dd;}
 .icon-btn.off{opacity:.5;}
+/* 🔊 소리 버튼 — 늘 눈에 띄게 (한 번 누르면 바로 끄기/켜기) */
+.icon-btn.sound-btn{
+  width:30px;height:30px;font-size:15px;
+  background:linear-gradient(180deg,#fff7ea,#ffe6c4);
+  border-color:#f0c68f;
+}
+.icon-btn.sound-btn.off{
+  background:linear-gradient(180deg,#f7f1e8,#e9dfd2);
+  border-color:#d9c8b4;opacity:.9;
+}
 
 /* ── 상단 바: HOLD · ROUND/SCORE/BEST · NEXT 한 줄 꽉 차게 ── */
 .strip{

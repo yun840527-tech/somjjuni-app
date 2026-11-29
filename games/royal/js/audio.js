@@ -1,7 +1,7 @@
 /* ============================================================
    소리 — Web Audio API
    · Sfx : 효과음 (스와이프·매치 연쇄·로켓·폭탄·무지개·클리어 …)
-   · Bgm : 경쾌한 배경음악 (오실레이터로 합성, 8분음표 32칸 루프)
+   · Bgm : 경쾌한 배경음악 (오실레이터로 합성, C장조 16마디 루프)
    첫 터치에서 잠금 해제되고, 상단 버튼으로 각각 끌 수 있다.
    ============================================================ */
 (function () {
@@ -11,12 +11,13 @@
   var master = null;
   var sfxGain = null;
   var bgmGain = null;
+  var bgmTone = null;
   var muted = true;      // 효과음 끔/켬
 
   function ensure() {
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
-    if (ctx && ctx.state === 'closed') { ctx = null; master = null; }
+    if (ctx && ctx.state === 'closed') { ctx = null; master = null; bgmGain = null; bgmTone = null; }
     if (!ctx) {
       try {
         ctx = new AC();
@@ -27,8 +28,14 @@
         sfxGain.gain.value = 1;
         sfxGain.connect(master);
         bgmGain = ctx.createGain();
-        bgmGain.gain.value = 1;
-        bgmGain.connect(master);
+        bgmGain.gain.value = 0.9;
+        /* 부드러운 로우패스 — 전자음의 쨍한 고음을 깎아 파스텔 느낌으로 */
+        bgmTone = ctx.createBiquadFilter();
+        bgmTone.type = 'lowpass';
+        bgmTone.frequency.value = 6400;
+        bgmTone.Q.value = 0.4;
+        bgmGain.connect(bgmTone);
+        bgmTone.connect(master);
       } catch (e) { ctx = null; return null; }
     }
     if (ctx.state === 'suspended') { try { ctx.resume(); } catch (e) { /* noop */ } }
@@ -201,24 +208,58 @@
   };
 
   /* ============================================================
-     배경음악 — 8분음표 32칸 루프 (C 장조, 통통 튀는 멜로디)
+     배경음악 — C장조 16마디 (16분음표 16칸 = 한 마디)
+     마림바 멜로디 + 쿵짝 베이스 + 따뜻한 화음 · 짧게 끊어 통통 튀게
      ============================================================ */
-  var STEP_SEC = 0.235;              // 8분음표 길이
-  var MELODY = [
-    72, 76, 79, 76, 72, 76, 79, 81,
-    79, 76, 72, 76, 74, 77, 81, 77,
-    76, 79, 84, 79, 76, 72, 74, 76,
-    77, 81, 84, 81, 79, 76, 72, 0
-  ];
-  var BASS = [
-    48, 0, 0, 0, 48, 0, 43, 0,
-    45, 0, 0, 0, 45, 0, 43, 0,
-    41, 0, 0, 0, 41, 0, 43, 0,
-    43, 0, 0, 0, 48, 0, 48, 0
-  ];
-  var CHORD = [                      // 8칸마다 3화음(파드)
-    [60, 64, 67], [57, 60, 64], [65, 69, 72], [55, 59, 62]
-  ];
+  var CHORDS = {
+    C: { root: 48, fifth: 55, pad: [55, 60, 64] },
+    Am: { root: 45, fifth: 52, pad: [57, 60, 64] },
+    F: { root: 41, fifth: 48, pad: [53, 57, 60] },
+    G: { root: 43, fifth: 50, pad: [55, 59, 62] },
+    Em: { root: 40, fifth: 47, pad: [52, 55, 59] }
+  };
+  var SONG = {
+    tempo: 110,
+    bars: [
+      /* 입장 — 밝은 팡파르 느낌 */
+      { chord: 'C',  mel: '0:E5:2 2:G5:2 4:C6:3 7:G5 8:A5:2 10:G5 12:E5:4' },
+      { chord: 'G',  mel: '0:D5:2 2:G5:2 4:B5:3 7:G5 8:A5:2 10:B5 12:D6:4' },
+      { chord: 'Am', mel: '0:C6:2 2:A5:2 4:E5:3 7:G5 8:A5:2 10:C6 12:E6:4' },
+      { chord: 'F',  mel: '0:C6:2 2:A5:2 4:F5:3 7:A5 8:G5:2 10:F5 12:A5:4' },
+      /* 놀이 — 통통 튀는 주제 */
+      { chord: 'C',  mel: '0:G5 1:E5 2:C5:2 4:E5:2 6:G5:2 8:A5:2 10:G5 12:E5:4' },
+      { chord: 'Am', mel: '0:A5:2 2:G5 4:E5:2 6:C5:2 8:D5:2 10:E5:2 12:A5:4' },
+      { chord: 'F',  mel: '0:F5 2:A5 4:C6:2 6:D6:2 8:C6:2 10:A5 12:G5:4' },
+      { chord: 'G',  mel: '0:B5:2 2:A5 4:G5:2 6:D5:2 8:G5:2 10:A5 12:B5:4' },
+      /* 후렴 — 한 옥타브 위에서 반짝 */
+      { chord: 'F',  mel: '0:C6:3 3:A5 4:F5:2 6:A5:2 8:C6:2 10:D6 12:C6:4' },
+      { chord: 'G',  mel: '0:D6:3 3:B5 4:G5:2 6:B5:2 8:D6:2 10:E6 12:D6:4' },
+      { chord: 'Em', mel: '0:E6:2 2:D6 4:B5:2 6:G5:2 8:B5:2 10:D6 12:E6:4' },
+      { chord: 'Am', mel: '0:C6:2 2:B5 4:A5:2 6:E5:2 8:A5:2 10:C6 12:E6:4' },
+      { chord: 'F',  mel: '0:F5 2:A5 4:C6:2 6:F5:2 8:A5:2 10:C6 12:D6:4' },
+      { chord: 'G',  mel: '0:B5:2 2:D6:2 4:G5:2 6:B5:2 8:D6:2 10:B5 12:G5:4' },
+      { chord: 'C',  mel: '0:C6:4 4:G5:2 6:E5:2 8:C5:4 12:E5:4' },
+      { chord: 'C',  mel: '0:G5:2 2:E5:2 4:C5:4 8:E5:2 10:G5:2 12:C6:4' }
+    ]
+  };
+  function parseSeq(str) {
+    return String(str || '').trim().split(/\s+/).filter(Boolean).map(function (tok) {
+      var p = tok.split(':');
+      return { step: Number(p[0]) || 0, midi: noteToMidi(p[1]), len: Number(p[2]) || 2 };
+    });
+  }
+  var NOTE_BASE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+  function noteToMidi(name) {
+    var m = /^([A-G])(#|b)?(-?\d)$/.exec(String(name).trim());
+    if (!m) return 60;
+    var n = NOTE_BASE[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0);
+    return n + (parseInt(m[3], 10) + 1) * 12;
+  }
+  var BARS = SONG.bars.map(function (bar) {
+    return { chord: CHORDS[bar.chord] ? bar.chord : 'C', mel: parseSeq(bar.mel) };
+  });
+  var TOTAL_STEPS = BARS.length * 16;
+  function beatSec() { return 60 / (SONG.tempo * 4); }
 
   var Bgm = {
     playing: false,
@@ -240,6 +281,11 @@
       var c = ensure();
       if (!c) return false;
       this.playing = true;
+      try {
+        bgmGain.gain.cancelScheduledValues(c.currentTime);
+        bgmGain.gain.setValueAtTime(Math.max(0.0001, bgmGain.gain.value), c.currentTime);
+        bgmGain.gain.linearRampToValueAtTime(0.9, c.currentTime + 0.4);
+      } catch (e) { bgmGain.gain.value = 0.9; }
       this.nextTime = c.currentTime + 0.12;
       var self = this;
       if (this.timer) clearInterval(this.timer);
@@ -249,6 +295,14 @@
     stop: function () {
       this.playing = false;
       if (this.timer) { clearInterval(this.timer); this.timer = null; }
+      /* 한 번에 뚝 끊지 않고 0.25초에 걸쳐 부드럽게 사라지게 */
+      if (ctx && bgmGain) {
+        try {
+          bgmGain.gain.cancelScheduledValues(ctx.currentTime);
+          bgmGain.gain.setValueAtTime(Math.max(0.0001, bgmGain.gain.value), ctx.currentTime);
+          bgmGain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.25);
+        } catch (e) { bgmGain.gain.value = 0.0001; }
+      }
     },
     tick: function () {
       var c = ctx;
@@ -256,87 +310,72 @@
       if (c.state === 'suspended') { try { c.resume(); } catch (e) { /* noop */ } }
       var horizon = c.currentTime + 0.25;
       var guard = 0;
+      var beat = beatSec();
       while (this.nextTime < horizon && guard++ < 32) {
         this.playStep(this.step, this.nextTime);
-        this.step = (this.step + 1) % MELODY.length;
-        this.nextTime += STEP_SEC;
+        this.step = (this.step + 1) % TOTAL_STEPS;
+        this.nextTime += beat;
       }
     },
     playStep: function (i, t) {
       var c = ctx;
       if (!c) return;
-      function f(midi) { return 440 * Math.pow(2, (midi - 69) / 12); }
+      var beat = beatSec();
+      var bar = BARS[Math.floor(i / 16) % BARS.length];
+      var s = i % 16;
+      var ch = CHORDS[bar.chord] || CHORDS.C;
+      var self = this;
 
-      // 멜로디
-      var m = MELODY[i];
-      if (m) {
+      function voice(midi, start, dur, type, gain) {
         var o = c.createOscillator();
         var g = c.createGain();
-        o.type = 'triangle';
-        o.frequency.setValueAtTime(f(m), t);
-        g.gain.setValueAtTime(0.0001, t);
-        g.gain.linearRampToValueAtTime(0.055, t + 0.02);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + STEP_SEC * 1.5);
+        o.type = type;
+        o.frequency.setValueAtTime(440 * Math.pow(2, (midi - 69) / 12), start);
+        g.gain.setValueAtTime(0.0001, start);
+        g.gain.linearRampToValueAtTime(gain, start + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
         o.connect(g); g.connect(bgmGain);
-        o.start(t); o.stop(t + STEP_SEC * 1.6);
-        // 살짝 배음으로 반짝임
-        var o2 = c.createOscillator();
-        var g2 = c.createGain();
-        o2.type = 'sine';
-        o2.frequency.setValueAtTime(f(m + 12), t);
-        g2.gain.setValueAtTime(0.0001, t);
-        g2.gain.linearRampToValueAtTime(0.018, t + 0.02);
-        g2.gain.exponentialRampToValueAtTime(0.0001, t + STEP_SEC);
-        o2.connect(g2); g2.connect(bgmGain);
-        o2.start(t); o2.stop(t + STEP_SEC);
+        o.start(start); o.stop(start + dur + 0.02);
       }
 
-      // 베이스
-      var b = BASS[i];
-      if (b) {
-        var ob = c.createOscillator();
-        var gb = c.createGain();
-        ob.type = 'sine';
-        ob.frequency.setValueAtTime(f(b), t);
-        gb.gain.setValueAtTime(0.0001, t);
-        gb.gain.linearRampToValueAtTime(0.07, t + 0.02);
-        gb.gain.exponentialRampToValueAtTime(0.0001, t + STEP_SEC * 2.2);
-        ob.connect(gb); gb.connect(bgmGain);
-        ob.start(t); ob.stop(t + STEP_SEC * 2.4);
+      /* 멜로디 — 마림바(삼각파 + 옥타브 사인) */
+      for (var k = 0; k < bar.mel.length; k++) {
+        var n = bar.mel[k];
+        if (n.step !== s) continue;
+        var dur = beat * n.len * 1.7;
+        voice(n.midi, t, dur, 'triangle', 0.30);
+        voice(n.midi + 12, t, dur * 0.4, 'sine', 0.055);
       }
 
-      // 4마디마다 파드 화음
-      if (i % 8 === 0) {
-        var chord = CHORD[Math.floor(i / 8) % CHORD.length];
-        chord.forEach(function (n) {
-          var oc = c.createOscillator();
-          var gc = c.createGain();
-          oc.type = 'sine';
-          oc.frequency.setValueAtTime(f(n), t);
-          gc.gain.setValueAtTime(0.0001, t);
-          gc.gain.linearRampToValueAtTime(0.022, t + 0.12);
-          gc.gain.exponentialRampToValueAtTime(0.0001, t + STEP_SEC * 7);
-          oc.connect(gc); gc.connect(bgmGain);
-          oc.start(t); oc.stop(t + STEP_SEC * 7.2);
-        });
+      /* 베이스 — 0·8 근음 / 4·12 다섯째음 (쿵-짝) */
+      if (s === 0) voice(ch.root, t, beat * 3.2, 'sine', 0.20);
+      if (s === 8) voice(ch.root, t, beat * 3.2, 'sine', 0.15);
+      if (s === 4 || s === 12) voice(ch.fifth, t, beat * 1.8, 'triangle', 0.07);
+
+      /* 따뜻한 화음 — 마디 앞·뒤 절반 */
+      if (s === 0 || s === 8) {
+        for (var p = 0; p < ch.pad.length; p++) voice(ch.pad[p], t, beat * 7.4, 'sine', 0.038);
       }
 
-      // 하이햇 (2칸마다)
-      if (i % 2 === 1) {
-        var len = Math.max(1, Math.floor(c.sampleRate * 0.05));
+      /* 화음 톡톡 — 4·12에 짧게 */
+      if (s === 4 || s === 12) {
+        for (var q = 0; q < ch.pad.length; q++) voice(ch.pad[q] + 12, t, beat * 0.9, 'triangle', 0.018);
+      }
+
+      /* 셰이커 — 2칸마다 */
+      if (s % 2 === 0 || s === 6 || s === 14) {
+        var len = Math.max(1, Math.floor(c.sampleRate * 0.04));
         var buf = c.createBuffer(1, len, c.sampleRate);
         var d = buf.getChannelData(0);
-        for (var k = 0; k < len; k++) d[k] = (Math.random() * 2 - 1) * (1 - k / len);
-        var src = c.createBufferSource();
-        src.buffer = buf;
+        for (var j = 0; j < len; j++) d[j] = (Math.random() * 2 - 1) * Math.pow(1 - j / len, 2);
+        var src = c.createBufferSource(); src.buffer = buf;
+        var hf = c.createBiquadFilter(); hf.type = 'highpass'; hf.frequency.value = 6200;
         var hg = c.createGain();
-        hg.gain.value = 0.012;
-        var hf = c.createBiquadFilter();
-        hf.type = 'highpass';
-        hf.frequency.value = 6000;
+        hg.gain.value = s === 0 || s === 8 ? 0.05 : (s % 4 === 0 ? 0.026 : 0.018);
         src.connect(hf); hf.connect(hg); hg.connect(bgmGain);
         src.start(t);
       }
+      void self;
     }
   };
 

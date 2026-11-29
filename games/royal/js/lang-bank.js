@@ -712,7 +712,11 @@
     if (type === 'pic2ko') {
       return {
         kind: code, lang: code, band: band, type: type,
+        /* v1.7.24 — 그림(이모지)만 보여 주면 '💭(이유)'처럼 그림으로 뜻을 알 수 없는
+           낱말은 문제가 비어 보여요. 그림 옆에 실제 낱말(가나·한자·철자)과 읽기를 꼭 함께 띄웁니다. */
         promptHTML: '<span class="q-emoji">' + w.emoji + '</span>' +
+          '<span class="q-en">' + esc(w.text) + '</span>' +
+          (w.reading ? '<span class="q-read">' + esc(w.reading) + '</span>' : '') +
           '<span class="q-small">' + meta.name + ' 낱말의 뜻은?</span>',
         speakText: w.text, speakLang: meta.speech,
         choices: buildChoices(w.ko, othersKo),

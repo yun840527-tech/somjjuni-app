@@ -111,6 +111,17 @@
     renderQuestion();
   }
 
+  /** 고른 칩이 아주 좁은 화면에서 가로 스크롤 밖으로 밀리지 않게 (v1.7.24) */
+  function keepChipInView() {
+    if (!elLangs) return;
+    var on = elLangs.querySelector('.cat-chip.is-on');
+    if (!on) return;
+    var bar = elLangs.getBoundingClientRect();
+    var chip = on.getBoundingClientRect();
+    if (chip.left < bar.left) elLangs.scrollLeft -= (bar.left - chip.left) + 2;
+    else if (chip.right > bar.right) elLangs.scrollLeft += (chip.right - bar.right) + 2;
+  }
+
   function paintLangs() {
     if (elLangs) {
       Array.prototype.forEach.call(elLangs.querySelectorAll('[data-lang]'), function (b) {
@@ -118,6 +129,7 @@
         b.classList.toggle('is-on', on);
         b.setAttribute('aria-pressed', on ? 'true' : 'false');
       });
+      keepChipInView();
     }
     if (elSub) {
       if (lang === 'mixed') elSub.textContent = '영어·수학·외국어 5문제를 맞히면 놀이 1회가 충전돼요';

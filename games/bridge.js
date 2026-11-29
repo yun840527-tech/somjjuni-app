@@ -25,7 +25,9 @@
     var s = stats();
     if (!s) return '';
     try {
-      return JSON.stringify({ a: s.app, p: s.player, t: s.today, w: (s.week || s.days || []).length, tt: s.totals });
+      var wb = Array.isArray(s.wrongBank) ? s.wrongBank : [];
+      return JSON.stringify({ a: s.app, p: s.player, t: s.today, w: (s.week || s.days || []).length, tt: s.totals,
+        wb: wb.map(function (e) { return String(e && e.id || '') + ':' + (Number(e && e.n) || 1); }).join(',') });
     } catch (e) { return ''; }
   }
 

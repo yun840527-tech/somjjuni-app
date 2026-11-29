@@ -61,7 +61,7 @@
 
   function langNote(quiz) {
     var langs = (quiz && quiz.langs) || {};
-    var names = { ja: '🇯🇵 일본어', zh: '🇨🇳 중국어', de: '🇩🇪 독일어', ko: '🇰🇷 한국어' };
+    var names = { ja: '일본어', zh: '중국어', de: '독일어', ko: '한국어' };
     var parts = [];
     Object.keys(names).forEach(function (code) {
       var v = langs[code];

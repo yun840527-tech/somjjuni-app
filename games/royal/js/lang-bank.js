@@ -12,13 +12,13 @@
   'use strict';
 
   var LANGS = [
-    { code: 'en', name: '영어', flag: '🇺🇸', speech: 'en-US' },
-    { code: 'ja', name: '일본어', flag: '🇯🇵', speech: 'ja-JP' },
-    { code: 'zh', name: '중국어', flag: '🇨🇳', speech: 'zh-CN' },
-    { code: 'de', name: '독일어', flag: '🇩🇪', speech: 'de-DE' },
-    { code: 'ko', name: '한국어', flag: '🇰🇷', speech: 'ko-KR' }
+    { code: 'en', name: '영어', speech: 'en-US' },
+    { code: 'ja', name: '일본어', speech: 'ja-JP' },
+    { code: 'zh', name: '중국어', speech: 'zh-CN' },
+    { code: 'de', name: '독일어', speech: 'de-DE' },
+    { code: 'ko', name: '한국어', speech: 'ko-KR' }
   ];
-  var MATH = { code: 'ma', name: '수학', flag: '🔢', speech: '' };
+  var MATH = { code: 'ma', name: '수학', speech: '' };
 
   /* ---------------- 일본어 ---------------- */
   var JA = [

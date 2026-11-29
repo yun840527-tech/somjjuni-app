@@ -233,6 +233,8 @@
     G.combo = 0;
     G.maxCombo = 0;
     G.registered = false;
+    G.recordedScore = 0;
+    G.flushT = 0;
     G.startedAt = Date.now();
     G.best = window.Store ? Store.best() : 0;
     hideOverlays();
@@ -450,6 +452,18 @@
       }
     }
 
+    /* 점수는 놀이 중에도 2초에 한 번 가족 기록에 올려요 (엄마·아빠 폰에서 바로 보이게) */
+    G.flushT = (G.flushT || 0) + dt * 1000;
+    if (G.flushT > 900) {
+      G.flushT = 0;
+      if (G.score > (G.recordedScore || 0)) {
+        G.recordedScore = G.score;
+        if (window.GameStats) GameStats.recordScore(G.score);
+        if (window.Store) Store.setBest(G.score);
+        G.best = Math.max(G.best, G.score);
+      }
+    }
+
     /* 조각·글자 */
     for (var p = parts.length - 1; p >= 0; p--) {
       var pt = parts[p];
@@ -613,6 +627,11 @@
       return;
     }
     fx = { wide: 0, fire: 0, double: 0, slow: 0 };
+    if (window.GameStats && G.score > (G.recordedScore || 0)) {
+      G.recordedScore = G.score;
+      GameStats.recordScore(G.score);
+      if (window.Store) Store.setBest(G.score);
+    }
     newBall();
     if (hint) hint.classList.remove('is-hidden');
     updateHud();

@@ -22,13 +22,13 @@
   function $(id) { return document.getElementById(id); }
 
   var KINDS = [
-    { code: 'mixed', name: '섞어서', flag: '🎲' },
-    { code: 'en', name: '영어', flag: '🇺🇸' },
-    { code: 'ja', name: '일본어', flag: '🇯🇵' },
-    { code: 'zh', name: '중국어', flag: '🇨🇳' },
-    { code: 'de', name: '독일어', flag: '🇩🇪' },
-    { code: 'ko', name: '한국어', flag: '🇰🇷' },
-    { code: 'ma', name: '수학', flag: '🔢' }
+    { code: 'mixed', name: '섞어서' },
+    { code: 'en', name: '영어' },
+    { code: 'ja', name: '일본어' },
+    { code: 'zh', name: '중국어' },
+    { code: 'de', name: '독일어' },
+    { code: 'ko', name: '한국어' },
+    { code: 'ma', name: '수학' }
   ];
 
   function kindMeta(code) {
@@ -85,7 +85,7 @@
         b.type = 'button';
         b.className = 'cat-chip';
         b.dataset.lang = k.code;
-        b.innerHTML = '<span aria-hidden="true">' + k.flag + '</span>' + k.name;
+        b.textContent = k.name;
         b.addEventListener('click', function () {
           if (window.Sfx) Sfx.tap();
           setLang(k.code);
@@ -137,7 +137,7 @@
     }
     if (elSub) {
       if (lang === 'mixed') elSub.textContent = '영어·수학·외국어 5문제를 맞히면 놀이 1회가 충전돼요';
-      else elSub.textContent = kindMeta(lang).flag + ' ' + kindMeta(lang).name + ' 5문제를 맞히면 놀이 1회가 충전돼요';
+      else elSub.textContent = kindMeta(lang).name + ' 5문제를 맞히면 놀이 1회가 충전돼요';
     }
   }
 
@@ -200,10 +200,10 @@
 
   function badgeFor(q) {
     if (!q) return { text: '영어', cls: '' };
-    if (q.kind === 'ma') return { text: '🔢 수학', cls: ' math' };
+    if (q.kind === 'ma') return { text: '수학', cls: ' math' };
     var m = window.CoaLang ? CoaLang.langMeta(q.kind) : null;
-    if (q.kind === 'en' || !m) return { text: '🇺🇸 영어', cls: '' };
-    return { text: m.flag + ' ' + m.name, cls: ' lang-' + q.kind };
+    if (q.kind === 'en' || !m) return { text: '영어', cls: '' };
+    return { text: m.name, cls: ' lang-' + q.kind };
   }
 
   function renderQuestion() {

@@ -85,9 +85,9 @@
     paintTexts();
     if (state !== 'idle') {
       // 판 도중에 바꾸면 그 판은 끝내고, 결과 화면에서 '한 번 더'부터 새 언어로
-      if (window.Toast) Toast(meta().flag + ' ' + meta().name + '로 바꿨어요 · 다음 판부터 나와요');
+      if (window.Toast) Toast(meta().name + '로 바꿨어요 · 다음 판부터 나와요');
     } else if (window.Toast) {
-      Toast(meta().flag + ' ' + meta().name + ' 낱말로 놀아요');
+      Toast(meta().name + ' 낱말로 놀아요');
     }
     return true;
   }
@@ -112,7 +112,7 @@
         ? '낱말 카드와 반대말 카드를<br />짝지어 뒤집어요!<br /><b class="ov-desc-hl">카드를 누르면 발음이 나와요 🔊</b>'
         : '그림 카드와 ' + m.name + ' 낱말 카드를<br />짝지어 뒤집어요!<br /><b class="ov-desc-hl">' + m.name + ' 카드를 누르면 발음이 나와요 🔊</b>';
     }
-    if (lbl) lbl.textContent = m.flag + ' ' + m.name;
+    if (lbl) lbl.textContent = m.name;
     if (grid) grid.setAttribute('aria-label', m.name + ' 낱말 짝 맞추기 카드판');
     updateHint();
     paintSpeakBtn();

@@ -344,6 +344,11 @@
     lock = true;
     if (c.correct) {
       G.correct += 1;
+      /* 전에 틀렸던 문제를 맞혔으면 오답 노트에서 지워요 (v1.7.25) */
+      if (window.WrongBank) {
+        WrongBank.removeById(WrongBank.entryId(WrongBank.fromRain(G.q)));
+        if (window.Review) Review.paint();
+      }
       var gain = 100 * Math.min(5, G.combo);
       G.score += gain;
       G.combo += 1;
@@ -367,6 +372,10 @@
     } else {
       if (btn) btn.classList.add('is-bad');
       if (elDrop) elDrop.classList.add('is-bad');
+      if (window.WrongBank) {
+        WrongBank.add(WrongBank.fromRain(G.q));
+        if (window.Review) Review.paint();
+      }
       loseHeart('아쉬워요! 정답은 “' + G.q.answerText + '”');
       revealAnswer();
       nextTimer = setTimeout(function () {
@@ -382,6 +391,10 @@
     lock = true;
     if (elDrop) elDrop.classList.add('is-hit');
     if (window.Sfx) Sfx.drop();
+    if (window.WrongBank) {
+      WrongBank.add(WrongBank.fromRain(G.q));
+      if (window.Review) Review.paint();
+    }
     loseHeart('놓쳤어요! 정답은 “' + G.q.answerText + '”');
     revealAnswer();
     nextTimer = setTimeout(function () {

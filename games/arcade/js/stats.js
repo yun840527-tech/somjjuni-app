@@ -253,6 +253,11 @@
       try {
         if (window.Ranking) rankings = window.Ranking.all();
       } catch (e) { /* noop */ }
+      /* 🔁 오답 노트 — 가족 앱이 읽어 /hub 에 함께 보여 줘요 (v1.7.25) */
+      var wrongBank = [];
+      try {
+        if (window.WrongBank) wrongBank = window.WrongBank.list();
+      } catch (e) { wrongBank = []; }
       return {
         app: 'coa-arcade',
         version: VERSION,
@@ -277,6 +282,8 @@
           quizBonuses: today.quiz.bonuses
         },
         rankings: rankings,
+        wrongBank: wrongBank,
+        wrongBankCount: wrongBank.length,
         days: sum.days
       };
     },

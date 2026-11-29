@@ -103,6 +103,7 @@
     paintLangs();
     if (!openState) return;
     questions = makeQuestions(lang, band, 5);
+    if (window.WrongBank && window.WrongBank.mixInto) questions = WrongBank.mixInto(questions, lang);
     qi = 0;
     correctCount = 0;
     lock = false;
@@ -154,6 +155,7 @@
     band = window.Store ? Store.ageBand(Store.settings().age) : 0;
     lang = loadLang();
     questions = makeQuestions(lang, band, 5);
+    if (window.WrongBank && window.WrongBank.mixInto) questions = WrongBank.mixInto(questions, lang);
     qi = 0;
     correctCount = 0;
     lock = false;
@@ -285,6 +287,11 @@
         Speech.say(q.answerSpeak, { lang: q.answerLang || q.speakLang || 'en-US' });
       }
       if (q._firstTry !== false && window.GameStats) GameStats.recordQuizCorrect(q.kind);
+      /* 틀렸던 문제를 이번에 맞혔으면 오답 노트에서 지워요 (v1.7.25) */
+      if (window.WrongBank) {
+        WrongBank.removeById(q._review || WrongBank.entryId(WrongBank.fromQuiz(q)));
+        if (window.Review) Review.paint();
+      }
       correctCount += 1;
       renderDots();
       disableChoices();
@@ -295,6 +302,11 @@
       }, 780);
     } else {
       q._firstTry = false;
+      /* 틀린 문제는 오답 노트에 담아 둬요 (v1.7.25) */
+      if (window.WrongBank) {
+        WrongBank.add(WrongBank.fromQuiz(q));
+        if (window.Review) Review.paint();
+      }
       btn.classList.add('is-wrong');
       if (window.Sfx) Sfx.wrong();
       if (window.Speech) {
@@ -355,6 +367,9 @@
       return {
         open: openState, qi: qi, correct: correctCount, band: band, questions: Array.isArray(questions) ? questions.length : 0,
         lang: lang,
+        review: questions.filter(function (x) { return !!(x && x._review); }).length,
+        reviewIds: questions.map(function (x) { return x && x._review ? x._review : null; }).filter(Boolean),
+        prompts: questions.map(function (x) { return x ? String(x.promptHTML || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim() : null; }),
         kinds: questions.map(function (x) { return x ? x.kind : null; }),
         type: q ? q.type : null,
         speakText: q ? (q.speakText || null) : null,

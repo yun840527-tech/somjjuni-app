@@ -1455,3 +1455,66 @@ b { font-family: var(--font-cute); font-weight: 400; }
   font-weight: 600;
   letter-spacing: 0;
 }
+
+/* ============================================================
+   🔁 오답 복습 (v1.7.25)
+   ============================================================ */
+.review-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  padding: 9px 13px;
+  border-radius: 14px;
+  font-family: var(--font-cute);
+  font-size: 14.5px;
+  color: #7a4c86;
+  background: linear-gradient(135deg, #f6eefc, #efe2fa);
+  box-shadow: inset 0 0 0 1.5px #e2cef2, var(--shadow-sm);
+  animation: viewIn .22s ease;
+}
+.review-bar .rb-ico { font-size: 16px; line-height: 1; }
+.review-bar .rb-txt { letter-spacing: -.2px; }
+.review-bar .rb-n {
+  margin-left: auto;
+  padding: 1px 9px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  color: #fff;
+  background: #b98ad6;
+  box-shadow: 0 2px 0 #9c6cb8;
+}
+.review-bar .rb-go { color: #a884bd; font-size: 18px; line-height: 1; }
+.review-bar:active { transform: translateY(1px); }
+
+.quiz-review-link {
+  align-self: flex-start;
+  margin: 2px 0 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-family: var(--font-cute);
+  font-size: 12.5px;
+  color: #7a4c86;
+  background: #f8f1fd;
+  box-shadow: inset 0 0 0 1.2px #e5d3f3;
+}
+.quiz-review-link[hidden] { display: none !important; }
+
+.quiz-done .quiz-done-review { margin-top: 8px; font-size: 14px; }
+
+.review-panel .quiz-prompt .q-word {
+  color: #35596e;
+  font-size: 1.5em;
+  font-family: var(--font-cute);
+  word-break: break-word;
+}
+.review-panel .quiz-prompt .q-reading {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--font-body);
+  font-size: 15px;
+  color: var(--ink-soft);
+}
+.review-empty { gap: 4px; }
+.review-empty h3 { margin: 4px 0; }

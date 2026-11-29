@@ -38,6 +38,14 @@
     </button>
   </div>
 
+  <!-- 🔁 오답 복습 — 틀린 문제가 있을 때만 보여요 (v1.7.25) -->
+  <button id="reviewBar" class="review-bar" type="button" hidden>
+    <span class="rb-ico" aria-hidden="true">🔁</span>
+    <span class="rb-txt">오답 복습</span>
+    <b class="rb-n"><span id="reviewBarCount">0</span>문제</b>
+    <span class="rb-go" aria-hidden="true">›</span>
+  </button>
+
   <nav class="tabs" role="tablist" aria-label="게임 선택">
     <button id="tabWatermelon" class="tab is-active" role="tab" aria-selected="true" aria-controls="view-watermelon" data-tab="watermelon" type="button">
       <span class="tab-ico" aria-hidden="true">🍉</span><span class="tab-txt">과일</span>
@@ -359,6 +367,10 @@
         <button class="icon-btn close-btn" type="button" data-close="quiz" aria-label="닫기">✕</button>
       </div>
 
+      <button class="quiz-review-link" id="quizReviewLink" type="button" hidden>
+        <span aria-hidden="true">🔁</span> 오답 복습 (<span id="quizReviewCount">0</span>문제)
+      </button>
+
       <div class="cat-bar cat-bar-quiz" id="quizLangs" role="group" aria-label="문제 언어 고르기"></div>
 
       <div class="quiz-top">
@@ -385,6 +397,56 @@
         <p>오늘 놀이 <b>+1회</b>가 충전됐어요</p>
         <p class="ov-note" id="quizDoneNote">오늘 남은 횟수 4회</p>
         <button class="btn btn-primary" id="quizDoneBtn" type="button">신나게 놀러 가기</button>
+        <button class="btn btn-ghost quiz-done-review" id="quizDoneReview" type="button" hidden>
+          🔁 오답 복습 (<span id="quizDoneReviewCount">0</span>문제)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======== 🔁 오답 복습 (v1.7.25) ======== -->
+  <div class="sheet" id="reviewSheet" hidden>
+    <div class="sheet-backdrop" data-close="review"></div>
+    <div class="sheet-panel quiz-panel review-panel" role="dialog" aria-modal="true" aria-labelledby="reviewTitle">
+      <div class="sheet-head">
+        <div>
+          <h2 id="reviewTitle">🔁 오답 복습</h2>
+          <p class="sheet-sub" id="reviewSub">틀린 문제만 모아 다시 풀어요</p>
+        </div>
+        <button class="icon-btn close-btn" type="button" data-close="review" aria-label="닫기">✕</button>
+      </div>
+
+      <div class="quiz-top">
+        <div class="quiz-progress" id="reviewDots" aria-label="문제 진행"></div>
+        <div class="quiz-scorebox">
+          <span>맞힘</span><b id="reviewCorrectCount">0</b><span id="reviewTotal">/ 0</span>
+        </div>
+      </div>
+
+      <div class="quiz-body" id="reviewBody">
+        <div class="quiz-badge" id="reviewBadge">영어</div>
+        <div class="quiz-prompt" id="reviewPrompt"></div>
+        <button class="speak-btn" id="reviewSpeakBtn" type="button">
+          <span aria-hidden="true">🔊</span> 발음 듣기
+        </button>
+        <div class="quiz-choices" id="reviewChoices"></div>
+        <div class="quiz-feedback" id="reviewFeedback" role="status" aria-live="polite"></div>
+      </div>
+
+      <div class="quiz-done" id="reviewDone" hidden>
+        <div class="done-emoji" aria-hidden="true">🎉</div>
+        <h3 id="reviewDoneTitle">오답 복습 끝!</h3>
+        <p id="reviewDoneText">0문제 중 0문제를 맞혔어요.</p>
+        <p class="ov-note" id="reviewDoneNote">틀린 문제가 생기면 또 여기에 모여요</p>
+        <button class="btn btn-primary" id="reviewAgainBtn" type="button">한 번 더 복습</button>
+        <button class="btn btn-ghost" id="reviewCloseBtn" type="button">닫기</button>
+      </div>
+
+      <div class="quiz-done review-empty" id="reviewEmpty" hidden>
+        <div class="done-emoji" aria-hidden="true">🌈</div>
+        <h3>밀린 오답이 없어요! 🎉</h3>
+        <p>틀린 문제가 생기면 여기에 모여요.</p>
+        <button class="btn btn-primary" id="reviewEmptyClose" type="button">알겠어요</button>
       </div>
     </div>
   </div>
@@ -595,6 +657,8 @@
 <script src="js/puzzle.js"></script>
 <script src="js/quiz-rain.js"></script>
 <script src="js/quiz.js"></script>
+<script src="js/wrong.js"></script>
+<script src="js/review.js"></script>
 <script src="js/report.js"></script>
 <script src="js/app.js"></script>
 <script src="../bridge.js" defer></script>

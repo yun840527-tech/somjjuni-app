@@ -65,16 +65,31 @@
     <div class="board-wrap">
       <div class="ry-board" id="ryBoard" role="application" aria-label="코아 킹덤 8×8 보드">
         <div class="ry-cells" id="ryCells" aria-hidden="true"></div>
+        <div class="ry-ice" id="ryIce" aria-hidden="true"></div>
+        <div class="ry-blocks" id="ryBlocks" aria-hidden="true"></div>
         <div class="ry-gems" id="ryGems"></div>
         <div class="ry-fx" id="ryFx" aria-hidden="true"></div>
+        <!-- 라운드 시작 미션 배너 (터치를 막지 않는다) -->
+        <div class="ry-mission" id="ryMission" hidden aria-hidden="true">
+          <div class="ry-mission-card">
+            <div class="ry-mission-head">
+              <span class="ry-mission-lv" id="ryMissionLv">레벨 1</span>
+              <span class="ry-mission-tag">이번 판 미션</span>
+            </div>
+            <p class="ry-mission-name" id="ryMissionName">하트 모으기</p>
+            <ul class="ry-mission-list" id="ryMissionList"></ul>
+          </div>
+        </div>
         <div class="combo-badge" id="ryCombo" hidden aria-hidden="true">x2</div>
       </div>
 
       <div class="tip-strip" aria-hidden="true">
         <span class="tip"><i>🚀</i>4개 일렬</span>
         <span class="tip"><i>💣</i>L·T 모양</span>
+        <span class="tip"><i>🚁</i>2×2 네모</span>
         <span class="tip"><i>🌈</i>5개 일렬</span>
         <span class="tip"><i>✨</i>특수+특수</span>
+        <span class="tip"><i>📦</i>상자·❄️얼음</span>
       </div>
 
       <!-- ======== 시작 화면 ======== -->
@@ -82,12 +97,12 @@
         <div class="ov-card">
           <div class="ov-emoji" aria-hidden="true">👑</div>
           <h2>코아 킹덤</h2>
-          <p class="ov-desc">같은 보석 3개를 나란히!<br />네 개·다섯 개를 모으면 특수 블록이 생겨요.</p>
+          <p class="ov-desc">같은 보석 3개를 나란히!<br />2×2 네모는 🚁 프로펠러가 돼요.<br />특수 블록은 한 번 누르면 바로 발동!</p>
           <ul class="legend">
-            <li><span class="lg-ico" aria-hidden="true">🚀</span><b>4개</b> 일렬 → 로켓</li>
-            <li><span class="lg-ico" aria-hidden="true">💣</span><b>L·T</b> 모양 → 폭탄</li>
-            <li><span class="lg-ico" aria-hidden="true">🌈</span><b>5개</b> 일렬 → 무지개</li>
-            <li><span class="lg-ico" aria-hidden="true">✨</span><b>특수+특수</b> → 콤보</li>
+            <li><span class="lg-ico" aria-hidden="true">🚀</span><b>4개</b> → 로켓</li>
+            <li><span class="lg-ico" aria-hidden="true">💣</span><b>L·T</b> → 폭탄</li>
+            <li><span class="lg-ico" aria-hidden="true">🚁</span><b>2×2</b> → 프로펠러</li>
+            <li><span class="lg-ico" aria-hidden="true">🌈</span><b>5개</b> → 무지개</li>
           </ul>
           <div class="player-pick">
             <span class="player-pick-label">누가 놀까요?</span>
@@ -140,7 +155,7 @@
       </div>
     </div>
 
-    <p class="board-hint" id="ryHint">보석을 밀거나, 두 번 눌러서 자리를 바꿔요</p>
+    <p class="board-hint" id="ryHint">보석을 밀거나 두 번 눌러 바꿔요 · 특수 블록은 한 번 누르면 발동!</p>
   </main>
 
   <!-- ======== 문제 풀기 (퀴즈) ======== -->
@@ -278,6 +293,8 @@
         <div class="admin-foot">
           <button class="link-btn" id="adminPinChangeBtn" type="button">PIN 변경</button>
           <span class="dot">·</span>
+          <button class="link-btn" id="adminDiagBtn" type="button">터치 진단</button>
+          <span class="dot">·</span>
           <button class="link-btn" id="adminDoneBtn" type="button">닫기</button>
         </div>
       </div>
@@ -366,7 +383,14 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <div class="confetti-layer" id="confetti" aria-hidden="true"></div>
+  <!-- 치명 오류 안내 (아주 작게, 자동으로 사라진다) -->
+  <div class="fatal-banner" id="ryFatal" role="status" aria-live="polite" hidden>
+    <span id="ryFatalText">잠깐 문제가 생겼어요</span>
+    <button type="button" class="fatal-x" aria-label="닫기" onclick="this.parentNode.hidden=true;this.parentNode.classList.remove('is-on');">✕</button>
+  </div>
 </div>
+
+<script src="js/compat.js"></script>
 
 <script src="js/stats.js"></script>
 <script src="js/state.js"></script>

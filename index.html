@@ -2021,8 +2021,8 @@ body.game-on{overflow:hidden}
 </div>
 <div id="gameRoom" class="game-room" hidden aria-hidden="true">
   <div class="gr-bar">
-    <button class="gr-back" type="button" data-act="game:back" aria-label="놀이방 닫고 앱으로">←</button>
-    <div class="gr-title"><b id="grTitle">놀이방</b><span id="grSub">놀이방</span></div>
+    <button class="gr-back" type="button" data-act="game:back" aria-label="코아 아케이드 닫고 앱으로">←</button>
+    <div class="gr-title"><b id="grTitle">코아 아케이드</b><span id="grSub">코아 아케이드</span></div>
     <button class="gr-help" type="button" data-act="game:help" aria-label="놀이 안내">?</button>
   </div>
   <div class="gr-frame"><iframe id="gameFrame" title="미니게임" allow="autoplay; fullscreen"></iframe></div>
@@ -2045,7 +2045,7 @@ body.game-on{overflow:hidden}
   var APP_KEY = 'familyApp.v2';
   var WKEY = 'familyApp.weather.v2.';
   var GH_API = 'https://api.github.com';
-  var APP_VERSION = '1.7.19';
+  var APP_VERSION = '1.7.20';
   var ADMIN_KEY = 'somjjuni_admin';            /* 관리자 모드 표시 (탭 단위) */
   var LOCK_KEY = 'somjjuni_profile_locked';    /* 이 기기의 주인 (한 명) */
   var ADMIN_TAPS = 0;                          /* 앱(웹뷰)에서 숨은 관리자 입구 */
@@ -9398,10 +9398,10 @@ body.game-on{overflow:hidden}
 
       + '<h4>3. 다섯 개 탭 한눈에</h4>'
       + '<ul>'
-      + '<li><b>🏠 홈</b> — 우리집 거실 · 날씨 · 놀이방·학습방 · 오늘의 가족 · 오늘의 일정 · 다가오는 일정 · D-Day · 이번 주 가족 리포트 · 사진첩</li>'
+      + '<li><b>🏠 홈</b> — 우리집 거실 · 날씨 · 코아 아케이드·코아 스터디 · 오늘의 가족 · 오늘의 일정 · 다가오는 일정 · D-Day · 이번 주 가족 리포트 · 사진첩</li>'
       + '<li><b>🛒 마트</b> — 먹고 싶은 거 · 장보기 · 영수증 · 냉장고</li>'
       + '<li><b>💬 가족톡</b> — 가족끼리 0.5초 실시간 대화</li>'
-      + '<li><b>💗 아이들</b> — 학원 · 준비물 · 학교 일정 · 칭찬 스티커 + 놀이방 4종 · 학습방</li>'
+      + '<li><b>💗 아이들</b> — 학원 · 준비물 · 학교 일정 · 칭찬 스티커 + 코아 아케이드 4종 · 코아 스터디</li>'
       + '<li><b>🗓️ 일정</b> — 공휴일 달력 · D-Day 기념일 · 가족 사진첩</li>'
       + '</ul>'
 
@@ -9414,8 +9414,8 @@ body.game-on{overflow:hidden}
       + '<li><b>냉장고</b> — 지금 있는 재료와 <b>오늘 뭐 먹지?</b> 요리 목록을 봐요. 냉장고에 담아 둘수록 추천이 좋아져요.</li>'
       + '<li><b>아이들 탭</b> — 위에서 <b>솜이 / 쭈니</b>를 골라 오늘 학원, 주간 학원 시간표, 학교 일정, <b>준비물 체크리스트</b>를 봐요. 준비물은 누르면 완료로 바뀌어요.</li>'
       + '<li><b>🌟 칭찬 스티커</b> — 미션을 하나 끝낼 때마다 ⭐이 붙어요. 목표(기본 10개)를 채우면 보상(예: 주말 간식) 받을 시간! 목표 개수와 보상 이름은 그 자리에서 바꿔요.</li>'
-      + '<li><b>🎮 놀이방 4종</b> — <b>🍉 과일 합치기</b>(같은 과일을 붙여 수박까지) · <b>🧩 퍼즐 블라스트</b>(블록을 채워 한 줄씩 터뜨리기) · <b>👑 코아 킹덤</b>(보석 3개를 맞춰 로켓·폭탄 만들기) · <b>🐶 코아 블럭</b>(줄을 지우면 폭탄·번개 아이템)</li>'
-      + '<li><b>📚 학습방</b> — <b>📖 영어·수학 문제</b>와 <b>🃏 그림·영단어 짝 맞추기</b>. 영어 문제는 발음도 들려줘요 🔊</li>'
+      + '<li><b>🎮 코아 아케이드 4종</b> — <b>🍉 과일 합치기</b>(같은 과일을 붙여 수박까지) · <b>🧩 퍼즐 블라스트</b>(블록을 채워 한 줄씩 터뜨리기) · <b>👑 코아 킹덤</b>(보석 3개를 맞춰 로켓·폭탄 만들기) · <b>🐶 코아 블럭</b>(줄을 지우면 폭탄·번개 아이템)</li>'
+      + '<li><b>📚 코아 스터디</b> — <b>📖 영어·수학 문제</b>와 <b>🃏 그림·영단어 짝 맞추기</b>. 영어 문제는 발음도 들려줘요 🔊</li>'
       + '<li><b>🗓️ 일정 탭</b> — 달력에 <b>공휴일(빨간 날)</b>이 표시돼요. 날짜를 누르면 그날 일정이 보이고 가족 일정을 더해요. <b>💘 D-Day · 기념일</b>에 생일·결혼기념일·여행 날짜를 담아 두면 지난 날은 <b>N일 지남</b>, 앞으로는 <b>D-N</b>, 오늘은 <b>D-DAY</b>로 보여 줘요. <b>매년 반복</b>을 켜면 다음 기념일까지 남은 날도 알려 줘요.</li>'
       + '<li><b>📸 사진첩</b> — 사진을 누르면 화면 가득 크게 보여요. 🔍+ / 🔍− 로 확대·축소, 두 번 톡톡이면 1x↔2.2x, 두 손가락으로 꼬집어도 돼요. ✕ 로 닫아요.</li>'
       + '<li><b>🎬 동영상 올리기</b> — 버튼 한 번이면 <b>가족 구글 드라이브에 자동 저장</b>되고 로그인이 필요 없어요. 유튜브·구글 드라이브 링크를 붙여넣는 🔗 링크 추가도 있어요.</li>'
@@ -9458,7 +9458,7 @@ body.game-on{overflow:hidden}
       + '<h4>9. 🔧 관리자 모드 &amp; 새 버전</h4>'
       + '<ul>'
       + '<li>들어가는 길은 두 가지 — 주소 뒤에 <code>/admin</code>, 또는 ⚙️ 설정 맨 아래 <b>버전 글자를 5번 톡톡</b>.</li>'
-      + '<li>관리자 모드에서만 바뀌는 것 — <b>이 폰의 주인</b>, <b>가족 애칭(네 명)</b>, <b>🎮 놀이방 하루 판수</b>(사람마다 · 기본 3판 · 무제한은 하루 20판), 연결 코드(GitHub · 가족톡 주소 · AI 키 · 기상청 키 · 드라이브 주소).</li>'
+      + '<li>관리자 모드에서만 바뀌는 것 — <b>이 폰의 주인</b>, <b>가족 애칭(네 명)</b>, <b>🎮 코아 아케이드 하루 판수</b>(사람마다 · 기본 3판 · 무제한은 하루 20판), 연결 코드(GitHub · 가족톡 주소 · AI 키 · 기상청 키 · 드라이브 주소).</li>'
       + '<li>일반 화면에서는 연결 코드가 보이지 않고, 저장된 설정으로 가족 공유·가족톡·AI가 그대로 동작해요.</li>'
       + '<li>웹은 새 버전이 나오면 <b>앱을 다시 설치하지 않아도 자동으로</b> 새로 받아요. APK를 새로 받을 때는 <b>지우지 말고 덮어쓰기</b>로 설치하면 사진·설정·기록이 그대로 남아요.</li>'
       + '</ul>'
@@ -9635,7 +9635,7 @@ body.game-on{overflow:hidden}
     render();
     toast('관리자 모드를 나왔어요');
   }
-  /* 🎮 놀이방 하루 판수 — 사람마다 따로 (아빠 관리자 모드) */
+  /* 🎮 코아 아케이드 하루 판수 — 사람마다 따로 (아빠 관리자 모드) */
   function limitsBlockHtml() {
     var rows = MEMBERS.map(function (m) {
       var n = gameLimitOf(m.id);
@@ -9648,7 +9648,7 @@ body.game-on{overflow:hidden}
         + '</div>';
     }).join('');
     return '<div class="set-block">'
-      + '<div class="set-block-head"><span class="em">🎮</span><div><b>놀이방 하루 판수</b><small>사람마다 따로 정해요</small></div>'
+      + '<div class="set-block-head"><span class="em">🎮</span><div><b>코아 아케이드 하루 판수</b><small>사람마다 따로 정해요</small></div>'
       + '<span class="sync-pill ok">가족 함께</span></div>'
       + '<div class="lim-rows">' + rows + '</div>'
       + '<p class="hint" style="margin-top:8px"><b>무제한</b>은 게임이 허용하는 하루 20판이에요. 정한 판수는 <b>모든 가족 폰</b>에 함께 보이고, 게임을 열 때 그 사람 판수로 시작해요.</p>'
@@ -9806,12 +9806,12 @@ body.game-on{overflow:hidden}
     }
   }
 
-  /* ===================== 🎮 놀이방 · 📚 학습방 (v1.7.14) =====================
+  /* ===================== 🎮 코아 아케이드 · 📚 코아 스터디 (v1.7.14) =====================
      윤영록(@yoonyeonglog3)님이 coa-world 저장소에 만들어 둔 미니게임 5종을
      가족 앱 안(games/ 폴더)에 그대로 담았어요. iframe 으로 열어서 인터넷이 없어도,
      APK 안에서도 바로 놀 수 있어요. (외부 주소·CDN 없음)
-       · 놀이방 — 🍉 과일 합치기 · 🧩 퍼즐 블라스트 · 👑 코아 킹덤 · 🐶 코아 블럭
-       · 학습방 — 📖 영어·수학 문제(학습 충전) · 🃏 그림·영단어 짝 맞추기
+       · 코아 아케이드 — 🍉 과일 합치기 · 🧩 퍼즐 블라스트 · 👑 코아 킹덤 · 🐶 코아 블럭
+       · 코아 스터디 — 📖 영어·수학 문제(학습 충전) · 🃏 그림·영단어 짝 맞추기
      게임마다 하루 횟수(기본 3회) · 관리자 PIN 5927 · 나이 5~13세 난이도 · 가족 랭킹 Top 10
      아이들 놀이·공부 기록은 /hub(games/{사람}) 로 가족 폰에 함께 보여요. */
   var GAMES = {
@@ -9823,8 +9823,8 @@ body.game-on{overflow:hidden}
     matching: { room: 'learn', name: '그림·영단어 짝 맞추기', emoji: '🃏', desc: '카드를 뒤집어 영어 단어를 익혀요', url: 'games/arcade/index.html', q: 'game=matching', stat: 'match' }
   };
   var ROOMS = {
-    play: { name: '놀이방', emoji: '🎮', sub: '신나게 놀아요', games: ['watermelon', 'puzzle', 'royal', 'tetris'] },
-    learn: { name: '학습방', emoji: '📚', sub: '놀면서 영어·수학', games: ['quiz', 'matching'] }
+    play: { name: '코아 아케이드', emoji: '🎮', sub: '신나게 놀아요', games: ['watermelon', 'puzzle', 'royal', 'tetris'] },
+    learn: { name: '코아 스터디', emoji: '📚', sub: '놀면서 영어·수학', games: ['quiz', 'matching'] }
   };
   var KID_LEVEL = {
     somi: { grade: '중학교 1학년', age: 13 },
@@ -9839,11 +9839,11 @@ body.game-on{overflow:hidden}
     for (var j = 0; j < MEMBERS.length; j++) { if (nickOf(MEMBERS[j].id) === n) return MEMBERS[j].id; }
     return '';
   }
-  /* 놀이방은 이 폰에 로그인한 사람 한 명만 — 다른 가족으로 바꾸지 않아요 (v1.7.15) */
+  /* 코아 아케이드는 이 폰에 로그인한 사람 한 명만 — 다른 가족으로 바꾸지 않아요 (v1.7.15) */
   function roomKid() {
     return meId();
   }
-  /* 학습방은 아이들만 — 부모가 열면 솜이·쭈니 중에 골라요 */
+  /* 코아 스터디는 아이들만 — 부모가 열면 솜이·쭈니 중에 골라요 */
   var learnPick = '';
   function kidsOnly() { return ['somi', 'jjuni']; }
   function learnKid() {
@@ -10029,7 +10029,7 @@ body.game-on{overflow:hidden}
   }
 
   /* --- 게임 화면 열기/닫기 --- */
-  /* 학습방 — 아이 둘의 오늘 공부 요약 (부모가 열었을 때) */
+  /* 코아 스터디 — 아이 둘의 오늘 공부 요약 (부모가 열었을 때) */
   function learnBriefHtml(kid) {
     var e = playEntry(kid) || {};
     var t = (e.tetris && e.tetris.date === todayISO()) ? e.tetris : {};
@@ -10056,7 +10056,7 @@ body.game-on{overflow:hidden}
   function openRoom(room, kid) {
     var r = ROOMS[room] || ROOMS.play;
     var isLearn = room === 'learn';
-    var who = actorFor(room);                 /* 놀이방은 이 폰 주인 · 학습방은 아이 */
+    var who = actorFor(room);                 /* 코아 아케이드는 이 폰 주인 · 코아 스터디는 아이 */
     state.settings.gameKid = who;
     persist();
     var busy = isLearn ? '공부' : '놀이';
@@ -10065,7 +10065,7 @@ body.game-on{overflow:hidden}
       + '<span class="gm-face" aria-hidden="true">' + meM.emoji + '</span>'
       + '<span class="gm-txt"><b>' + esc(nickOf(who)) + '</b>' + roSuffix(nickOf(who)) + ' ' + busy + ' 중</span>'
       + '<span class="gm-lock" aria-hidden="true">🔒</span></div>';
-    /* 부모가 학습방을 열면 엄마·아빠 대신 솜이·쭈니의 공부 현황을 보여 줘요 */
+    /* 부모가 코아 스터디를 열면 엄마·아빠 대신 솜이·쭈니의 공부 현황을 보여 줘요 */
     var parentLearn = isLearn && kidsOnly().indexOf(meId()) < 0;
     var head = parentLearn ? learnPickHtml(who) + learnBriefHtml(who) : meLine;
     var lim = limitPass(who);
@@ -10100,7 +10100,7 @@ body.game-on{overflow:hidden}
     var el = document.getElementById('gameRoom');
     var frame = document.getElementById('gameFrame');
     if (!el || !frame) return;
-    /* 놀이방 창은 그대로 닫고(뒤로가기 자리는 게임 화면이 이어서 써요) 바로 게임을 열어요 */
+    /* 코아 아케이드 창은 그대로 닫고(뒤로가기 자리는 게임 화면이 이어서 써요) 바로 게임을 열어요 */
     if (modalRoot && modalRoot.classList.contains('open')) {
       modalLocked = false;
       modalRoot.innerHTML = '';
@@ -10108,7 +10108,7 @@ body.game-on{overflow:hidden}
       document.body.style.overflow = '';
       confirmCb = null;
     }
-    var who = actorFor(g.room);                /* 놀이방은 이 폰 주인 · 학습방은 아이 */
+    var who = actorFor(g.room);                /* 코아 아케이드는 이 폰 주인 · 코아 스터디는 아이 */
     gameRoom.open = true;
     gameRoom.game = game;
     gameRoom.kid = who;
@@ -10166,17 +10166,17 @@ body.game-on{overflow:hidden}
     document.body.classList.remove('game-on');
     render();
   }
-  /* 홈 — 놀이방·학습방으로 들어가는 큰 카드 */
+  /* 홈 — 코아 아케이드·코아 스터디로 들어가는 큰 카드 */
   function gameRoomSectionHtml() {
     var who = roomKid('play');
     var play = playsTodayText(who);
-    return '<section class="sec"><div class="sec-head"><h2><span class="em">🎲</span>놀이방 · 학습방</h2>'
+    return '<section class="sec"><div class="sec-head"><h2><span class="em">🎲</span>코아 아케이드 · 코아 스터디</h2>'
       + '<span class="side">' + esc(nickOf(who)) + ' 오늘 ' + play + '판</span></div>'
       + '<div class="room-tiles">'
       + '<button type="button" class="room-tile play" data-act="room:open" data-room="play">'
-      + '<span class="rt-emoji" aria-hidden="true">🎮</span><span class="rt-txt"><b>놀이방</b><small>미니게임 4종</small></span></button>'
+      + '<span class="rt-emoji" aria-hidden="true">🎮</span><span class="rt-txt"><b>코아 아케이드</b><small>미니게임 4종</small></span></button>'
       + '<button type="button" class="room-tile learn" data-act="room:open" data-room="learn">'
-      + '<span class="rt-emoji" aria-hidden="true">📚</span><span class="rt-txt"><b>학습방</b><small>문제 · 짝 맞추기</small></span></button>'
+      + '<span class="rt-emoji" aria-hidden="true">📚</span><span class="rt-txt"><b>코아 스터디</b><small>문제 · 짝 맞추기</small></span></button>'
       + '</div></section>';
   }
   /* 아이들 탭 — 그 아이의 오늘 놀이·공부 */
@@ -10391,7 +10391,7 @@ body.game-on{overflow:hidden}
       + ['mix', '영어', '수학'].map(function (s, i) {
         return '<button type="button" class="sg' + (i === 0 ? ' on' : '') + '" data-act="aiquiz:subject" data-v="' + s + '">' + (s === 'mix' ? '섞어서' : s) + '</button>';
       }).join('') + '</div>'
-      + '<p class="mini-note" id="aiQuizNote">' + (aiOn() ? '영어 문제는 발음도 들려줘요 🔊' : '아빠가 ⚙️ 설정 → AI(Gemini) 키를 넣으면 AI가 문제를 만들어 줘요. 지금은 학습방의 기본 문제로 풀 수 있어요.') + '</p>'
+      + '<p class="mini-note" id="aiQuizNote">' + (aiOn() ? '영어 문제는 발음도 들려줘요 🔊' : '아빠가 ⚙️ 설정 → AI(Gemini) 키를 넣으면 AI가 문제를 만들어 줘요. 지금은 코아 스터디의 기본 문제로 풀 수 있어요.') + '</p>'
       + '<div class="modal-actions"><button class="btn ghost" type="button" data-act="modal:close">닫기</button>'
       + '<button class="btn primary" type="button" data-act="aiquiz:start">시작</button></div>');
   }
@@ -10481,7 +10481,7 @@ body.game-on{overflow:hidden}
     var all = aiQuiz.correct === aiQuiz.qs.length;
     openModal('<h3>🤖 AI 퀴즈 결과</h3>'
       + '<div class="aq-result"><b>' + aiQuiz.correct + '</b><span>/ ' + aiQuiz.qs.length + ' 문제</span></div>'
-      + '<p class="m-sub">' + (all ? '🎉 다 맞혔어요! 정말 잘했어요. 놀이방에서 신나게 놀아요!' : '조금만 더 하면 다 맞힐 수 있어요. 틀린 문제 해설을 다시 읽어 보세요 💪') + '</p>'
+      + '<p class="m-sub">' + (all ? '🎉 다 맞혔어요! 정말 잘했어요. 코아 아케이드에서 신나게 놀아요!' : '조금만 더 하면 다 맞힐 수 있어요. 틀린 문제 해설을 다시 읽어 보세요 💪') + '</p>'
       + '<div class="modal-actions"><button class="btn ghost" type="button" data-act="modal:close">닫기</button>'
       + '<button class="btn primary" type="button" data-act="aiquiz:again">한 번 더</button></div>');
   }
@@ -10567,7 +10567,7 @@ body.game-on{overflow:hidden}
       var top = g[0];
       out.push(top.name + '가 이번 주 놀이 ' + top.plays + '판, 문제 ' + top.ok + '/' + top.asked + '개를 맞혔어요.');
     } else {
-      out.push('이번 주 놀이·공부 기록은 아직 없어요. 놀이방에서 한 판 어때요?');
+      out.push('이번 주 놀이·공부 기록은 아직 없어요. 코아 아케이드에서 한 판 어때요?');
     }
     if (f.missions) out.push('칭찬 스티커 ' + f.missions + '개 · 가족 일정 ' + f.events + '개 · 메모 ' + f.notes + '개로 사이좋은 한 주였어요.');
     else out.push('가족 일정 ' + f.events + '개, 메모 ' + f.notes + '개, 사진 ' + f.photos + '장을 함께 남겼어요.');
@@ -10735,11 +10735,11 @@ body.game-on{overflow:hidden}
     return true;
   }
   function openGameHelp() {
-    openModal('<h3>🎲 놀이방 · 학습방 안내</h3>'
+    openModal('<h3>🎲 코아 아케이드 · 코아 스터디 안내</h3>'
       + '<p class="m-sub">하루 놀이 횟수(기본 3회)가 있고, 영어·수학 5문제를 다 맞히면 한 번 더 놀 수 있어요.</p>'
       + '<ul class="ai-help">'
-      + '<li><b>놀이방</b> — 🍉 과일 합치기 · 🧩 퍼즐 블라스트 · 👑 코아 킹덤 · 🐶 코아 블럭</li>'
-      + '<li><b>학습방</b> — 📖 영어·수학 문제 · 🃏 그림·영단어 짝 맞추기</li>'
+      + '<li><b>코아 아케이드</b> — 🍉 과일 합치기 · 🧩 퍼즐 블라스트 · 👑 코아 킹덤 · 🐶 코아 블럭</li>'
+      + '<li><b>코아 스터디</b> — 📖 영어·수학 문제 · 🃏 그림·영단어 짝 맞추기</li>'
       + '<li>영어 문제는 🔊 발음 듣기로 원어민 발음을 들려줘요.</li>'
       + '<li>게임마다 <b>가족 랭킹 Top 10</b>이 쌓이고, 아이들 기록은 엄마·아빠 폰에서도 보여요.</li>'
       + '<li>하루 횟수·나이(5~13세)는 게임 화면 오른쪽 위 <b>⚙️ 관리자</b>에서 PIN <b>5927</b> 로 바꿔요.</li>'
@@ -11006,7 +11006,7 @@ body.game-on{overflow:hidden}
     return { ok: ok, fail: fail, errors: errors, last: last };
   }
   var ACTIONS = {
-    /* 🎮 v1.7.14 — 놀이방·학습방 */
+    /* 🎮 v1.7.14 — 코아 아케이드·코아 스터디 */
     'room:open': function (el) {
       openRoom(el.getAttribute('data-room') || 'play', el.getAttribute('data-kid') || '');
     },

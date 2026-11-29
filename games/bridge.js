@@ -54,6 +54,47 @@
     setTimeout(post, 80);
   }
 
+  /* 이 폰에 로그인한 한 사람으로 고정 (?lock=1) — 다른 가족으로 바꾸는 칩을 감춰요 (v1.7.15) */
+  var locked = false;
+  function injectLockCss() {
+    if (document.getElementById('coaLockCss')) return;
+    var st = document.createElement('style');
+    st.id = 'coaLockCss';
+    st.textContent = '.coa-locked .who-picks,.coa-locked .who-input,.coa-locked [data-change-player],'
+      + '.coa-locked .chip-add{display:none!important}'
+      + '.coa-locked .player-chips{display:none!important}'
+      + '.coa-locked .result-player .link-btn{display:none!important}';
+    (document.head || document.documentElement).appendChild(st);
+  }
+  function lockPlayer(name) {
+    var nm = String(name || '').trim().slice(0, 10);
+    if (!nm) return;
+    locked = true;
+    document.documentElement.classList.add('coa-locked');
+    injectLockCss();
+    setPlayer(nm);
+    /* 화면에는 애칭으로: '록이님으로 놀이 중' (받침에 따라 로·으로) */
+    var nick = String(qs('nick') || nm).trim().slice(0, 16) || nm;
+    var c = nick.charCodeAt(nick.length - 1);
+    var ro = (c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28) ? '으로' : '로';
+    var label = nick + ro + ' 놀이 중';
+    /* '누가 할까요?' 자리를 한 줄로 바꿔요 */
+    var i, ks = document.querySelectorAll('.who .who-k');
+    for (i = 0; i < ks.length; i++) ks[i].textContent = label;
+    var ls = document.querySelectorAll('.player-pick-label');
+    for (i = 0; i < ls.length; i++) ls[i].textContent = label;
+  }
+  /* 칩이 남아 있어도 눌러서 다른 사람으로 바뀌지 않도록 한 번 더 막아요 */
+  document.addEventListener('click', function (ev) {
+    if (!locked) return;
+    var t = ev.target;
+    if (!t || !t.closest) return;
+    if (t.closest('[data-player],[data-change-player],.chip-add')) {
+      ev.preventDefault();
+      ev.stopPropagation();
+    }
+  }, true);
+
   /* 고른 아이 나이(5~13세)로 문제 난이도를 맞춰요 */
   function setAge(n) {
     var age = Math.round(Number(n) || 0);
@@ -61,6 +102,16 @@
     age = Math.max(5, Math.min(13, age));
     try { if (window.CoaMeta && CoaMeta.setAge) CoaMeta.setAge(age); } catch (e) { }
     try { if (window.Store && Store.updateSettings) Store.updateSettings({ age: age }); } catch (e) { }
+  }
+
+  /* 가족 앱 관리자 모드에서 정한 하루 판수 (?limit=1~20) */
+  function setLimit(n) {
+    var v = Math.round(Number(n));
+    if (!isFinite(v)) return;
+    v = Math.max(1, Math.min(20, v));
+    try { if (window.CoaMeta && CoaMeta.setDaily) CoaMeta.setDaily(v); } catch (e) { }
+    try { if (window.Store && Store.setDaily) Store.setDaily(v); } catch (e) { }
+    setTimeout(post, 80);
   }
 
   function openQuiz() {
@@ -91,7 +142,10 @@
     var ag = qs('age');
     if (ag) setAge(ag);
     var p = qs('player');
-    if (p) setPlayer(p);
+    if (qs('lock') === '1' && p) lockPlayer(p);
+    else if (p) setPlayer(p);
+    var lm = qs('limit');
+    if (lm !== null) setLimit(lm);
     if (qs('game') === 'matching') tab('matching');
     if (qs('quiz')) setTimeout(openQuiz, 450);
     try { parent.postMessage({ type: 'coa:ready' }, '*'); } catch (e) { }

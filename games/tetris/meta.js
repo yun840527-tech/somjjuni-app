@@ -1130,6 +1130,13 @@
     },
     recordGame: (score, round) => { Stats.recordGame(score, round); if ($('#modal-admin') && !$('#modal-admin').hidden) renderStats(); },
     stats: () => window.CoaGameStats.get(),
+    /* 솜이쭈니 연동(v1.7.15) — 가족 앱 관리자 모드에서 정한 하루 판수 */
+    setDaily: (n) => {
+      Meta.admin.base = clampInt(n, 1, 20, Meta.admin.base);
+      Meta.saveAdmin();
+      Meta.refresh();
+      return Meta.admin.base;
+    },
     /* 솜이쭈니 연동(v1.7.14) — 고른 아이 나이로 퀴즈 난이도를 맞춰요 */
     setAge: (n) => {
       const next = clampInt(n, AGE_MIN, AGE_MAX, Meta.admin.age);

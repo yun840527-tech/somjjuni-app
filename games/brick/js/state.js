@@ -19,7 +19,7 @@
     date: todayKey(),
     used: 0,
     bonus: 0,
-    settings: { daily: 3, pin: DEFAULT_PIN, sound: 'on', player: '솜이' },
+    settings: { daily: 3, age: 8, pin: DEFAULT_PIN, sound: 'on', player: '솜이' },
     best: 0,
     stage: 0
   };
@@ -41,6 +41,7 @@
     if (Number.isFinite(+parsed.stage)) s.stage = Math.max(0, Math.round(+parsed.stage));
     if (parsed.settings) {
       if (Number.isFinite(+parsed.settings.daily)) s.settings.daily = clamp(+parsed.settings.daily, 1, 20);
+      if (Number.isFinite(+parsed.settings.age)) s.settings.age = clamp(+parsed.settings.age, 5, 13);
       if (typeof parsed.settings.pin === 'string' && /^\d{4}$/.test(parsed.settings.pin)) s.settings.pin = parsed.settings.pin;
       s.settings.sound = parsed.settings.sound === 'off' ? 'off' : 'on';
       if (typeof parsed.settings.player === 'string') {
@@ -83,6 +84,7 @@
     updateSettings: function (patch) {
       Object.keys(patch || {}).forEach(function (k) {
         if (k === 'daily') state.settings.daily = clamp(Math.round(patch.daily), 1, 20);
+        else if (k === 'age' && Number.isFinite(+patch.age)) state.settings.age = clamp(Math.round(+patch.age), 5, 13);
         else if (k === 'sound') {
           state.settings.sound = patch.sound === 'off' ? 'off' : 'on';
         } else if (k === 'player') {
@@ -94,6 +96,18 @@
       return clone(state.settings);
     },
     setDaily: function (n) { state.settings.daily = clamp(Math.round(n), 1, 20); save(); return state.settings.daily; },
+    setAge: function (n) { state.settings.age = clamp(Math.round(n), 5, 13); save(); return state.settings.age; },
+    /* 나이 → 4단계 (5~7 / 8~9 / 10~11 / 12~13) — 문제 풀고 +1회 난이도 */
+    ageBand: function (age) {
+      age = Number(age || state.settings.age);
+      if (age <= 7) return 0;
+      if (age <= 9) return 1;
+      if (age <= 11) return 2;
+      return 3;
+    },
+    ageBandLabel: function (age) {
+      return ['5~7세', '8~9세', '10~11세', '12~13세'][Store.ageBand(age)];
+    },
     setSound: function (s) {
       state.settings.sound = s === 'off' ? 'off' : 'on';
       save();

@@ -10,7 +10,7 @@
   var newPinBuf = '';
   var pinStep = 1;
   var toastTimer = null;
-  var lastEntry = { watermelon: null, match: null };
+  var lastEntry = { watermelon: null, match: null, puzzle: null };
   var rankGame = 'watermelon';
 
   function $(id) { return document.getElementById(id); }
@@ -47,7 +47,7 @@
       add.addEventListener('click', openPlayerSheet);
       box.appendChild(add);
     });
-    ['wmResultPlayer', 'mtResultPlayer'].forEach(function (id) {
+    ['wmResultPlayer', 'mtResultPlayer', 'pbResultPlayer'].forEach(function (id) {
       var el = $(id);
       if (el) el.textContent = p.current;
     });
@@ -79,7 +79,7 @@
     renderPlayers();
     if (window.Sfx) Sfx.tap();
     // 결과 화면에서 바꿨다면 방금 기록의 이름도 바꿔 준다
-    ['watermelon', 'match'].forEach(function (g) {
+    ['watermelon', 'match', 'puzzle'].forEach(function (g) {
       if (lastEntry[g] && window.Ranking) {
         Ranking.rename(g, lastEntry[g].id, nm);
       }
@@ -99,7 +99,7 @@
   }
 
   function openRank(game) {
-    rankGame = (game === 'match') ? 'match' : 'watermelon';
+    rankGame = (game === 'match' || game === 'puzzle') ? game : 'watermelon';
     hideSheet('limitSheet');
     hideSheet('playerSheet');
     renderRank();
@@ -187,14 +187,16 @@
 
   /* ---------------- 탭 ---------------- */
   function switchTab(name, silent) {
-    if (name !== 'watermelon' && name !== 'matching') name = 'watermelon';
+    if (name !== 'watermelon' && name !== 'matching' && name !== 'puzzle') name = 'watermelon';
     if (!silent && currentTab === name) return;
 
     // 다른 탭으로 갈 때 진행 중인 게임은 잠시 멈춘다
     if (name !== 'watermelon' && window.Watermelon) Watermelon.pause();
     if (name !== 'matching' && window.Matching) Matching.stop();
+    if (name !== 'puzzle' && window.Puzzle) Puzzle.pause();
 
     currentTab = name;
+    if (window.Sfx) Sfx.setBgmVariant(name === 'matching' ? 'matching' : (name === 'puzzle' ? 'puzzle' : 'watermelon'));
     Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (t) {
       var on = t.dataset.tab === name;
       t.classList.toggle('is-active', on);
@@ -202,13 +204,17 @@
     });
     var wm = $('view-watermelon');
     var mt = $('view-matching');
+    var pz = $('view-puzzle');
     if (wm) { wm.classList.toggle('is-active', name === 'watermelon'); wm.hidden = name !== 'watermelon'; }
     if (mt) { mt.classList.toggle('is-active', name === 'matching'); mt.hidden = name !== 'matching'; }
+    if (pz) { pz.classList.toggle('is-active', name === 'puzzle'); pz.hidden = name !== 'puzzle'; }
 
     if (name === 'watermelon') {
       if (window.Watermelon) Watermelon.resume();
-    } else if (window.Matching) {
-      Matching.resume();
+    } else if (name === 'matching') {
+      if (window.Matching) Matching.resume();
+    } else if (window.Puzzle) {
+      Puzzle.resume();
     }
     refresh();
   }
@@ -226,6 +232,7 @@
 
     if (window.Watermelon) Watermelon.updateIdleNote();
     if (window.Matching) Matching.updateIdleNote();
+    if (window.Puzzle) Puzzle.updateIdleNote();
 
     var statUsed = $('statUsed');
     var statLeft = $('statLeft');
@@ -239,10 +246,13 @@
   function updateMuteBtn() {
     var btn = $('btnMute');
     if (!btn) return;
-    var muted = window.Store ? Store.settings().muted : false;
-    btn.textContent = muted ? '🔇' : '🔊';
-    btn.setAttribute('aria-label', muted ? '소리 켜기' : '소리 끄기');
-    btn.setAttribute('aria-pressed', muted ? 'true' : 'false');
+    var m = window.Store ? Store.sound() : 'on';
+    var meta = window.SfxMode || { ICON: { on: '🔊', sfx: '🎵', off: '🔇' }, NAME: { on: '배경음악 + 효과음', sfx: '효과음만', off: '음소거' } };
+    btn.textContent = meta.ICON[m] || '🔊';
+    btn.dataset.sound = m;
+    btn.setAttribute('aria-label', '소리: ' + (meta.NAME[m] || '배경음악 + 효과음') + ' · 누르면 소리 설정이 바뀝니다');
+    btn.setAttribute('aria-pressed', m === 'off' ? 'true' : 'false');
+    btn.title = '소리: ' + (meta.NAME[m] || '') + ' · 🔊 배경음악+효과음 → 🎵 효과음만 → 🔇 음소거';
   }
 
   /* ---------------- 게임 시작 ---------------- */
@@ -251,9 +261,12 @@
     if (Store.remaining() <= 0) { showLimit(); return false; }
     if (!Store.consume()) { showLimit(); return false; }
     hideSheet('limitSheet');
-    switchTab(game === 'matching' ? 'matching' : 'watermelon');
+    var tab = game === 'matching' ? 'matching' : (game === 'puzzle' ? 'puzzle' : 'watermelon');
+    switchTab(tab);
     if (game === 'matching') {
       if (window.Matching) Matching.start();
+    } else if (game === 'puzzle') {
+      if (window.Puzzle) Puzzle.start();
     } else if (window.Watermelon) {
       Watermelon.start();
     }
@@ -442,7 +455,7 @@
 
     var btnRank = $('btnRank');
     if (btnRank) btnRank.addEventListener('click', function () {
-      openRank(currentTab === 'matching' ? 'match' : 'watermelon');
+      openRank(currentTab === 'matching' ? 'match' : (currentTab === 'puzzle' ? 'puzzle' : 'watermelon'));
     });
 
     Array.prototype.forEach.call(document.querySelectorAll('[data-open-rank]'), function (b) {
@@ -454,7 +467,7 @@
 
     Array.prototype.forEach.call(document.querySelectorAll('.rank-tab'), function (t) {
       t.addEventListener('click', function () {
-        rankGame = t.dataset.rank === 'match' ? 'match' : 'watermelon';
+        rankGame = t.dataset.rank || 'watermelon';
         if (window.Sfx) Sfx.tap();
         renderRank();
       });
@@ -481,13 +494,18 @@
 
     var btnMute = $('btnMute');
     if (btnMute) btnMute.addEventListener('click', function () {
-      var muted = !Store.settings().muted;
-      Store.setMuted(muted);
-      if (window.Sfx) Sfx.setMuted(muted);
-      if (muted && window.Speech) Speech.cancel();
+      var order = (window.SfxMode && window.SfxMode.MODES) || ['on', 'sfx', 'off'];
+      var cur = Store.sound();
+      var idx = order.indexOf(cur);
+      var next = order[(idx + 1) % order.length];
+      Store.setSound(next);
+      if (window.Sfx) Sfx.setMode(next);
+      if (next === 'off' && window.Speech) Speech.cancel();
       updateMuteBtn();
-      if (!muted && window.Sfx) Sfx.pop();
-      Toast(muted ? '소리를 껐어요' : '소리를 켰어요', 1200);
+      if (next === 'on' && window.Sfx) { Sfx.pop(); Sfx.unlock(); }
+      else if (next === 'sfx' && window.Sfx) Sfx.tap();
+      var names = (window.SfxMode && window.SfxMode.NAME) || { on: '배경음악 + 효과음', sfx: '효과음만', off: '음소거' };
+      Toast(next === 'on' ? '🔊 ' + names.on : next === 'sfx' ? '🎵 ' + names.sfx : '🔇 ' + names.off, 1200);
     });
 
     var map = {
@@ -499,6 +517,9 @@
       mtHomeBtn: function () { if (window.Matching) Matching.toIdle(); refresh(); },
       mtNextBtn: function () { if (window.Matching) Matching.nextRound(); },
       mtClearHomeBtn: function () { if (window.Matching) Matching.toIdle(); refresh(); },
+      pbStartBtn: function () { requestStart('puzzle'); },
+      pbRetryBtn: function () { requestStart('puzzle'); },
+      pbHomeBtn: function () { if (window.Puzzle) Puzzle.toIdle(); refresh(); },
       adminDoneBtn: function () { hideSheet('adminSheet'); adminUnlocked = false; },
       adminResetBtn: function () {
         Store.resetToday();
@@ -565,10 +586,17 @@
       }
     });
 
-    // 첫 터치에 오디오 잠금 해제
+    // 첫 터치에 오디오 잠금 해제 + 배경음악 시작 (모바일 자동재생 제한 대응)
     document.addEventListener('pointerdown', function once() {
-      if (window.Sfx) { Sfx.setMuted(Store.settings().muted); Sfx.unlock(); }
+      if (window.Sfx) { Sfx.setMode(Store.sound()); Sfx.unlock(); }
       document.removeEventListener('pointerdown', once);
+    });
+
+    // 탭을 벗어나면 배경음악을 멈추고, 돌아오면 다시
+    document.addEventListener('visibilitychange', function () {
+      if (!window.Sfx) return;
+      if (document.hidden) Sfx.stopBgm(0.2);
+      else if (Store.sound() === 'on') Sfx.startBgm();
     });
 
     window.addEventListener('coa:state-updated', function () { refresh(); });
@@ -589,10 +617,12 @@
 
   /* ---------------- 부트 ---------------- */
   function boot() {
-    if (window.Sfx) Sfx.setMuted(Store.settings().muted);
+    if (window.Sfx) Sfx.setMode(Store.sound(), { noStart: true });
     updateMuteBtn();
+    if (window.Sfx) Sfx.setBgmVariant('watermelon');
     if (window.Watermelon) Watermelon.init();
     if (window.Matching) Matching.init();
+    if (window.Puzzle) Puzzle.init();
     if (window.Quiz) Quiz.init();
     if (window.Report) Report.init();
     wire();

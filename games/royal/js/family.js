@@ -19,7 +19,8 @@
   var CACHE_KEY = 'coa-royal-family-rank-v1';
   var PATH = '/hub/royalRank';
   var TTL_MS = 25000;          /* 같은 화면에서 너무 자주 부르지 않게 */
-  var MAX_PUSH_PRUNE = 60;
+  var MAX_KEEP = 40;           /* /hub/royalRank 에 남겨 둘 최대 기록 수 (앱이 시작할 때 받는 양을 가볍게) */
+  var PRUNE_BATCH = 8;
 
   var entries = {};            /* id -> { id, name, score, date, ts, at, mid } */
   var state = 'idle';          /* idle | loading | ok | off | local */
@@ -126,6 +127,25 @@
     });
   }
 
+  /**
+   * 서버 노드가 너무 커지지 않게 아래쪽 기록을 정리한다.
+   * (부모 앱이 /hub.json 을 통째로 받아 가므로 이 노드도 가볍게 유지)
+   */
+  function pruneNode(list) {
+    var ids = Object.keys(list);
+    if (ids.length <= MAX_KEEP) return;
+    var rows = ids.map(function (id) { return list[id]; }).sort(function (a, b) {
+      return a.score - b.score || (a.ts || 0) - (b.ts || 0);   /* 낮은 점수·오래된 기록부터 */
+    });
+    var drop = rows.slice(0, Math.min(PRUNE_BATCH, ids.length - MAX_KEEP));
+    drop.forEach(function (e) {
+      var u = entryUrl(e.id);
+      if (!u) return;
+      delete entries[e.id];
+      fetchJson(u, { method: 'DELETE' }).catch(function () { /* noop */ });
+    });
+  }
+
   /** 서버에서 가족 기록을 받아 온다 (실패하면 조용히 로컬 기록으로 계속) */
   function sync(force) {
     var url = endpoint();
@@ -138,6 +158,7 @@
     inflight = fetchJson(url, { cache: 'no-store' }).then(function (data) {
       var list = normalize(data);
       var changed = mergeList(list);
+      pruneNode(list);
       lastAt = Date.now();
       state = 'ok';
       saveCache();

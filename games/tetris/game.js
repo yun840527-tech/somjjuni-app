@@ -1311,12 +1311,16 @@
       members: (info && info.members) || [],
       code: (info && info.code) || '',
       isHost: !!(info && info.host),
+      mode: (info && info.mode) || 'ffa',
+      team: (info && info.team) || '',
+      lone: !!(info && info.lone),
     };
     resetGame();
     G.status = 'playing';
     hideOverlay();
     spawnNext();
-    showBanner('⚔️ 대전 시작!', true);
+    const tm = G.battle.team === 'red' ? '❤️ 빨강 팀' : G.battle.team === 'blue' ? '💙 파랑 팀' : '';
+    showBanner(tm ? tm + ' 대전 시작!' : '⚔️ 대전 시작!', true);
     btnPause.textContent = '⏸';
     btnPause.setAttribute('aria-label', '일시정지');
     if (window.CoaMeta) window.CoaMeta.refresh();
@@ -1332,27 +1336,28 @@
   }
 
   /* ───────────────────────── ⚔️ 아이템 공격 (받기 / 방어) ───────────────────────── */
-  /** 상대가 쏜 공격 아이템을 내 화면에 적용한다 */
-  function receiveItemAttack(kind) {
+  /** 상대가 쏜 공격 아이템을 내 화면에 적용한다 (scale: 3대1 혼자 팀은 0.5) */
+  function receiveItemAttack(kind, fromName, scale) {
     const def = ATK_ITEMS[kind];
     if (!def || kind === 'shield') return false;
     if (G.status !== 'playing') return false;
+    const sc = typeof scale === 'number' && scale > 0 ? Math.min(1, Math.max(0.2, scale)) : 1;
     switch (kind) {
       case 'gblock': {
-        const rows = def.rows || 2;
+        const rows = Math.max(1, Math.round((def.rows || 2) * sc));
         G.pendingGarbage = Math.min(20, G.pendingGarbage + rows);
         G.garbageDelay = Math.max(G.garbageDelay, 420);
         shake(260);
         break;
       }
       case 'speed':
-        G.effects.speed = def.ms;
+        G.effects.speed = Math.round(def.ms * sc);
         break;
       case 'ink':
-        G.effects.ink = def.ms;
+        G.effects.ink = Math.round(def.ms * sc);
         break;
       case 'flip':
-        G.effects.flip = def.ms;
+        G.effects.flip = Math.round(def.ms * sc);
         shake(200);
         break;
     }
@@ -1480,7 +1485,7 @@
       window.CoaMeta.refresh();
     }
     if (G.battle) {
-      if (window.CoaBattle) window.CoaBattle.publishOver({ score: G.score, lines: G.lines, round: G.round });
+      if (window.CoaBattle) window.CoaBattle.publishOver({ score: G.score, lines: G.lines, round: G.round, won: !!G.won });
       const rb = $('#btn-restart');
       if (rb) rb.textContent = '대전방으로 돌아가기';
       const who = $('#over-who');
@@ -1748,7 +1753,7 @@
           itemMode: G.itemMode,
           sound: Sfx.mode,
           bgmPlaying: Sfx.isBgmPlaying(),
-          battle: G.battle ? { members: G.battle.members, code: G.battle.code } : null,
+          battle: G.battle ? { members: G.battle.members, code: G.battle.code, mode: G.battle.mode, team: G.battle.team, lone: G.battle.lone } : null,
           pendingGarbage: G.pendingGarbage,
           won: G.won,
           lastItem: G.lastItem ? G.lastItem.kind : null,
@@ -1808,7 +1813,7 @@
       cycleSound() { cycleSoundMode(); return Sfx.mode; },
       battleStart(info) { return startBattleGame(info || { members: [{ pid: 'x', name: '테스트' }] }); },
       battleGarbage(n, from) { receiveGarbage(n || 1, from || '테스트'); return G.pendingGarbage; },
-      battleItem(kind, from) { return receiveItemAttack(kind, from || '테스트'); },
+      battleItem(kind, from, scale) { return receiveItemAttack(kind, from || '테스트', scale); },
       shield() { return useShield(); },
       shieldState() { return shieldState(); },
       battleWin() { battleWin(); return this.state(); },
@@ -1841,6 +1846,7 @@
     scoreBonus: (n) => addScore(n, true),
     battleSnapshot,
     isBattle: () => !!G.battle,
+    battleTeams: () => (G.battle ? { mode: G.battle.mode, team: G.battle.team, lone: G.battle.lone } : null),
   };
   window.__coaStart = startGame;
 

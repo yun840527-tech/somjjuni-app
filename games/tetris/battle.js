@@ -39,6 +39,14 @@
   const ATK_POOL = [['gblock', 26], ['speed', 20], ['ink', 20], ['flip', 18], ['shield', 16]];
   const INV_MAX = 3;
 
+  /* 🧱 대전 모드 — 개인전 / 2대2 팀전 / 3대1 팀전 */
+  const MODES = ['ffa', '2v2', '3v1'];
+  const TEAM = {
+    blue: { icon: '💙', name: '파랑 팀', short: '파랑' },
+    red: { icon: '❤️', name: '빨강 팀', short: '빨강' },
+  };
+  const LONE_SCALE = 0.5;   // 3대1 — 혼자 팀이 받는 피해 배율
+
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => (
     { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
   ));
@@ -338,6 +346,10 @@
     inv: [],           // ⚔️ 공격 아이템 슬롯 (최대 3칸)
     target: null,      // 공격 대상 pid
     invMax: INV_MAX,
+    mode: 'ffa',       // ffa | 2v2 | 3v1
+    teams: {},         // pid -> 'blue' | 'red'
+    selfOver: false,   // 내가 탈락했는지 (팀전에서 팀원이 살아 있으면 경기 계속)
+    teamResult: null,  // 'win' | 'lose' | null
   };
 
   function loadStats() {
@@ -366,7 +378,111 @@
     Net.send(JSON.stringify(obj));
   }
   function membersPublic() {
-    return B.members.map((m) => ({ pid: m.pid, name: m.name }));
+    return B.members.map((m) => ({ pid: m.pid, name: m.name, team: B.teams[m.pid] || '' }));
+  }
+
+  /* ═══════════════ 🧱 팀 (2대2 / 3대1) ═══════════════ */
+  function isTeamMode() { return B.mode === '2v2' || B.mode === '3v1'; }
+  function teamOf(pid) { return B.teams[pid] === 'red' ? 'red' : 'blue'; }
+  function otherTeam(t) { return t === 'blue' ? 'red' : 'blue'; }
+  function myTeam() { return teamOf(B.pid); }
+  function sameTeam(pid) { return isTeamMode() && teamOf(pid) === myTeam(); }
+  function teamMembers(t) { return B.members.filter((m) => teamOf(m.pid) === t); }
+  function teamSize(t) { return isTeamMode() ? teamMembers(t).length : 0; }
+
+  /** 3대1에서 '혼자 팀'인지 — 상대가 둘 이상일 때만 핸디캡을 준다 */
+  function isLoneTeam(t) {
+    return B.mode === '3v1' && teamSize(t) === 1 && teamSize(otherTeam(t)) >= 2;
+  }
+
+  /** 지금 내가 탈락했는지 · 저 사람이 탈락했는지 */
+  function isSelfAlive() { return !B.selfOver; }
+  function isAlive(pid) {
+    if (pid === B.pid) return isSelfAlive();
+    return !(B.others[pid] && B.others[pid].over);
+  }
+  function teamAlive(t) {
+    return teamMembers(t).filter((m) => isAlive(m.pid)).length;
+  }
+
+  /** 모드별 팀 인원 목표 — 4명이면 2:2 / 3:1, 3명이면 2:1 / 2:1, 2명이면 1:1 */
+  function teamTarget() {
+    const n = Math.max(1, B.members.length);
+    if (B.mode === '3v1') return { blue: Math.max(1, n - 1), red: n >= 2 ? 1 : 0 };
+    if (B.mode === '2v2') return { blue: Math.ceil(n / 2), red: n - Math.ceil(n / 2) };
+    return { blue: 0, red: 0 };
+  }
+
+  /** 지금 팀을 모드·인원에 맞춘다. 이미 정해진 팀은 지키고, 새로 온 사람만 빈 팀에 넣는다. */
+  function balanceTeams() {
+    if (!isTeamMode()) { B.teams = {}; return; }
+    const target = teamTarget();
+    const ids = B.members.map((m) => m.pid);
+    const next = {};
+    ids.forEach((pid) => {
+      const t = B.teams[pid];
+      if (t === 'blue' || t === 'red') next[pid] = t;
+    });
+    const count = (t) => ids.filter((p) => next[p] === t).length;
+    // 넘치는 팀은 뒤에 있는 사람부터 비운 뒤 다시 배정한다
+    ['blue', 'red'].forEach((t) => {
+      while (count(t) > target[t]) {
+        const list = ids.filter((p) => next[p] === t);
+        delete next[list[list.length - 1]];
+      }
+    });
+    ids.forEach((pid) => {
+      if (next[pid]) return;
+      const b = count('blue'), r = count('red');
+      if (b < target.blue && b <= r) next[pid] = 'blue';
+      else if (r < target.red) next[pid] = 'red';
+      else next[pid] = 'blue';
+    });
+    B.teams = next;
+  }
+
+  /** 대기실에서 팀 바꾸기 — 다른 팀 사람과 자리를 맞바꿔 인원수는 그대로 둔다
+   *  (2대2 는 2:2 유지, 3대1 은 '혼자' 자리만 옮겨 간다) */
+  function moveMember(pid) {
+    if (!isTeamMode() || B.screen !== 'room') return false;
+    if (!B.members.some((m) => m.pid === pid)) return false;
+    const from = teamOf(pid);
+    const others = B.members.filter((m) => m.pid !== pid && teamOf(m.pid) !== from);
+    if (!others.length) return false;
+    const swap = others[others.length - 1];
+    B.teams[pid] = otherTeam(from);
+    B.teams[swap.pid] = from;
+    balanceTeams();
+    renderRoom();
+    return true;
+  }
+
+  function setMode(mode) {
+    if (MODES.indexOf(mode) < 0) return false;
+    if (B.mode === mode) return true;
+    B.mode = mode;
+    B.teams = {};
+    balanceTeams();
+    renderRoom();
+    renderTeamFlag();
+    return true;
+  }
+
+  function modeNote() {
+    if (B.mode === '2v2') {
+      return '2대2 팀전 · 💙 파랑 ' + teamSize('blue') + ' : ' + teamSize('red') + ' ❤️ 빨강 · 한 팀이 모두 탈락하면 끝!';
+    }
+    if (B.mode === '3v1') {
+      return '3대1 팀전 · 💙 파랑 ' + teamSize('blue') + ' : ' + teamSize('red') + ' ❤️ 빨강 · 혼자 팀의 공격은 상대 전원에게, 혼자 팀이 받는 피해는 절반!';
+    }
+    return '개인전 · 마지막까지 살아남은 한 명이 승리!';
+  }
+
+  function startLabel() {
+    if (B.members.length < 2) return '가족을 기다리는 중…';
+    if (B.mode === '2v2') return '2대2로 시작 ⚔️';
+    if (B.mode === '3v1') return '3대1로 시작 ⚔️';
+    return '게임 시작';
   }
 
   /* ═══════════════ 화면 ═══════════════ */
@@ -399,15 +515,47 @@
     ov.classList.add('show');
   }
 
+  function teamChip(m) {
+    if (!isTeamMode()) return '';
+    const t = teamOf(m.pid);
+    const T = TEAM[t];
+    const canTap = B.host || m.pid === B.pid;
+    const label = T.icon + ' ' + T.short;
+    if (!canTap) return `<span class="rm-team ${t}">${label}</span>`;
+    return `<button type="button" class="rm-team ${t} tap" data-team-pid="${esc(m.pid)}" aria-label="${esc(m.name)} 팀 바꾸기 (지금 ${esc(T.name)})">${label}</button>`;
+  }
+
   function renderRoom() {
     const codeEl = $('#room-code');
     if (codeEl) codeEl.textContent = B.code || '----';
+    // 모드 선택 — 방장만 바꿀 수 있다
+    $$('[data-battle-mode]').forEach((b) => {
+      const on = b.dataset.battleMode === B.mode;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.disabled = !B.host;
+    });
+    const note = $('#room-mode-note');
+    if (note) note.textContent = modeNote() + (B.host ? '' : ' (방장이 모드를 골라요)');
+    const bar = $('#room-team-bar');
+    if (bar) {
+      bar.hidden = !isTeamMode();
+      if (isTeamMode()) {
+        const bEl = $('#tb-blue'), rEl = $('#tb-red');
+        if (bEl) bEl.textContent = String(teamSize('blue'));
+        if (rEl) rEl.textContent = String(teamSize('red'));
+        const tip = $('#tb-tip');
+        if (tip) tip.textContent = B.host ? '이름 옆 팀을 눌러 바꿔요' : '내 팀을 눌러 바꿔요';
+      }
+    }
     const list = $('#room-members');
     if (list) {
       const rows = B.members.map((m) => {
         const isHost = B.members[0] && B.members[0].pid === m.pid;
         const me = m.pid === B.pid ? ' me' : '';
-        return `<li class="rm${me}">${isHost ? '<span class="rm-crown">👑</span>' : '<span class="rm-dot">🐾</span>'}` +
+        const tcls = isTeamMode() ? ' t-' + teamOf(m.pid) : '';
+        return `<li class="rm${me}${tcls}">${isHost ? '<span class="rm-crown">👑</span>' : '<span class="rm-dot">🐾</span>'}` +
+          teamChip(m) +
           `<b>${esc(m.name)}</b>${m.pid === B.pid ? '<i>나</i>' : ''}</li>`;
       }).join('');
       list.innerHTML = rows || '<li class="rm-empty">가족을 기다리는 중…</li>';
@@ -418,10 +566,20 @@
     if (startBtn) {
       startBtn.hidden = !B.host;
       startBtn.disabled = B.members.length < 2;
-      startBtn.textContent = B.members.length < 2 ? '가족을 기다리는 중…' : '게임 시작';
+      startBtn.textContent = startLabel();
     }
     const wait = $('#room-wait');
-    if (wait) wait.hidden = B.host;
+    if (wait) {
+      wait.hidden = B.host;
+      if (wait.hidden) wait.textContent = '';
+      else if (isTeamMode()) {
+        const t = myTeam();
+        wait.textContent = '방장이 시작하길 기다리는 중… · ' + TEAM[t].icon + ' ' + TEAM[t].name + (isLoneTeam(t) ? ' (혼자!)' : '');
+      } else {
+        wait.textContent = '방장이 시작하길 기다리는 중…';
+      }
+    }
+    renderTeamFlag();
     renderBattleRecord();
   }
 
@@ -430,6 +588,86 @@
     if (!el) return;
     const total = B.wins + B.losses;
     el.textContent = total ? `가족 대전 전적 ${B.wins}승 ${B.losses}패` : '';
+  }
+
+  /** 경기 중 내 보드 위에 우리 팀 표시 (💙 파랑 팀 / ❤️ 빨강 팀 · 혼자 팀) */
+  function renderTeamFlag() {
+    const el = $('#team-flag');
+    const wrap = $('#board-wrap');
+    const show = isTeamMode() && B.screen === 'playing';
+    if (wrap) wrap.classList.toggle('has-team', show);
+    if (!el) return;
+    if (!show) {
+      el.hidden = true;
+      el.textContent = '';
+      el.removeAttribute('data-team');
+      return;
+    }
+    const t = myTeam();
+    el.hidden = false;
+    el.dataset.team = t;
+    el.textContent = TEAM[t].icon + ' ' + TEAM[t].name + (isLoneTeam(t) ? ' · 혼자' : '');
+  }
+
+  /** 결과 화면 — 팀별 생존·점수를 한눈에 */
+  function renderTeamResult() {
+    const el = $('#team-result');
+    if (!el) return;
+    if (!isTeamMode() || !B.teamResult) {
+      el.hidden = true;
+      el.innerHTML = '';
+      return;
+    }
+    const wonTeam = B.teamResult === 'win' ? myTeam() : otherTeam(myTeam());
+    const cols = ['blue', 'red'].filter((t) => teamMembers(t).length > 0).map((t) => {
+      const T = TEAM[t];
+      const alive = teamAlive(t);
+      const win = t === wonTeam;
+      const rows = teamMembers(t).map((m) => {
+        const o = B.others[m.pid];
+        const dead = m.pid === B.pid ? B.selfOver : !!(o && o.over);
+        const sc = m.pid === B.pid
+          ? ((window.CoaGame && window.CoaGame.battleSnapshot) ? window.CoaGame.battleSnapshot().score : 0)
+          : (o && o.score) || 0;
+        return `<span class="tr-m${dead ? ' dead' : ''}">${dead ? '💀' : '🐾'} ${esc(m.name)} <b>${Number(sc || 0).toLocaleString('ko-KR')}</b></span>`;
+      }).join('');
+      return `<div class="tr-col ${t}${win ? ' win' : ''}">` +
+        `<div class="tr-head">${T.icon} ${T.name}${win ? ' 🏆' : ''}</div>` +
+        `<div class="tr-alive">${alive}명 생존</div>` +
+        `<div class="tr-list">${rows}</div></div>`;
+    }).join('');
+    el.hidden = false;
+    el.innerHTML = cols;
+  }
+
+  /** 팀전 결과 문구 — 결과 화면 제목·설명을 팀 승패로 바꾼다 */
+  function showTeamResult(won) {
+    B.teamResult = won ? 'win' : 'lose';
+    if (!isTeamMode()) return;
+    const t = myTeam();
+    const T = TEAM[t];
+    const titleEl = $('#over-title');
+    const msgEl = $('#over-msg');
+    if (titleEl) titleEl.textContent = won ? '🏆 ' + T.name + ' 승리!' : '😢 ' + TEAM[otherTeam(t)].name + ' 승리';
+    if (msgEl) {
+      msgEl.textContent = won
+        ? T.icon + ' ' + T.name + ' 모두 수고했어요! 가족 대전에서 이겼어요 🏆'
+        : '이번엔 ' + TEAM[otherTeam(t)].icon + ' ' + TEAM[otherTeam(t)].name + '이 이겼어요 · 다음엔 이길 수 있어요 🐾';
+    }
+    renderTeamResult();
+  }
+
+  /** 내가 먼저 탈락했지만 팀원이 살아 있을 때 — 응원 화면 */
+  function spectateNotice() {
+    if (!isTeamMode() || !B.playing) return;
+    const t = myTeam();
+    if (teamAlive(t) === 0) return;
+    const titleEl = $('#over-title');
+    const msgEl = $('#over-msg');
+    const left = teamMembers(t).filter((m) => m.pid !== B.pid && isAlive(m.pid)).map((m) => m.name);
+    if (titleEl) titleEl.textContent = '📣 ' + TEAM[t].name + ' 응원 중';
+    if (msgEl) msgEl.textContent = (left.join(', ') || '팀원') + '이 아직 살아 있어요 · 팀이 이기면 함께 승리! 🐾';
+    renderTeamResult();
   }
 
   /* ═══════════════ 방 만들기 / 입장 ═══════════════ */
@@ -506,7 +744,7 @@
       toast('방을 찾지 못했어요 · 방 코드를 확인해 주세요');
       B.findDeadline = 0;
     }
-    pub({ t: 'join', code: B.code, pid: B.pid, name: myName() });
+    pub({ t: 'join', code: B.code, pid: B.pid, name: myName(), mode: B.mode, team: isTeamMode() ? teamOf(B.pid) : '' });
   }
   function ping() { pub({ t: 'ping', pid: B.pid, name: myName() }); }
 
@@ -518,6 +756,8 @@
       host: B.pid,
       members: membersPublic(),
       status: B.screen === 'playing' ? 'playing' : 'waiting',
+      mode: B.mode,
+      teams: Object.assign({}, B.teams),
     });
     B.lastHeard[B.pid] = Date.now();
   }
@@ -528,27 +768,38 @@
     const keep = B.members.filter((m) => m.pid === B.pid || now - (B.lastHeard[m.pid] || 0) < DROP_MS);
     if (keep.length !== B.members.length) {
       B.members = keep;
+      balanceTeams();
       renderRoom();
       broadcastRoom();
     }
   }
 
-  function addMember(pid, name) {
+  function addMember(pid, name, team) {
     if (!pid) return;
     B.lastHeard[pid] = Date.now();
     const found = B.members.find((m) => m.pid === pid);
     if (found) {
-      if (name && found.name !== name) {
-        found.name = name;
-        renderRoom();
-        broadcastRoom();
+      let changed = false;
+      if (name && found.name !== name) { found.name = name; changed = true; }
+      if (isTeamMode() && (team === 'blue' || team === 'red') && B.teams[pid] !== team) {
+        B.teams[pid] = team; changed = true;
       }
+      if (changed) { balanceTeams(); renderRoom(); broadcastRoom(); }
       return;
     }
+    const before = isTeamMode() && B.members.length ? teamTarget() : null;
     B.members.push({ pid, name: name || '가족' });
+    if (isTeamMode() && (team === 'blue' || team === 'red')) B.teams[pid] = team;
+    balanceTeams();
     renderRoom();
     broadcastRoom();
-    toast(`${name || '가족'} 님이 들어왔어요 🐾`);
+    let extra = '';
+    if (isTeamMode()) {
+      const t = teamOf(pid);
+      extra = ' · ' + TEAM[t].icon + ' ' + TEAM[t].name;
+      if (B.members.length === 2 && before) extra += ' (인원이 모자라 1대1로 해요)';
+    }
+    toast(`${name || '가족'} 님이 들어왔어요${extra} 🐾`);
   }
 
   function removeMember(pid) {
@@ -557,7 +808,9 @@
     B.members = B.members.filter((x) => x.pid !== pid);
     if (B.members.length !== before) {
       delete B.lastHeard[pid];
+      delete B.teams[pid];
       if (B.target === pid) B.target = null;
+      balanceTeams();
       renderRoom();
       renderDock();
       broadcastRoom();
@@ -577,10 +830,14 @@
 
     switch (m.t) {
       case 'join':
-        if (B.host) addMember(m.pid, m.name);
+        if (B.host) addMember(m.pid, m.name, m.team);
         break;
       case 'room':
         if (!B.host) applyRoom(m);
+        break;
+      case 'team':
+        // 참가자가 '내 팀을 바꿔 주세요' 라고 보낸 것 — 방장이 적용하고 방 정보를 다시 뿌린다
+        if (B.host && B.screen === 'room' && moveMember(m.pid)) broadcastRoom();
         break;
       case 'start':
         if (m.pid === B.pid) break;
@@ -613,12 +870,26 @@
 
   function applyRoom(m) {
     B.rid = m.rid || B.rid;
+    if (MODES.indexOf(m.mode) >= 0) B.mode = m.mode;
+    if (m.teams && typeof m.teams === 'object') {
+      const next = {};
+      Object.keys(m.teams).forEach((pid) => {
+        if (m.teams[pid] === 'blue' || m.teams[pid] === 'red') next[pid] = m.teams[pid];
+      });
+      B.teams = next;
+    } else if (!isTeamMode()) {
+      B.teams = {};
+    }
     const list = Array.isArray(m.members) ? m.members : [];
     if (!list.some((x) => x.pid === B.pid)) list.push({ pid: B.pid, name: myName() });
     // 방장을 맨 앞에
     list.sort((a, b) => (a.pid === m.host ? -1 : b.pid === m.host ? 1 : 0));
-    B.members = list;
+    B.members = list.map((x) => ({ pid: x.pid, name: x.name, team: x.team || '' }));
     B.findDeadline = 0;
+    if (isTeamMode() && !B.teams[B.pid]) {
+      // 내 팀을 아직 못 받았으면 방장에게 내 팀을 물어본다
+      pub({ t: 'team', pid: B.pid, name: myName() });
+    }
     renderRoom();
     if (B.screen === 'room' && m.status === 'playing' && !B.playing) {
       // 이미 시작한 방에 늦게 들어온 경우 — 관전만 (다음 판부터 참여)
@@ -632,7 +903,11 @@
       toast('가족이 한 명 더 들어와야 시작할 수 있어요');
       return;
     }
-    const msg = { t: 'start', code: B.code, rid: B.rid, pid: B.pid, host: B.pid, members: membersPublic(), at: Date.now() };
+    balanceTeams();
+    const msg = {
+      t: 'start', code: B.code, rid: B.rid, pid: B.pid, host: B.pid,
+      members: membersPublic(), mode: B.mode, teams: Object.assign({}, B.teams), at: Date.now(),
+    };
     pub(msg);
     setTimeout(() => pub(msg), 320);
     setTimeout(() => pub(msg), 760);
@@ -642,9 +917,18 @@
   function onStart(m) {
     if (B.playing) return;
     if (Array.isArray(m.members) && m.members.length) {
-      B.members = m.members;
+      B.members = m.members.map((x) => ({ pid: x.pid, name: x.name, team: x.team || '' }));
       if (m.host) B.members.sort((a, b) => (a.pid === m.host ? -1 : b.pid === m.host ? 1 : 0));
     }
+    if (MODES.indexOf(m.mode) >= 0) B.mode = m.mode;
+    if (m.teams && typeof m.teams === 'object') {
+      const next = {};
+      Object.keys(m.teams).forEach((pid) => {
+        if (m.teams[pid] === 'blue' || m.teams[pid] === 'red') next[pid] = m.teams[pid];
+      });
+      B.teams = next;
+    }
+    if (isTeamMode()) balanceTeams();
     if (m.pid === B.pid) return;
     beginGame();
   }
@@ -657,10 +941,17 @@
     B.others = {};
     B.inv = [];
     B.target = null;
+    B.selfOver = false;
+    B.teamResult = null;
+    if (isTeamMode()) balanceTeams();
     const others = B.members.filter((m) => m.pid !== B.pid);
     buildRails(others);
+    renderTeamFlag();
     const ok = window.CoaGame && window.CoaGame.battleStart
-      ? window.CoaGame.battleStart({ members: otherList(others), code: B.code, host: B.host })
+      ? window.CoaGame.battleStart({
+        members: otherList(others), code: B.code, host: B.host,
+        mode: B.mode, team: isTeamMode() ? myTeam() : '', lone: isTeamMode() && isLoneTeam(myTeam()),
+      })
       : false;
     if (!ok) {
       toast('오늘 횟수가 없어 참가할 수 없어요');
@@ -672,7 +963,9 @@
     if (itemModeOn()) {
       // 시작 선물 1장 — 바로 한 번 쏴 볼 수 있게
       grantCard();
-      toast('⚔️ 아이템 대전! 지운 줄로 모은 카드를 탭해 쏘세요');
+      toast(isTeamMode()
+        ? TEAM[myTeam()].icon + ' ' + TEAM[myTeam()].name + ' 대전! 같은 팀은 공격할 수 없어요'
+        : '⚔️ 아이템 대전! 지운 줄로 모은 카드를 탭해 쏘세요');
     }
     renderDock();
   }
@@ -682,17 +975,29 @@
   }
 
   /* ═══════════════ 상대 미니 보드 ═══════════════ */
+  /** ═══ 상대 미니 보드 ═══ */
   function buildRails(list) {
     const wrap = $('#opp-list');
     const rail = $('#opp-rail');
     if (!wrap || !rail) return;
     wrap.innerHTML = '';
-    (list || []).slice(0, 3).forEach((p) => {
+    // 팀전에서는 같은 팀을 먼저 보여 준다
+    const ordered = (list || []).slice().sort((a, b) => {
+      if (!isTeamMode()) return 0;
+      const sa = sameTeam(a.pid) ? 0 : 1;
+      const sb = sameTeam(b.pid) ? 0 : 1;
+      return sa - sb;
+    });
+    ordered.slice(0, 3).forEach((p) => {
       B.others[p.pid] = { name: p.name, board: '', score: 0, lines: 0, round: 1, over: false };
+      const team = isTeamMode() ? teamOf(p.pid) : '';
+      const ally = isTeamMode() && sameTeam(p.pid);
       const box = document.createElement('div');
-      box.className = 'opp-box';
+      box.className = 'opp-box' + (team ? ' t-' + team : '') + (ally ? ' ally' : '');
       box.dataset.pid = p.pid;
+      box.dataset.team = team;
       box.innerHTML =
+        (team ? '<span class="opp-team">' + (ally ? '우리 팀' : '상대 팀') + '</span>' : '') +
         '<span class="opp-name" title="' + esc(p.name) + '">' + esc(p.name) + '</span>' +
         '<canvas class="opp-canvas" width="56" height="112"></canvas>' +
         '<span class="opp-score">0</span>';
@@ -705,11 +1010,16 @@
       more.textContent = '+' + (list.length - 3);
       wrap.appendChild(more);
     }
-    // 상대 미니 보드를 탭하면 그 사람이 공격 대상이 된다
+    // 상대 미니 보드를 탭하면 그 사람이 공격 대상이 된다 (같은 팀은 공격 불가)
     wrap.onclick = (ev) => {
       const box = ev.target && ev.target.closest ? ev.target.closest('.opp-box') : null;
       if (!box || !box.dataset.pid || !B.others[box.dataset.pid]) return;
-      B.target = box.dataset.pid;
+      const pid = box.dataset.pid;
+      if (sameTeam(pid)) {
+        attackToast(TEAM[myTeam()].icon + ' 같은 팀은 공격할 수 없어요');
+        return;
+      }
+      B.target = pid;
       renderDock();
       attackToast('🎯 ' + nameOf(B.target) + '에게 공격!');
     };
@@ -724,6 +1034,7 @@
     if (rail) rail.hidden = true;
     $('#board-wrap').classList.remove('battle');
     B.others = {};
+    renderTeamFlag();
   }
 
   function drawOpp(pid) {
@@ -799,18 +1110,44 @@
   }
 
   /* ═══════════════ 공격 / 방해 줄 ═══════════════ */
+  /** 공격할 수 있는 사람 = 나와 다른 팀 (개인전에서는 나 빼고 전원) */
+  function opponentPids(aliveOnly) {
+    const list = B.members.map((m) => m.pid).filter((p) => p !== B.pid && !sameTeam(p));
+    if (!aliveOnly) return list;
+    const alive = list.filter((p) => isAlive(p));
+    return alive.length ? alive : list;
+  }
+
   function pickTarget() {
-    const pids = B.members.map((m) => m.pid).filter((p) => p !== B.pid);
-    if (!pids.length) return null;
-    const alive = pids.filter((p) => !(B.others[p] && B.others[p].over));
-    const pool = alive.length ? alive : pids;
+    const pool = opponentPids(true);
+    if (!pool.length) return null;
+    if (B.target && pool.indexOf(B.target) >= 0) return B.target;
     const myIdx = Math.max(0, B.members.findIndex((m) => m.pid === B.pid));
     return pool[myIdx % pool.length];
+  }
+
+  /** 한 번 공격에 날아갈 대상들 — 3대1 혼자 팀은 상대 전원에게 보낸다 */
+  function attackTargets() {
+    const pool = opponentPids(true);
+    if (!pool.length) return [];
+    if (isTeamMode() && isLoneTeam(myTeam())) return pool;
+    const one = pickTarget();
+    return one ? [one] : [];
   }
 
   function nameOf(pid) {
     const m = B.members.find((x) => x.pid === pid);
     return (m && m.name) || (B.others[pid] && B.others[pid].name) || '가족';
+  }
+
+  /** 팀전이면 이름 앞에 팀 아이콘을 붙인다 */
+  function nameTag(pid) {
+    return (isTeamMode() ? TEAM[teamOf(pid)].icon + ' ' : '') + nameOf(pid);
+  }
+
+  /** 내가 '혼자 팀'이면 받는 피해를 줄인다 (3대1 밸런스) */
+  function incomingScale() {
+    return isTeamMode() && isLoneTeam(myTeam()) ? LONE_SCALE : 1;
   }
 
   /* ═══════════════ ⚔️ 아이템 공격 — 카드 모으기 · 발사 · 피격 ═══════════════ */
@@ -829,8 +1166,17 @@
   }
 
   function currentTarget() {
-    if (B.target && B.others[B.target]) return B.target;
+    if (isTeamMode() && isLoneTeam(myTeam())) return 'all';
+    if (B.target && B.others[B.target] && !sameTeam(B.target)) return B.target;
     return pickTarget();
+  }
+
+  /** 대상 표시 문구 — 혼자 팀은 '상대 전원' */
+  function targetLabel() {
+    const to = currentTarget();
+    if (!to) return '→ 상대';
+    if (to === 'all') return '→ 상대 전원';
+    return '→ ' + nameTag(to);
   }
 
   /** game.js 가 줄·아이템 블록을 지웠을 때 호출 — 공격 카드를 1장 준다 */
@@ -870,10 +1216,7 @@
       el.setAttribute('aria-label', def ? def.icon + ' ' + def.name + ' 발사 (' + (i + 1) + '번 칸)' : '빈 공격 아이템 칸');
     });
     const tEl = $('#ad-target');
-    if (tEl) {
-      const to = currentTarget();
-      tEl.textContent = to ? '→ ' + nameOf(to) : '→ 상대';
-    }
+    if (tEl) tEl.textContent = targetLabel();
     if (pulse) { dock.classList.remove('pop'); void dock.offsetWidth; dock.classList.add('pop'); }
   }
 
@@ -891,14 +1234,18 @@
       renderDock(true);
       return true;
     }
-    const to = currentTarget();
-    if (!to) return false;
+    const targets = attackTargets();
+    if (!targets.length) return false;
     B.inv.splice(i, 1);
-    pub({ t: 'item_attack', pid: B.pid, to, item: kind, from: myName(), at: Date.now() });
+    const all = targets.length > 1;
+    targets.forEach((to) => {
+      pub({ t: 'item_attack', pid: B.pid, to, item: kind, from: myName(), at: Date.now() });
+      hitMarker(to, def.icon);
+    });
     if (window.CoaAudio && window.CoaAudio.launch) window.CoaAudio.launch();
-    flyAttack(def.icon + ' ' + def.name + ' → ' + nameOf(to));
-    attackToast(def.icon + ' ' + nameOf(to) + '에게 ' + def.name + '!');
-    hitMarker(to, def.icon);
+    const who = all ? '상대 전원' : nameTag(targets[0]);
+    flyAttack(def.icon + ' ' + def.name + ' → ' + who);
+    attackToast(def.icon + ' ' + who + '에게 ' + def.name + '!');
     renderDock(true);
     return true;
   }
@@ -907,11 +1254,13 @@
   function onItemAttack(m) {
     const def = ATK[m.item];
     if (!def) return;
+    if (sameTeam(m.pid)) return;     // 같은 팀의 공격은 도착하지 않는다
     const from = m.from || nameOf(m.pid);
-    const ok = window.CoaGame && window.CoaGame.battleItem ? window.CoaGame.battleItem(m.item, from) : false;
+    const scale = incomingScale();
+    const ok = window.CoaGame && window.CoaGame.battleItem ? window.CoaGame.battleItem(m.item, from, scale) : false;
     if (window.CoaAudio && window.CoaAudio.hitItem) window.CoaAudio.hitItem(m.item);
     if (ok !== false) {
-      attackToast(def.icon + ' ' + from + '의 ' + def.name + '!');
+      attackToast(def.icon + ' ' + from + '의 ' + def.name + '!' + (scale < 1 ? ' (절반만!)' : ''));
       incomingFlash();
     }
   }
@@ -933,18 +1282,24 @@
   /** game.js 에서 줄을 지웠을 때 호출 */
   function localAttack(n, rows) {
     if (!B.playing || !B.connected) return;
-    const to = pickTarget();
-    if (!to) return;
-    pub({ t: 'atk', pid: B.pid, to, n, from: myName(), atkRows: rows });
-    flyAttack('💥 ' + nameOf(to) + '에게 ' + n + '줄!');
+    const targets = attackTargets();
+    if (!targets.length) return;
+    targets.forEach((to) => {
+      pub({ t: 'atk', pid: B.pid, to, n, from: myName(), atkRows: rows });
+    });
+    const all = targets.length > 1;
+    flyAttack(all ? '💥 상대 전원에게 ' + n + '줄!' : '💥 ' + nameTag(targets[0]) + '에게 ' + n + '줄!');
   }
 
   function onAttack(m) {
+    if (sameTeam(m.pid)) return;      // 같은 팀에게서는 방해 줄이 오지 않는다
     const from = m.from || nameOf(m.pid);
-    attackToast(from + '가 ' + (m.n | 0) + '줄 공격! 💥');
+    const scale = incomingScale();
+    const n = Math.max(1, Math.round((m.n | 0) * scale));
+    attackToast(from + '가 ' + n + '줄 공격! 💥' + (scale < 1 ? ' (절반만!)' : ''));
     incomingFlash();
     if (window.CoaGame && window.CoaGame.battleGarbage) {
-      window.CoaGame.battleGarbage(m.n | 0, from);
+      window.CoaGame.battleGarbage(n, from);
     }
   }
 
@@ -992,26 +1347,79 @@
   }
 
   /* ═══════════════ 끝 / 승패 ═══════════════ */
+  /** 승패가 정해졌는지 — 팀전은 '한 팀의 생존자가 모두 탈락'하면 끝, 개인전은 마지막 한 명 */
+  function endOutcome() {
+    if (!B.playing) return null;
+    if (isTeamMode()) {
+      const teams = ['blue', 'red'].filter((t) => teamMembers(t).length > 0);
+      if (teams.length < 2) return null;
+      for (const t of teams) {
+        if (teamAlive(t) === 0) return teamOf(B.pid) === t ? 'lose' : 'win';
+      }
+      return null;
+    }
+    if (B.selfOver) return 'lose';
+    const others = B.members.filter((m) => m.pid !== B.pid);
+    if (!others.length) return null;
+    return others.every((m) => B.others[m.pid] && B.others[m.pid].over) ? 'win' : null;
+  }
+
+  /** 결과가 나왔으면 화면·전적에 반영하고 true */
+  function checkEnd() {
+    const out = endOutcome();
+    if (!out) return false;
+    const won = out === 'win';
+    if (won && !B.selfOver && window.CoaGame && window.CoaGame.battleWin) {
+      window.CoaGame.battleWin();      // 내 게임도 끝내고 결과 화면으로
+    } else {
+      finishBattle(won);
+      showTeamResult(won);
+    }
+    return true;
+  }
+
   function publishOver(st) {
     if (!B.playing) return;
-    pub({ t: 'over', pid: B.pid, name: myName(), score: st.score, lines: st.lines, round: st.round });
-    const alive = Object.keys(B.others).filter((pid) => !B.others[pid].over);
-    finishBattle(alive.length === 0);
+    const won = !!(st && st.won);
+    pub({
+      t: 'over', pid: B.pid, name: myName(), score: st.score, lines: st.lines, round: st.round,
+      won, team: isTeamMode() ? myTeam() : '',
+    });
+    if (!won) B.selfOver = true;
+    const out = endOutcome();
+    if (out) {
+      finishBattle(out === 'win');
+      showTeamResult(out === 'win');
+    } else if (isTeamMode()) {
+      spectateNotice();   // 팀원이 남아 있으면 응원 화면
+    }
   }
 
   function onOppOver(m) {
     const o = B.others[m.pid];
+    if (m && m.won) {
+      // 이긴 사람이 '게임 끝'을 알린 것 — 탈락이 아니다 (팀전에서 이긴 팀을 전멸로 오해하지 않게)
+      if (o) {
+        o.score = Math.max(o.score | 0, m.score | 0);
+        updateRailMeta(m.pid);
+      }
+      return;
+    }
     if (o) {
       o.over = true;
       drawOpp(m.pid);
       updateRailMeta(m.pid);
     }
-    const left = Object.keys(B.others).filter((pid) => !B.others[pid].over);
-    attackToast('🏁 ' + (m.name || nameOf(m.pid)) + ' 탈락!' + (left.length ? '' : ' · 내가 마지막!'));
-    if (!left.length && B.playing) {
-      finishBattle(true);
-      if (window.CoaGame && window.CoaGame.battleWin) window.CoaGame.battleWin();
+    const ally = sameTeam(m.pid);
+    if (isTeamMode()) {
+      const left = teamAlive(teamOf(m.pid));
+      attackToast('🏁 ' + nameTag(m.pid) + ' 탈락!' +
+        (ally ? ' · 우리 팀원이 쓰러졌어요' : (left === 0 ? ' · 상대 팀 전멸!' : '')));
+    } else {
+      const left = Object.keys(B.others).filter((pid) => !B.others[pid].over);
+      attackToast('🏁 ' + nameTag(m.pid) + ' 탈락!' + (left.length ? '' : ' · 내가 마지막!'));
     }
+    if (!checkEnd() && B.selfOver && isTeamMode()) spectateNotice();
   }
 
   function finishBattle(won) {
@@ -1028,7 +1436,12 @@
     const el = $('#battle-line');
     if (el) {
       el.hidden = false;
-      el.textContent = (won ? '🏆 승리!' : '😢 패배') + ' · 전적 ' + B.wins + '승 ' + B.losses + '패';
+      const teamTxt = isTeamMode() ? TEAM[won ? myTeam() : otherTeam(myTeam())].icon + ' ' + TEAM[won ? myTeam() : otherTeam(myTeam())].name + ' 승리 · ' : '';
+      el.textContent = (won ? '🏆 ' : '😢 ') + teamTxt + (won ? '승리!' : '패배') + ' · 전적 ' + B.wins + '승 ' + B.losses + '패';
+    }
+    if (isTeamMode()) {
+      B.teamResult = won ? 'win' : 'lose';
+      renderTeamResult();
     }
   }
 
@@ -1045,12 +1458,18 @@
     B.rid = null;
     B.host = false;
     B.members = [];
+    B.mode = 'ffa';
+    B.teams = {};
+    B.selfOver = false;
+    B.teamResult = null;
     B.counted = false;
     B.lastPub = 0;
     B.findDeadline = 0;
     B.inv = [];
     B.target = null;
     clearRails();
+    const tr = $('#team-result');
+    if (tr) { tr.hidden = true; tr.innerHTML = ''; }
     renderDock();
     setStatus('idle');
   }
@@ -1058,6 +1477,10 @@
   function backToRoom() {
     if (!B.code) { backToStart(); return; }
     B.playing = false;
+    B.selfOver = false;
+    B.teamResult = null;
+    const tr = $('#team-result');
+    if (tr) { tr.hidden = true; tr.innerHTML = ''; }
     clearRails();
     showScreen('room');
     B.screen = 'room';
@@ -1092,6 +1515,32 @@
       });
     }
     on('#btn-room-start', 'click', hostStart);
+    $$('[data-battle-mode]').forEach((b) => b.addEventListener('click', () => {
+      if (B.screen !== 'room') return;
+      if (!B.host) { toast('방장이 대전 모드를 골라요 🐾'); return; }
+      if (setMode(b.dataset.battleMode)) {
+        broadcastRoom();
+        toast(modeNote());
+      }
+    }));
+    const rmList = $('#room-members');
+    if (rmList) {
+      rmList.addEventListener('click', (ev) => {
+        const btn = ev.target && ev.target.closest ? ev.target.closest('[data-team-pid]') : null;
+        if (!btn || B.screen !== 'room' || !isTeamMode()) return;
+        const pid = btn.dataset.teamPid;
+        if (B.host) {
+          if (moveMember(pid)) {
+            broadcastRoom();
+            const t = teamOf(pid);
+            toast(TEAM[t].icon + ' ' + nameOf(pid) + ' → ' + TEAM[t].name);
+          }
+        } else if (pid === B.pid) {
+          pub({ t: 'team', pid: B.pid, name: myName() });
+          toast('방장에게 팀을 바꿔 달라고 했어요 🐾');
+        }
+      });
+    }
     $$('.ad-slot').forEach((el) => {
       el.addEventListener('click', (ev) => {
         ev.preventDefault();
@@ -1134,6 +1583,7 @@
     renderDock,
     clearInv,
     fireItem,
+    isTeamMode,
     state() {
       return {
         screen: B.screen,
@@ -1146,7 +1596,7 @@
         url: Net.url,
         status: Net.status,
         connected: B.connected,
-        members: B.members.map((m) => ({ pid: m.pid, name: m.name })),
+        members: B.members.map((m) => ({ pid: m.pid, name: m.name, team: B.teams[m.pid] || '' })),
         others: Object.keys(B.others).map((pid) => ({
           pid, name: B.others[pid].name, score: B.others[pid].score,
           over: B.others[pid].over, cells: (B.others[pid].board || '').replace(/\./g, '').length,
@@ -1157,6 +1607,16 @@
         inv: B.inv.slice(),
         target: B.target || pickTarget(),
         recv: Object.assign({}, B.recv),
+        mode: B.mode,
+        teams: Object.assign({}, B.teams),
+        myTeam: isTeamMode() ? myTeam() : '',
+        lone: isTeamMode() && isLoneTeam(myTeam()),
+        teamSizes: isTeamMode() ? { blue: teamSize('blue'), red: teamSize('red') } : null,
+        teamAlive: isTeamMode() ? { blue: teamAlive('blue'), red: teamAlive('red') } : null,
+        selfOver: B.selfOver,
+        teamResult: B.teamResult,
+        attackTargets: attackTargets(),
+        candidates: opponentPids(true),
       };
     },
     stats() { return { wins: B.wins, losses: B.losses }; },
@@ -1181,6 +1641,16 @@
       fire(i) { return fireItem(i || 0); },
       grant(kind) { return grantCard(kind); },
       setTarget(pid) { B.target = pid || null; renderDock(); return B.target; },
+      setMode(mode) { const ok = setMode(mode); if (B.host) broadcastRoom(); return ok ? B.mode : null; },
+      team(pid) { const ok = moveMember(pid || B.pid); if (B.host) broadcastRoom(); return ok ? Object.assign({}, B.teams) : null; },
+      simulateOver(pid, name) {
+        onOppOver({ t: 'over', pid, name: name || nameOf(pid), score: 0, lines: 0, round: 1, won: false });
+        return Object.assign({}, B.teams);
+      },
+      spectate() { spectateNotice(); return !!B.teamResult; },
+      teamAlive() { return { blue: teamAlive('blue'), red: teamAlive('red') }; },
+      attackTargets() { return attackTargets(); },
+      endOutcome() { return endOutcome(); },
     },
   };
 

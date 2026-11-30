@@ -1332,7 +1332,8 @@
     if (!G.battle || G.status !== 'playing') return;
     G.pendingGarbage = Math.min(20, G.pendingGarbage + Math.max(1, n | 0));
     G.garbageDelay = Math.max(G.garbageDelay, 620);
-    showBanner((fromName ? fromName + ' 공격!' : '공격!') + ' 방해 줄 ⬇', false);
+    // 대전에서는 battle.js 가 이미 '아빠가 2줄 공격! 💥' 토스트를 띄우니 배너는 겹치지 않게 생략
+    if (!fromName) showBanner('방해 줄 ⬇', false);
   }
 
   /* ───────────────────────── ⚔️ 아이템 공격 (받기 / 방어) ───────────────────────── */

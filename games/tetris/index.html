@@ -61,6 +61,7 @@
         <div class="board-frame">
           <canvas id="board" aria-label="코아 블럭 게임 보드"></canvas>
           <canvas id="fx" aria-hidden="true"></canvas>
+          <div class="team-flag" id="team-flag" hidden aria-live="polite"></div>
           <div class="banner" id="banner" aria-live="polite"></div>
           <div class="flash" id="flash" aria-hidden="true"></div>
           <div class="atk-toast" id="atk-toast" aria-live="assertive"></div>
@@ -168,6 +169,17 @@
             <button class="rc-copy" id="btn-room-copy" type="button" aria-label="방 코드 복사">복사</button>
           </div>
           <p class="room-sub">가족에게 방 코드를 알려 주세요 · <b id="room-count">1</b>명 접속</p>
+          <div class="room-modes" id="room-modes" role="group" aria-label="대전 모드">
+            <button type="button" class="rm-mode" data-battle-mode="ffa" aria-pressed="true"><b>개인전</b><small>각자 승부</small></button>
+            <button type="button" class="rm-mode" data-battle-mode="2v2" aria-pressed="false"><b>2대2 팀전</b><small>💙2 : ❤️2</small></button>
+            <button type="button" class="rm-mode" data-battle-mode="3v1" aria-pressed="false"><b>3대1 팀전</b><small>💙3 : ❤️1</small></button>
+          </div>
+          <p class="room-mode-note" id="room-mode-note">개인전 · 마지막까지 살아남은 한 명이 승리!</p>
+          <div class="room-team-bar" id="room-team-bar" hidden>
+            <span class="tb blue">💙 파랑 <b id="tb-blue">0</b></span>
+            <span class="tb red">❤️ 빨강 <b id="tb-red">0</b></span>
+            <span class="tb-tip" id="tb-tip">이름 옆 팀을 눌러 바꿔요</span>
+          </div>
           <ul class="room-members" id="room-members"></ul>
           <p class="room-wait" id="room-wait">방장이 시작하길 기다리는 중…</p>
           <p class="battle-net" id="room-net"><span>⏳</span>연결 중…</p>
@@ -200,6 +212,7 @@
           <p class="over-who" id="over-who"><b>플레이어</b> 기록</p>
           <p class="ov-sub" id="over-msg">수고했어요!</p>
           <p class="battle-line" id="battle-line" hidden></p>
+          <div class="team-result" id="team-result" hidden aria-live="polite"></div>
           <div class="rk-mini">
             <button class="rk-head" id="btn-rank-more" type="button" aria-label="가족 랭킹 전체 보기">
               <b>🏆 가족 랭킹</b>
@@ -259,6 +272,11 @@
       <h3>⚔️ 가족 실시간 대전</h3>
       <p class="g-p">방을 만들면 <b>4자리 방 코드</b>가 생겨요. 가족이 그 코드를 입력해 들어오면 대기실에 모이고, 방장이 <b>게임 시작</b>을 누르면 함께 시작해요.</p>
       <p class="g-p">한 번에 <b>2줄 이상</b> 지우면 상대 보드 아래로 회색 방해 줄이 올라가요. 상대가 먼저 무너지면 <b>🏆 승리!</b></p>
+    </section>
+    <section class="g-card">
+      <h3>⚔️ 대전 모드 — 개인전 · 2대2 · 3대1</h3>
+      <p class="g-p">대기실에서 방장이 <b>개인전</b>, <b>2대2 팀전</b>(💙2 : ❤️2), <b>3대1 팀전</b>(💙3 : ❤️1)을 골라요. 이름 옆 <b>💙/❤️ 팀 단추</b>를 누르면 팀을 바꿀 수 있어요.</p>
+      <p class="g-p">팀전은 <b>같은 팀에게는 공격이 가지 않아요</b>. 한 팀이 모두 탈락해야 끝나서, 팀원 한 명이 먼저 쓰러져도 팀이 이길 수 있어요. 3대1에서 <b>혼자 팀</b>은 공격이 상대 전원에게 가고, 받는 피해는 <b>절반</b>이에요.</p>
     </section>
     <section class="g-card">
       <h3>⚔️ 대전 공격 아이템</h3>

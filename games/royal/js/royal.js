@@ -1558,6 +1558,11 @@
         for (var guard = 0; guard < 40 && add > 0; guard++) {
           var rr = 2 + rnd(ROWS - 2), cc = rnd(COLS);
           if (ice[rr][cc] || crate[rr][cc] || !grid[rr][cc]) continue;
+          /* 새로 넣는 얼음이 2×2 덩어리·사방 막힘을 만들면 넣지 않는다 (못 깨는 얼음 방지) */
+          var tmp = {};
+          for (var ir = 0; ir < ROWS; ir++) for (var ic = 0; ic < COLS; ic++) if (ice[ir][ic]) tmp[keyOf(ir, ic)] = true;
+          tmp[keyOf(rr, cc)] = true;
+          if (iceBad(tmp, rr, cc)) continue;
           ice[rr][cc] = true;
           add--;
         }

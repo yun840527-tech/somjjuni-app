@@ -114,7 +114,8 @@
     var st = window.Ranking && Ranking.familyState ? Ranking.familyState() : 'off';
     var fam = window.Ranking && Ranking.familyCount ? Ranking.familyCount() : 0;
     if (st === 'loading') return '☁️ 가족 기록을 불러오는 중이에요…';
-    if (st === 'ok') return '☁️ 가족 폰 기록 ' + fam + '개와 함께 보여요 · 놀이가 끝나면 내 기록도 자동으로 올라가요';
+    if (st === 'ok' && fam > 0) return '☁️ 가족 폰 기록 ' + fam + '개와 함께 보여요 · 놀이가 끝나면 내 기록도 자동으로 올라가요';
+    if (st === 'ok') return '☁️ 가족 기록을 모으는 중이에요 · 놀이가 끝나면 내 기록이 올라가요';
     if (st === 'off') return '📴 지금은 이 폰에 있는 기록만 보여요 (인터넷이 되면 가족 기록과 합쳐져요)';
     return '놀이가 끝나면 내 기록이 자동으로 올라가요';
   }

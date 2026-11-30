@@ -82,13 +82,66 @@
     }
   };
 
-  /** 패턴에서 n칸 고르기 (salt 로 시작점을 돌려 배치를 바꾼다) */
+  /* ---------- 배치 무작위화 ----------
+     예전에는 레벨마다 salt 가 고정이라 판을 새로 깔아도 미션(얼음·상자·황금알)이
+     늘 같은 자리에 나왔다. 이제 판을 만들 때마다 8가지 회전·뒤집기 중 하나를
+     고르고 시작점도 무작위로 돌려서, 모양은 알아보되 자리는 매 판 달라진다. */
+  var DIRS4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  var TRANSFORMS = [
+    function (r, c) { return [r, c]; },
+    function (r, c) { return [ROWS - 1 - r, c]; },
+    function (r, c) { return [r, COLS - 1 - c]; },
+    function (r, c) { return [ROWS - 1 - r, COLS - 1 - c]; },
+    function (r, c) { return [c, r]; },
+    function (r, c) { return [COLS - 1 - c, ROWS - 1 - r]; },
+    function (r, c) { return [c, ROWS - 1 - r]; },
+    function (r, c) { return [COLS - 1 - c, r]; }
+  ];
+
+  function shuffleList(list) {
+    var a = (list || []).slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = rnd(i + 1);
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  /** 패턴에서 n칸 고르기 — 매번 다른 방향·다른 시작점 */
   function pat(name, n, salt) {
-    var cells = (PATTERNS[name] || PATTERNS.bottom)();
-    var out = [];
-    var start = ((salt || 0) * 3) % Math.max(1, cells.length);
-    for (var i = 0; i < cells.length && out.length < n; i++) {
-      out.push(cells[(start + i) % cells.length]);
+    var base = (PATTERNS[name] || PATTERNS.bottom)();
+    var tf = TRANSFORMS[rnd(TRANSFORMS.length)];
+    var cells = uniqCells(base.map(function (p) { return tf(p[0], p[1]); }));
+    if (!cells.length) cells = uniqCells(base);
+    var start = rnd(Math.max(1, cells.length));
+    cells = cells.slice(start).concat(cells.slice(0, start));
+    var out = cells.slice(0, Math.min(n, cells.length));
+    /* 패턴 칸이 모자라면 옆 칸으로 자연스럽게 늘린다 */
+    var guard = 0;
+    while (out.length < n && guard++ < 160) {
+      var from = out[rnd(out.length)];
+      var d = DIRS4[rnd(4)];
+      var nr = from[0] + d[0], nc = from[1] + d[1];
+      if (!inB(nr, nc)) continue;
+      var dup = false;
+      for (var i = 0; i < out.length; i++) if (out[i][0] === nr && out[i][1] === nc) { dup = true; break; }
+      if (dup) continue;
+      out.push([nr, nc]);
+    }
+    return shuffleList(out);
+  }
+
+  /** 걸러 낸 뒤 칸 수가 모자라면 조건에 맞는 다른 칸으로 채운다 */
+  function fillCells(list, want, ok) {
+    var out = uniqCells(list);
+    var guard = 0;
+    while (out.length < want && guard++ < 220) {
+      var r = rnd(ROWS), c = rnd(COLS);
+      if (!ok(r, c)) continue;
+      var dup = false;
+      for (var i = 0; i < out.length; i++) if (out[i][0] === r && out[i][1] === c) { dup = true; break; }
+      if (dup) continue;
+      out.push([r, c]);
     }
     return out;
   }
@@ -106,7 +159,10 @@
     return out;
   }
 
-  var LEVELS = [
+  /* 레벨 표는 판을 깔 때마다 새로 만든다 — pat() 이 그때그때 다른 자리를 굴리도록 */
+  var LEVEL_COUNT = 15;
+  function levelTable() {
+    return [
     { name: '하트 모으기', moves: 25, score: 1100, goals: [{ k: 'gem', t: 0, n: 14 }] },
     { name: '별과 물방울', moves: 24, score: 1400, goals: [{ k: 'gem', t: 2, n: 10 }, { k: 'gem', t: 1, n: 10 }] },
     { name: '나무 상자 부수기', moves: 24, score: 1400, goals: [{ k: 'crate' }, { k: 'gem', t: 3, n: 10 }], crates: pat('bottom', 5, 0) },
@@ -165,7 +221,8 @@
       goals: [{ k: 'egg', n: 2 }, { k: 'special', s: 'propeller', n: 2 }, { k: 'gem', t: 5, n: 8 }],
       eggs: [[4, 3], [5, 5]], ice: pat('diagonal', 8, 2)
     }
-  ];
+    ];
+  }
 
   var GEN_PATS = ['cross', 'corners', 'diagonal', 'bottom', 'checker', 'ring', 'stripes', 'hourglass', 'lowcorners'];
   var GEN_NAMES = ['얼음 창고', '상자 마을', '황금알 여행', '로켓 공방', '왕관 광산'];
@@ -176,7 +233,7 @@
 
   /** 16레벨 이후 — 미션 템플릿 5종 × 배치 패턴이 겹치지 않게 돌아간다 */
   function generatedLevel(n) {
-    var k = n - LEVELS.length - 1;              // 0부터
+    var k = n - LEVEL_COUNT - 1;              // 0부터
     var kind = k % 5;
     var p1 = GEN_PATS[(k * 2) % GEN_PATS.length];
     var p2 = GEN_PATS[(k * 2 + 3) % GEN_PATS.length];
@@ -223,43 +280,134 @@
     };
   }
 
-  var levelCache = {};
-
   function cloneGoals(list) {
     return (list || []).map(function (g) {
       return { k: g.k || 'gem', t: g.t, s: g.s, need: g.n || 0, got: 0 };
     });
   }
 
-  var configCache = {};
+  /**
+   * 얼음이 갇혀서 깰 수 없게 되는 자리를 바로잡는다.
+   * · 2×2 로 꽉 찬 얼음 덩어리 — 안쪽 얼음은 옆 칸 매치도, 3개 매치도 닿지 않는다
+   * · 상하좌우가 모두 얼음인 칸 — 부술 수 있는 이웃이 하나도 없다
+   * 나쁜 칸은 버리는 대신 '다른 빈칸'으로 옮기고, 그래도 안 되면 뺀다(개수 유지).
+   */
+  function iceBad(set, r, c) {
+    var up = !!set[keyOf(r - 1, c)], dn = !!set[keyOf(r + 1, c)];
+    var lf = !!set[keyOf(r, c - 1)], rt = !!set[keyOf(r, c + 1)];
+    if (up && dn && lf && rt) return true;
+    if (up && lf && set[keyOf(r - 1, c - 1)]) return true;
+    if (up && rt && set[keyOf(r - 1, c + 1)]) return true;
+    if (dn && lf && set[keyOf(r + 1, c - 1)]) return true;
+    if (dn && rt && set[keyOf(r + 1, c + 1)]) return true;
+    return false;
+  }
+
+  function sanitizeIce(list, avoid) {
+    avoid = avoid || {};
+    var cur = uniqCells(list);
+    var guard = 0;
+    while (guard++ < 120) {
+      var set = {};
+      cur.forEach(function (p) { set[keyOf(p[0], p[1])] = true; });
+      var bad = -1;
+      for (var i = 0; i < cur.length; i++) {
+        if (iceBad(set, cur[i][0], cur[i][1])) { bad = i; break; }
+      }
+      if (bad < 0) break;
+      var placed = false;
+      for (var t = 0; t < 60 && !placed; t++) {
+        var nr = rnd(ROWS), nc = rnd(COLS), k = keyOf(nr, nc);
+        if (set[k] || avoid[k]) continue;
+        cur[bad] = [nr, nc];
+        var set2 = {};
+        cur.forEach(function (p) { set2[keyOf(p[0], p[1])] = true; });
+        var ok = true;
+        for (var j = 0; j < cur.length; j++) {
+          if (iceBad(set2, cur[j][0], cur[j][1])) { ok = false; break; }
+        }
+        if (ok) placed = true;
+      }
+      if (!placed) cur.splice(bad, 1);        /* 옮길 곳이 없으면 한 칸 뺀다 */
+    }
+    return uniqCells(cur);
+  }
+
+  /** 황금알 자리 — 매 판 좌우로 조금씩 흔들어 다른 자리에 나오게 한다 */
+  function rollEggs(raw) {
+    var base = uniqCells(raw.eggs).filter(function (p) { return p[0] >= 1 && p[0] <= 5; });
+    var used = {};
+    var out = [];
+    base.forEach(function (p) {
+      var r = p[0] + rnd(3) - 1;
+      r = clamp(r, 2, 5);
+      var c = p[1] + rnd(5) - 2;
+      c = clamp(c, 1, COLS - 2);
+      var guard = 0;
+      while ((used[keyOf(r, c)] || used['col' + c]) && guard++ < 12) {
+        c = clamp(p[1] + rnd(5) - 2, 1, COLS - 2);
+        r = clamp(p[0] + rnd(3) - 1, 2, 5);
+      }
+      used[keyOf(r, c)] = true;
+      used['col' + c] = true;                 /* 두 알이 한 줄에 겹치지 않게 */
+      out.push([r, c]);
+    });
+    return out;
+  }
+
+  /**
+   * 보드 한 판의 배치(얼음·상자·황금알)를 새로 굴린다.
+   * 판을 깔 때마다 불러서 매번 다른 자리에 나오게 하고,
+   * 아래 규칙으로 '깰 수 없는 판' 이 생기지 않게 막는다.
+   *  · 맨 윗줄에는 상자를 놓지 않는다 (새 보석이 들어올 자리)
+   *  · 황금알이 있는 세로줄에는 상자를 놓지 않는다 (알이 바닥까지 내려갈 길)
+   *  · 상자·황금알과 얼음은 같은 칸에 겹치지 않는다
+   *  · 얼음은 2×2 덩어리·사방이 막힌 칸을 만들지 않는다
+   */
+  function rollLayout(raw, cfg) {
+    var wantCrate = uniqCells(raw.crates).length;
+    var wantIce = uniqCells(raw.ice).length;
+
+    var eggList = rollEggs(raw);
+    var eggCols = {};
+    eggList.forEach(function (p) { eggCols[p[1]] = true; });
+
+    var crateList = uniqCells(raw.crates).filter(function (p) { return p[0] > 0 && !eggCols[p[1]]; });
+    crateList = fillCells(crateList, Math.min(wantCrate, ROWS * COLS - 8), function (r, c) {
+      return r > 0 && !eggCols[c];
+    });
+    var crateSet = {};
+    crateList.forEach(function (p) { crateSet[keyOf(p[0], p[1])] = true; });
+
+    eggList = eggList.filter(function (p) { return !crateSet[keyOf(p[0], p[1])]; });
+    var eggSet = {};
+    eggList.forEach(function (p) { eggSet[keyOf(p[0], p[1])] = true; });
+
+    var iceList = uniqCells(raw.ice).filter(function (p) {
+      return !crateSet[keyOf(p[0], p[1])] && !eggSet[keyOf(p[0], p[1])];
+    });
+    var taken = {};
+    crateList.forEach(function (p2) { taken[keyOf(p2[0], p2[1])] = true; });
+    eggList.forEach(function (p2) { taken[keyOf(p2[0], p2[1])] = true; });
+    iceList = fillCells(iceList, wantIce, function (r, c) { return !taken[keyOf(r, c)]; });
+    iceList = sanitizeIce(iceList, taken);
+
+    cfg.crates = crateList;
+    cfg.eggs = eggList;
+    cfg.ice = iceList;
+    return cfg;
+  }
 
   function levelConfig(n) {
-    if (configCache[n]) return configCache[n];
-    var raw = n <= LEVELS.length ? LEVELS[n - 1] : generatedLevel(n);
+    var raw = n <= LEVEL_COUNT ? levelTable()[n - 1] : generatedLevel(n);
     var cfg = {
       name: raw.name,
       moves: raw.moves,
       score: raw.score,
       goals: cloneGoals(raw.goals)
     };
-    // 보드에 실제로 놓을 수 있는 칸만 남긴다 (맨 윗줄 상자 제외 · 얼음과 상자 겹침 제거)
-    var crateList = uniqCells(raw.crates).filter(function (p) { return p[0] > 0; });
-    var eggList = uniqCells(raw.eggs).filter(function (p) { return p[0] <= 5; });
-    // 황금알이 내려갈 세로 길을 상자가 막지 않도록 그 줄의 상자는 빼 둔다
-    var eggCols = {};
-    eggList.forEach(function (p) { eggCols[p[1]] = true; });
-    crateList = crateList.filter(function (p) { return !eggCols[p[1]]; });
-    var crateSet = {};
-    crateList.forEach(function (p) { crateSet[keyOf(p[0], p[1])] = true; });
-    eggList = eggList.filter(function (p) { return !crateSet[keyOf(p[0], p[1])]; });
-    var eggCells = {};
-    eggList.forEach(function (p) { eggCells[keyOf(p[0], p[1])] = true; });
-    var iceList = uniqCells(raw.ice).filter(function (p) {
-      return !crateSet[keyOf(p[0], p[1])] && !eggCells[keyOf(p[0], p[1])];
-    });
-    cfg.crates = crateList;
-    cfg.ice = iceList;
-    cfg.eggs = eggList;
+    /* 배치는 캐시하지 않고 판마다 새로 굴린다 (매번 다른 미션 자리) */
+    rollLayout(raw, cfg);
 
     // 장애물 미션인데 보드에 하나도 못 놓은 경우 — 기본 배치로 채운다
     var wants = function (k) {
@@ -267,12 +415,15 @@
       return null;
     };
     if (wants('crate') && !cfg.crates.length) {
-      cfg.crates = pat('bottom', 5, n).filter(function (p) { return p[0] > 0; });
+      var eggCols2 = {};
+      cfg.eggs.forEach(function (p) { eggCols2[p[1]] = true; });
+      cfg.crates = fillCells([], 5, function (r, c) { return r > 1 && !eggCols2[c]; });
     }
     if (wants('ice') && !cfg.ice.length) {
-      var crateSet2 = {};
-      cfg.crates.forEach(function (p) { crateSet2[keyOf(p[0], p[1])] = true; });
-      cfg.ice = pat('checker', 8, n).filter(function (p) { return !crateSet2[keyOf(p[0], p[1])]; });
+      var blocked = {};
+      cfg.crates.forEach(function (p) { blocked[keyOf(p[0], p[1])] = true; });
+      cfg.eggs.forEach(function (p) { blocked[keyOf(p[0], p[1])] = true; });
+      cfg.ice = sanitizeIce(fillCells([], 8, function (r, c) { return !blocked[keyOf(r, c)]; }), blocked);
     }
     if (wants('egg') && !cfg.eggs.length) {
       cfg.eggs = [[4, 3]];
@@ -287,7 +438,6 @@
         else if (g.k === 'special') g.need = 2;
       }
     });
-    configCache[n] = cfg;
     return cfg;
   }
 
@@ -645,6 +795,18 @@
     }
   }
 
+  /** 얼음에 갇힌 보석에 서리 표시를 입힌다 (움직이지 않는다는 걸 눈으로 알게) */
+  function syncIceGems() {
+    for (var r = 0; r < ROWS; r++) {
+      for (var c = 0; c < COLS; c++) {
+        var g = grid[r] && grid[r][c];
+        if (!g || !g.el) continue;
+        if (ice[r] && ice[r][c]) { if (!g.el.classList.contains('is-iced')) g.el.classList.add('is-iced'); }
+        else if (g.el.classList.contains('is-iced')) g.el.classList.remove('is-iced');
+      }
+    }
+  }
+
   function layerCell(layer, r, c) {
     var root = layer === 'ice' ? el.ice : el.blocks;
     if (!root) return null;
@@ -696,6 +858,7 @@
       });
       tries++;
     } while (tries < 30 && !hasMove());
+    syncIceGems();
     selected = null;
   }
 
@@ -1312,6 +1475,9 @@
     }
   }
 
+  /** 얼음에 갇힌 칸인가 — 이 칸의 보석은 스와이프로 움직이지 않는다 (v1.7.30) */
+  function iceOn(r, c) { return !!(ice[r] && ice[r][c]); }
+
   function breakIce(r, c) {
     if (!ice[r] || !ice[r][c]) return false;
     ice[r][c] = false;
@@ -1320,6 +1486,7 @@
       cell.className = 'is-on is-breaking';
       setTimeout(function () { cell.className = ''; }, 320);
     }
+    syncIceGems();
     noteGoal('ice');
     addScore(60);
     sparks(r, c, '#bfe7ff');
@@ -1371,9 +1538,13 @@
         var placed = 0;
         while (missing > 0) {
           var spot = null;
-          for (var c = 2; c < COLS && !spot; c++) {
+          /* 알이 내려올 세로줄에 상자가 있으면 고르지 않는다 (알이 갇히는 자리 방지) */
+          for (var c = 1; c < COLS - 1 && !spot; c++) {
+            var colBlocked = false;
+            for (var rr2 = 0; rr2 < ROWS; rr2++) if (crate[rr2][c]) { colBlocked = true; break; }
+            if (colBlocked) continue;
             for (var r = 1; r <= 2 && !spot; r++) {
-              if (grid[r] && grid[r][c] && !crate[r][c] && grid[r][c].type !== 'egg') spot = { r: r, c: c };
+              if (grid[r] && grid[r][c] && !crate[r][c] && !ice[r][c] && grid[r][c].type !== 'egg') spot = { r: r, c: c };
             }
           }
           if (!spot || !placeEggAt(spot.r, spot.c)) break;
@@ -1398,6 +1569,10 @@
           var r2 = 4 + rnd(ROWS - 4), c2 = rnd(COLS);
           if (crate[r2][c2] || ice[r2][c2] || !grid[r2][c2]) continue;
           if (grid[r2][c2].type === 'egg' || specOf(grid[r2][c2])) continue;
+          /* 황금알이 내려오는 세로줄 아래에는 상자를 새로 깔지 않는다 */
+          var eggAbove = false;
+          for (var er = 0; er < r2; er++) if (grid[er][c2] && grid[er][c2].type === 'egg') eggAbove = true;
+          if (eggAbove) continue;
           if (grid[r2][c2].el && grid[r2][c2].el.parentNode) grid[r2][c2].el.parentNode.removeChild(grid[r2][c2].el);
           grid[r2][c2] = null;
           crate[r2][c2] = true;
@@ -1438,6 +1613,51 @@
       await wait(280);
       await refill();
     }
+  }
+
+  /**
+   * 🥚 황금알은 한 수마다 한 칸씩 내려온다 (v1.7.30)
+   * · 아래가 비면 중력으로 그냥 내려간다 (refill)
+   * · 두 수 동안 못 내려오면(아래가 보석·상자·얼음) 그 칸을 밀어내고 한 칸 내려온다
+   *   → 바닥 3칸이 상자로 막혀 알을 영영 못 꺼내는 판(=클리어 불가)이 생기지 않는다
+   * 반환값: 이번 수에 길을 열어 내려온 알 수
+   */
+  async function descendEggs() {
+    var moved = 0;
+    for (var c = 0; c < COLS; c++) {
+      for (var r = ROWS - 2; r >= 0; r--) {
+        var g = grid[r][c];
+        if (!g || g.type !== 'egg') continue;
+        if (typeof g.lastRow === 'number' && g.lastRow !== r) g.stuck = 0;   /* 실제로 내려왔으면 대기 초기화 */
+        g.lastRow = r;
+        var belowCrate = !!(crate[r + 1][c]);
+        var below = grid[r + 1][c];
+        if (!belowCrate && !below) { g.stuck = 0; continue; }   /* 아래가 비면 refill 이 내려 준다 */
+        if (below && below.type === 'egg') continue;             /* 아래 알이 먼저 */
+        g.stuck = (g.stuck || 0) + 1;
+        if (g.stuck < 2) continue;
+        g.stuck = 0;
+        if (belowCrate) { if (damageCrate(r + 1, c)) moved++; continue; }
+        if (iceOn(r + 1, c)) breakIce(r + 1, c);
+        collect(below);
+        addScore(BASE * 0.5);
+        popText(r + 1, c, '⬇', 'is-special');
+        below.el.classList.add('is-clearing');
+        sparks(r + 1, c, colorOf(below));
+        grid[r + 1][c] = null;
+        (function (node) {
+          setTimeout(function () { if (node.parentNode) node.parentNode.removeChild(node); }, 220);
+        })(below.el);
+        moved++;
+      }
+    }
+    if (!moved) return 0;
+    if (window.Sfx) { Sfx.pop(); setTimeout(function () { if (window.Sfx) Sfx.ice(); }, 120); }
+    setCheer('🥚 황금알이 길을 열고 내려왔어요! 바닥에 닿으면 보물이에요');
+    await wait(fxFast ? 120 : 240);
+    await refill();
+    await settleEggs();
+    return moved;
   }
 
   /* ============================================================
@@ -1484,6 +1704,13 @@
       [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) {
         if (inB(p.r + d[0], p.c + d[1]) && crate[p.r + d[0]][p.c + d[1]]) {
           if (damageCrate(p.r + d[0], p.c + d[1])) crateHits++;
+        }
+      });
+
+      // ❄️ 옆 칸 얼음도 함께 깨진다 — 얼음에 갇힌 보석은 '옆에서 맞추면' 녹는다 (v1.7.30)
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) {
+        if (inB(p.r + d[0], p.c + d[1]) && ice[p.r + d[0]][p.c + d[1]]) {
+          if (breakIce(p.r + d[0], p.c + d[1])) iceHits++;
         }
       });
 
@@ -1573,7 +1800,7 @@
       var dur = fallDur(dist) * (j.g.type === 'egg' ? 0.9 : 1);
       return animateFall(j.g, j.c, j.from, j.to, dur);
     });
-    return Promise.all(anims).then(function () { });
+    return Promise.all(anims).then(function () { syncIceGems(); });
   }
 
   /* ============================================================
@@ -1685,6 +1912,14 @@
       // 황금알은 직접 옮길 수 없어요 — 살짝 흔들어 알려 준다
       shakeSwap(r1, c1, r2, c2);
       if (window.Sfx) Sfx.block();
+      setCheer('🥚 황금알은 옮길 수 없어요 · 아래를 비우면 스스로 내려와요');
+      return;
+    }
+    /* ❄️ 얼음에 갇힌 보석은 스와이프로 움직이지 않는다 — 주변 매치·특수블록으로 얼음을 깨야 한다 */
+    if (iceOn(r1, c1) || iceOn(r2, c2)) {
+      shakeSwap(r1, c1, r2, c2);
+      if (window.Sfx) Sfx.block();
+      setCheer('❄️ 얼음에 갇힌 보석은 움직이지 않아요 · 옆에서 맞추면 얼음이 깨져요');
       return;
     }
 
@@ -1937,6 +2172,11 @@
     var myGen = gen;
     await wait(100);
     if (myGen !== gen) return;
+    /* 🥚 바닥에 닿은 알을 먼저 거두고, 막힌 알은 한 칸 내려 보낸다 (v1.7.30) */
+    await settleEggs();
+    if (myGen !== gen) return;
+    await descendEggs();
+    if (myGen !== gen) return;
     updateGoals();
     topUpMission();
 
@@ -2104,6 +2344,7 @@
     var a = grid[r1][c1], b = grid[r2][c2];
     if (!a || !b) return false;
     if (a.type === 'egg' || b.type === 'egg') return false;
+    if (iceOn(r1, c1) || iceOn(r2, c2)) return false;   /* 얼음에 갇힌 보석은 교환 불가 */
     grid[r1][c1] = b; grid[r2][c2] = a;
     var ok = matchAround(r1, c1) || matchAround(r2, c2) || squareAround(r1, c1) || squareAround(r2, c2);
     grid[r1][c1] = a; grid[r2][c2] = b;
@@ -2116,11 +2357,11 @@
     for (r = 0; r < ROWS; r++) {
       for (c = 0; c < COLS; c++) {
         g = grid[r][c];
-        if (!g || !specOf(g)) continue;
+        if (!g || !specOf(g) || iceOn(r, c)) continue;
         var dirs = [[0, 1], [0, -1], [1, 0], [-1, 0]];
         for (var d = 0; d < dirs.length; d++) {
           var rr = r + dirs[d][0], cc = c + dirs[d][1];
-          if (!inB(rr, cc) || !grid[rr][cc]) continue;
+          if (!inB(rr, cc) || !grid[rr][cc] || iceOn(rr, cc)) continue;
           if (specOf(grid[rr][cc])) return [{ r: r, c: c }, { r: rr, c: cc }];
           if (swapCreatesMatch(r, c, rr, cc)) return [{ r: r, c: c }, { r: rr, c: cc }];
         }
@@ -2152,11 +2393,12 @@
       for (c = 0; c < COLS; c++) {
         g = grid[r][c];
         if (!g) continue;
+        if (iceOn(r, c)) continue;                      /* 얼음에 갇힌 보석은 옮길 수 없다 */
         if (specOf(g) === 'rainbow') {
-          if (c + 1 < COLS && grid[r][c + 1]) return [{ r: r, c: c }, { r: r, c: c + 1 }];
-          if (c > 0 && grid[r][c - 1]) return [{ r: r, c: c }, { r: r, c: c - 1 }];
-          if (r + 1 < ROWS && grid[r + 1][c]) return [{ r: r, c: c }, { r: r + 1, c: c }];
-          if (r > 0 && grid[r - 1][c]) return [{ r: r, c: c }, { r: r - 1, c: c }];
+          if (c + 1 < COLS && grid[r][c + 1] && !iceOn(r, c + 1)) return [{ r: r, c: c }, { r: r, c: c + 1 }];
+          if (c > 0 && grid[r][c - 1] && !iceOn(r, c - 1)) return [{ r: r, c: c }, { r: r, c: c - 1 }];
+          if (r + 1 < ROWS && grid[r + 1][c] && !iceOn(r + 1, c)) return [{ r: r, c: c }, { r: r + 1, c: c }];
+          if (r > 0 && grid[r - 1][c] && !iceOn(r - 1, c)) return [{ r: r, c: c }, { r: r - 1, c: c }];
         }
         if (c + 1 < COLS && swapCreatesMatch(r, c, r, c + 1)) {
           return [{ r: r, c: c }, { r: r, c: c + 1 }];
@@ -2180,7 +2422,8 @@
       for (var r = 0; r < ROWS; r++) {
         for (var c = 0; c < COLS; c++) {
           var g = grid[r][c];
-          if (g && typeof g.type === 'number' && !g.special) slots.push({ r: r, c: c });
+          /* 얼음에 갇힌 보석·황금알·특수 블록은 제자리에 둔 채 나머지만 섞는다 */
+          if (g && typeof g.type === 'number' && !g.special && !iceOn(r, c)) slots.push({ r: r, c: c });
         }
       }
       if (slots.length < 4) break;
@@ -2199,6 +2442,19 @@
       });
       guard++;
     } while (guard < 40 && (runsOf().length || squaresOf().length || !hasMove()));
+    /* 얼음 때문에 아무 수도 둘 수 없는 판이면 — 얼음 한 칸을 살짝 깨서 길을 낸다 */
+    if (!hasMove() && countGrid(ice) > 0) {
+      for (var rr = 0; rr < ROWS && !hasMove(); rr++) {
+        for (var cc = 0; cc < COLS && !hasMove(); cc++) {
+          if (ice[rr][cc] && !crate[rr][cc] && grid[rr][cc]) {
+            ice[rr][cc] = false;
+            syncLayers();
+            noteGoal('ice');
+            if (window.Toast) Toast('❄️ 얼음 한 칸이 녹아 길이 열렸어요');
+          }
+        }
+      }
+    }
     await wait(500);
   }
 
@@ -2361,6 +2617,14 @@
       drag.a = grid[drag.r] && grid[drag.r][drag.c];
       drag.b = grid[drag.nr] && grid[drag.nr][drag.nc];
       if (!drag.a || !drag.b) { drag.dir = null; return false; }
+      /* ❄️ 얼음에 갇힌 보석은 끌어도 움직이지 않는다 (v1.7.30) */
+      if (iceOn(drag.r, drag.c) || iceOn(drag.nr, drag.nc)) {
+        shakeSwap(drag.r, drag.c, drag.nr, drag.nc);
+        if (window.Sfx) Sfx.block();
+        setCheer('❄️ 얼음에 갇힌 보석은 움직이지 않아요 · 옆에서 맞추면 얼음이 깨져요');
+        drag.dir = null;
+        return false;
+      }
       drag.a.el.style.transition = 'none';
       drag.b.el.style.transition = 'none';
       deselect();
@@ -2672,7 +2936,7 @@
       (cfg.ice.length ? '❄️ 얼음 ' + cfg.ice.length + '칸 ' : '') +
       (cfg.crates.length ? '📦 상자 ' + cfg.crates.length + '개 ' : '') +
       (cfg.eggs.length ? '🥚 보물 ' + cfg.eggs.length + '개 ' : '') +
-      (cfg.eggs.length ? '· 알 아래를 비워 내려요' : ''));
+      (cfg.eggs.length ? '· 알은 두 수마다 한 칸 내려와요' : ''));
     showMission(cfg);
     if (window.Sfx) Sfx.start();
   }
@@ -2842,6 +3106,20 @@
       for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++) if (ice[r][c]) out.push([r, c]);
       return out;
     },
+    /** QA용: 황금알 자리와 막힘 카운터 */
+    _eggs: function () {
+      var out = [];
+      for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++) {
+        var g = grid[r][c];
+        if (g && g.type === 'egg') out.push({ r: r, c: c, stuck: g.stuck || 0 });
+      }
+      return out;
+    },
+    /** QA용: 얼음 규칙에 맞는 합법 수(힌트) */
+    _legalSwap: function (r1, c1, r2, c2) {
+      if (iceOn(r1, c1) || iceOn(r2, c2)) return false;
+      return swapCreatesMatch(r1, c1, r2, c2);
+    },
     _config: function (n) {
       var cfg = levelConfig(n || G.level);
       return { name: cfg.name, moves: cfg.moves, score: cfg.score, goals: cfg.goals, ice: cfg.ice, crates: cfg.crates, eggs: cfg.eggs };
@@ -2905,6 +3183,7 @@
       G.phase = 'playing';
       hideOverlays();
       updateHud();
+      syncIceGems();
       scheduleHint();
     },
     _setSpecial: function (r, c, special) {
@@ -2921,6 +3200,7 @@
       ice = emptyGrid(false);
       list.forEach(function (p) { if (inB(p[0], p[1])) ice[p[0]][p[1]] = true; });
       syncLayers();
+      syncIceGems();
     },
     _setCrates: function () {
       var list = Array.prototype.slice.call(arguments);
@@ -2961,6 +3241,10 @@
     },
     _fever: function () { return fever(); },
     _topUp: function () { topUpMission(); return { eggs: countEggs(), ice: countGrid(ice), crates: countGrid(crate) }; },
+    /** QA용: 알 내려오기 보조를 한 번 돌린다 */
+    _descendEggs: function () { return descendEggs(); },
+    /** QA용: 얼음·상자 상태를 직접 넣는다 */
+    _setIceLock: function (r, c, on) { if (inB(r, c)) { ice[r][c] = !!on; syncLayers(); syncIceGems(); } },
     _flyMs: function (ms) { if (ms) FLY_MS = ms; return FLY_MS; },
     _phase: function () { return G.phase; }
   };

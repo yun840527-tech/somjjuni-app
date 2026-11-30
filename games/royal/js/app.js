@@ -100,14 +100,33 @@
     var s = $('rankSheet');
     if (s) s.hidden = false;
     if (window.Sfx) Sfx.tap();
+    /* ☁️ 열 때마다 가족 폰 기록을 새로 받아 와요 (v1.7.30) */
+    if (window.Ranking && Ranking.sync) {
+      Ranking.sync(true).then(function () { renderRank(); });
+    }
+  }
+
+  function memberEmoji(name) {
+    try { return window.FamilyRank ? FamilyRank.emoji(name) : ''; } catch (e) { return ''; }
+  }
+
+  function rankFootText(n) {
+    var st = window.Ranking && Ranking.familyState ? Ranking.familyState() : 'off';
+    var fam = window.Ranking && Ranking.familyCount ? Ranking.familyCount() : 0;
+    if (st === 'loading') return '☁️ 가족 기록을 불러오는 중이에요…';
+    if (st === 'ok') return '☁️ 가족 폰 기록 ' + fam + '개와 함께 보여요 · 놀이가 끝나면 내 기록도 자동으로 올라가요';
+    if (st === 'off') return '📴 지금은 이 폰에 있는 기록만 보여요 (인터넷이 되면 가족 기록과 합쳐져요)';
+    return '놀이가 끝나면 내 기록이 자동으로 올라가요';
   }
 
   function renderRank() {
     var listEl = $('rankList');
     var emptyEl = $('rankEmpty');
+    var footEl = $('rankFoot');
     if (!listEl || !window.Ranking) return;
     var rows = Ranking.top(GAME, 10);
     listEl.innerHTML = '';
+    if (footEl) footEl.textContent = rankFootText(rows.length);
     if (!rows.length) {
       if (emptyEl) emptyEl.hidden = false;
       return;
@@ -117,10 +136,11 @@
     rows.forEach(function (r) {
       var li = document.createElement('li');
       li.className = 'rank-item r' + r.rank;
-      var p = r.date.split('-');
+      var p = String(r.date || '').split('-');
+      var who = memberEmoji(r.name);
       li.innerHTML =
         '<span class="rank-no">' + (medals[r.rank - 1] || r.rank) + '</span>' +
-        '<span class="rank-body"><span class="rank-name">' + escapeHTML(r.name) + '</span>' +
+        '<span class="rank-body"><span class="rank-name">' + (who ? '<i class="rank-who">' + who + '</i>' : '') + escapeHTML(r.name) + '</span>' +
           '<span class="rank-date">' + (p[1] || '') + '/' + (p[2] || '') + ' 기록</span></span>' +
         '<span class="rank-score">' + r.score.toLocaleString('ko-KR') + '<small>점</small></span>';
       listEl.appendChild(li);
@@ -591,6 +611,7 @@
       updateSoundBtns();
     });
     safe('royal', function () { if (window.Royal) Royal.init(); });
+    safe('rank', function () { if (window.Ranking && Ranking.sync) Ranking.sync(); });
     safe('quiz', function () { if (window.Quiz) Quiz.init(); });
     safe('report', function () { if (window.Report) Report.init(); });
     safe('wire', wire);

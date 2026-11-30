@@ -1,5 +1,8 @@
 /* ============================================================
-   🏆 가족 랭킹 — 게임별 Top 10 (localStorage)
+   🏆 가족 랭킹 — 게임별 Top 10
+   · 이 폰 기록은 localStorage 에, 가족 전체 기록은 Firebase
+     `/hub/royalRank` 와 합쳐서 보여 줘요 (v1.7.30)
+   · 예전에는 이 폰에 쌓인 기록만 보여서 "내 것만 나오는" 문제가 있었어요.
    ============================================================ */
 (function () {
   'use strict';
@@ -70,6 +73,8 @@
     };
     data[game].push(entry);
     save();
+    /* ☁️ 가족 폰에도 이 기록을 올려요 (인터넷이 없으면 이 폰 기록으로만 남아요) */
+    try { if (window.FamilyRank) window.FamilyRank.push(entry); } catch (e) { /* noop */ }
     return entry;
   }
 
@@ -79,19 +84,38 @@
     if (!e) return false;
     e.name = clean(name) || e.name;
     save();
+    try { if (window.FamilyRank) window.FamilyRank.push(e); } catch (err) { /* noop */ }
     return true;
   }
 
+  /** 이 폰 기록 + 가족 서버 기록 (같은 id 는 이 폰 것을 우선) */
+  function merged(game) {
+    var mine = (data[game] || []).slice();
+    var seen = {};
+    mine.forEach(function (e) { seen[e.id] = true; });
+    var out = mine.slice();
+    try {
+      if (window.FamilyRank) {
+        window.FamilyRank.all().forEach(function (e) {
+          if (!e || seen[e.id]) return;
+          seen[e.id] = true;
+          out.push({ id: e.id, name: e.name, score: e.score, date: e.date, ts: e.ts || 0, remote: true });
+        });
+      }
+    } catch (e) { /* noop */ }
+    return out;
+  }
+
   function top(game, n) {
-    return (data[game] || []).slice().sort(function (a, b) {
-      return b.score - a.score || a.ts - b.ts;
+    return merged(game).sort(function (a, b) {
+      return b.score - a.score || (a.ts || 0) - (b.ts || 0);
     }).slice(0, n || 10).map(function (e, i) {
-      return { rank: i + 1, name: e.name, score: e.score, date: e.date };
+      return { rank: i + 1, id: e.id, name: e.name, score: e.score, date: e.date, remote: !!e.remote };
     });
   }
 
   function hasAny(game) {
-    return !!(data[game] && data[game].length);
+    return !!(data[game] && data[game].length) || !!(window.FamilyRank && window.FamilyRank.count());
   }
 
   window.Ranking = {
@@ -109,6 +133,19 @@
       if (game) data[game] = [];
       else GAMES.forEach(function (g) { data[g] = []; });
       save();
+    },
+    /** ☁️ 가족 기록 새로 받아 오기 */
+    sync: function (force) {
+      try {
+        if (window.FamilyRank) return window.FamilyRank.sync(force);
+      } catch (e) { /* noop */ }
+      return Promise.resolve([]);
+    },
+    familyState: function () {
+      try { return window.FamilyRank ? window.FamilyRank.state() : 'off'; } catch (e) { return 'off'; }
+    },
+    familyCount: function () {
+      try { return window.FamilyRank ? window.FamilyRank.count() : 0; } catch (e) { return 0; }
     }
   };
 })();

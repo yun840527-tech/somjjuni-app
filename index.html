@@ -705,16 +705,13 @@ select.input{appearance:none;background-image:url("data:image/svg+xml;charset=ut
 .legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
 .legend span{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:var(--ink-3)}
 .legend i{width:7px;height:7px;border-radius:50%;display:block}
-.day-panel{margin-top:16px}
-.day-panel .dp-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 3px 10px}
-.day-panel .dp-head b{font-size:16px;font-weight:800;letter-spacing:-.3px}
-.day-panel .dp-head span{font-size:12.5px;color:var(--ink-3);font-weight:700}
-.day-marks{display:flex;flex-wrap:wrap;gap:6px;margin:0 2px 10px}
-.day-marks .dmark{
-  display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:800;
-  padding:4px 9px;border-radius:9px;background:#FFF0EE;color:#C9493F;
-}
-.day-marks .dmark.anniv{background:#FFF6E8;color:#A9762F}
+/* 일정 추가 창 위의 그 날 일정 목록 (v1.7.34) */
+.day-ev-box{margin:0 0 14px}
+.day-ev-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 2px 8px}
+.day-ev-head b{font-size:13px;font-weight:800;color:var(--ink-2)}
+.day-ev-head span{font-size:11.5px;font-weight:700;color:var(--ink-3)}
+.day-ev-box .ev{padding:10px 12px;border-radius:14px;box-shadow:none}
+.day-ev-box .ev + .ev{margin-top:6px}
 
 /* ---------- 💘 D-Day · 기념일 ---------- */
 .dday-card{background:linear-gradient(160deg,var(--card,#FFF9F6),var(--card-2,#FFF4F7) 70%,var(--surface,#FFF))}
@@ -2133,7 +2130,7 @@ body.game-on{overflow:hidden}
   var APP_KEY = 'familyApp.v2';
   var WKEY = 'familyApp.weather.v2.';
   var GH_API = 'https://api.github.com';
-  var APP_VERSION = '1.7.33';
+  var APP_VERSION = '1.7.34';
   var ADMIN_KEY = 'somjjuni_admin';            /* 관리자 모드 표시 (탭 단위) */
   var LOCK_KEY = 'somjjuni_profile_locked';    /* 이 기기의 주인 (한 명) */
   var ADMIN_TAPS = 0;                          /* 앱(웹뷰)에서 숨은 관리자 입구 */
@@ -8227,18 +8224,6 @@ body.game-on{overflow:hidden}
       return '<button type="button" class="chip ' + (filter === id ? 'on' : '') + '" data-act="cal:filter" data-v="' + id + '">' + esc(TAGS[id].label) + '</button>';
     }).join('');
 
-    var dayEvents = state.events.filter(function (e) {
-      return e.date === sel && (filter === 'family' || e.tag === filter);
-    }).sort(function (a, b) { return String(a.time || '').localeCompare(String(b.time || '')); });
-    var dayList = dayEvents.length ? dayEvents.map(eventRow).join('')
-      : '<div style="padding:6px 2px 2px;font-size:11.5px;color:var(--ink-3)">이 날은 일정이 없어요. 여유로운 하루 🌿</div>';
-    var selHol = holidayName(sel), selAnn = annivName(sel);
-    var dayMarks = (selHol || selAnn)
-      ? '<div class="day-marks">'
-        + (selHol ? '<span class="dmark hol">🔴 ' + esc(selHol) + '</span>' : '')
-        + (selAnn ? '<span class="dmark anniv">🎀 ' + esc(selAnn) + '</span>' : '')
-        + '</div>' : '';
-
     var upcoming = state.events.filter(function (e) { return e.date >= today; })
       .sort(function (a, b) {
         if (a.date !== b.date) return a.date < b.date ? -1 : 1;
@@ -8267,17 +8252,23 @@ body.game-on{overflow:hidden}
       + (calFoldOpen('upcoming') ? '▾ 접기' : '▸ 펼치기') + '</button></div></div>'
       + '<div class="cal-body" id="calUpcomingBody">' + upcomingHtml + '</div></section>'
       + ddayCardHtml()
-      + '<section class="card day-panel" style="margin-top:12px">'
-      + '<div class="dp-head"><b>' + esc(fmtDateLong(sel)) + '</b>'
-      + '<button class="link-btn" type="button" data-act="event:add" data-date="' + sel + '">＋ 일정 추가</button></div>'
-      + dayMarks + '<div>' + dayList + '</div></section>'
       + albumCard()
       + '</div>';
   }
-  function eventRow(e) {
-    return '<div class="ev t-' + e.tag + '"><div class="et"><b>' + esc(e.title) + '</b>'
-      + '<span>' + (e.time ? esc(fmtTime(e.time)) + ' · ' : '') + esc(tagLabel(e.tag)) + (e.memo ? ' · ' + esc(e.memo) : '') + '</span></div>'
-      + '<button class="x" type="button" data-act="event:del" data-id="' + e.id + '" aria-label="일정 삭제">✕</button></div>';
+  /* 일정 추가 창 위에 그 날 일정을 보여 주고 ✕로 지울 수 있어요
+     (v1.7.34 — 달력의 '선택한 날' 카드를 없애고 지우는 자리를 이 창으로 옮겼어요) */
+  function dayEventListHtml(date) {
+    var evs = state.events.filter(function (e) { return e.date === date; })
+      .sort(function (a, b) { return String(a.time || '').localeCompare(String(b.time || '')); });
+    if (!evs.length) return '';
+    return '<div class="day-ev-box">'
+      + '<div class="day-ev-head"><b>이 날 일정 ' + evs.length + '개</b><span>✕ 를 누르면 지워져요</span></div>'
+      + evs.map(function (e) {
+        return '<div class="ev t-' + esc(e.tag) + '"><div class="et"><b>' + esc(e.title) + '</b>'
+          + '<span>' + (e.time ? esc(fmtTime(e.time)) + ' · ' : '') + esc(tagLabel(e.tag)) + (e.memo ? ' · ' + esc(e.memo) : '') + '</span></div>'
+          + '<button class="x" type="button" data-act="event:del" data-date="' + esc(date) + '" data-id="' + e.id + '" aria-label="일정 삭제">✕</button></div>';
+      }).join('')
+      + '</div>';
   }
 
   /* ===================== 💬 가족톡 (실시간) ===================== */
@@ -9043,12 +9034,9 @@ body.game-on{overflow:hidden}
       var name = titleEl ? titleEl.innerText : head.innerText;
       var k = sec.getAttribute('data-fold') || '';
       if (!k) {
-        if (sec.classList.contains('day-panel')) k = view + '.daypanel';
-        else {
-          var base = view + '.' + foldSlug(name);
-          k = seen[base] ? base + '.' + (seen[base] + 1) : base;
-          seen[base] = (seen[base] || 0) + 1;
-        }
+        var base = view + '.' + foldSlug(name);
+        k = seen[base] ? base + '.' + (seen[base] + 1) : base;
+        seen[base] = (seen[base] || 0) + 1;
       }
       var tools = head.querySelector(':scope > .sec-tools');
       if (!tools) {
@@ -9157,6 +9145,7 @@ body.game-on{overflow:hidden}
   function openEventModal(date) {
     var d = date || state.settings.calSel || todayISO();
     openModal('<h3>📅 가족 일정 추가</h3><p class="m-sub">솜이·쭈니 학교 일정도 여기에 함께 모아요.</p>'
+      + dayEventListHtml(d)
       + '<form data-form="event:save">'
       + '<div class="field"><label>제목</label><input class="input" name="title" placeholder="예: 할머니 생신" maxlength="40" required></div>'
       + '<div class="grid2"><div class="field"><label>날짜</label><input class="input" name="date" type="date" value="' + d + '" required></div>'
@@ -12066,10 +12055,12 @@ body.game-on{overflow:hidden}
       var e = findById(state.events, el.getAttribute('data-id'));
       if (!e) return;
       if (!guardItem('events', e)) return;
+      var back = el.getAttribute('data-date');
       removeById('events', e.id);
       save();
       render();
       toast('일정을 지웠어요');
+      if (back) openEventModal(back);   /* 일정 추가 창에서 지웠으면 그 날짜로 창을 다시 그려요 */
     },
     'album:add': function () { openFolderPicker(); },
     'album:newFolder': function () { openNewFolderModal(); },

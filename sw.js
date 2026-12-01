@@ -2,7 +2,7 @@
    - 네트워크 우선(pass-through): 항상 최신 index.html을 받아오고,
      인터넷이 끊겼을 때만 마지막으로 받아 둔 사본을 보여줘요.
    - Chrome의 "설치" 버튼은 fetch 핸들러가 있는 서비스 워커가 있어야 떠요. */
-const CACHE = 'somjjuni-v30';  /* 1.7.33 — 달력: 날짜 칸에 일정을 작은 글씨로 · 날짜 누르면 바로 일정 등록 · 다가오는 일정 → 기념일 순서 */
+const CACHE = 'somjjuni-v31';  /* 1.7.34 — 달력: 사진첩 위 '선택한 날 일정' 카드 삭제 (그 날 일정은 일정 창에서 ✕로) */
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

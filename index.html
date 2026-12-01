@@ -9055,9 +9055,12 @@ body.game-on{overflow:hidden}
   }
   function stockPaintBar() {
     var sub = document.getElementById('srSub');
-    /* 코아 터미널은 아직 ?member= 를 읽지 않아서 계정이 '아빠'로 시작해요.
-       그래서 '내 계정'이라고 단정하지 않고, 이 폰 주인 + 계정 고르는 곳을 알려 줍니다. */
-    if (sub) sub.textContent = nickOf(meId()) + ' 폰 · 위 👤에서 내 계정 고르기';
+    if (!sub) return;
+    /* v1.7.37 — 코아월드가 ?member= 와 준비 신호를 지원하므로,
+       신호를 받은 뒤에는 내 계정으로 열렸다고 바로 알려 줘요.
+       예전 화면(신호가 없을 때)에는 계정 고르는 곳을 안내해요. */
+    if (stockBridge.ready) sub.textContent = '내 계정 ' + nickOf(meId()) + ' · 가족 랭킹';
+    else sub.textContent = nickOf(meId()) + ' 폰 · 위 👤에서 내 계정 고르기';
   }
   /* iframe 위에 덮는 안내판 — 로딩 / 오프라인 / 너무 늦을 때 */
   function stockCover(mode) {
@@ -9273,6 +9276,7 @@ body.game-on{overflow:hidden}
     stockEmbed.done = true;                    /* ready 가 load 보다 먼저 올 수 있어요 */
     if (stockEmbed.timer) { clearTimeout(stockEmbed.timer); stockEmbed.timer = 0; }
     if (navigator.onLine === false) stockCover('off'); else stockCover('none');
+    stockPaintBar();
     /* 이 폰에 있던 랭킹은 바로, 처음이라 비어 있으면 서버를 먼저 읽어요 */
     if (Object.keys(stockRanksNow()).length) stockSendRanks();
     else setTimeout(function () { stockSendRanks(); }, 800);

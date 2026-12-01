@@ -2227,7 +2227,7 @@ body.game-on{overflow:hidden}
   var APP_KEY = 'familyApp.v2';
   var WKEY = 'familyApp.weather.v2.';
   var GH_API = 'https://api.github.com';
-  var APP_VERSION = '1.7.36';
+  var APP_VERSION = '1.7.37';
   var ADMIN_KEY = 'somjjuni_admin';            /* 관리자 모드 표시 (탭 단위) */
   var LOCK_KEY = 'somjjuni_profile_locked';    /* 이 기기의 주인 (한 명) */
   var ADMIN_TAPS = 0;                          /* 앱(웹뷰)에서 숨은 관리자 입구 */
@@ -5131,6 +5131,8 @@ body.game-on{overflow:hidden}
   function hubApplyRoot(doc, initial) {
     var remote = hubDocToRemote(doc);
     if (remote) applyRemote(remote);
+    /* 🔗 코아 코스피 가족 랭킹 (v1.7.37) — /hub/stock 은 읽기만 해요 */
+    if (doc && doc.stock && typeof doc.stock === 'object') stockApplyFromHub(doc.stock);
     /* 영수증을 비웠을 때도 다른 폰에서 사라지게 */
     if (doc && doc.receipt && typeof doc.receipt === 'object' && !doc.receipt.data) {
       var rAt = Number(doc.receipt.at) || 0;
@@ -5219,6 +5221,14 @@ body.game-on{overflow:hidden}
       if (!quiet) { persist(); if (canRepaint()) render(); }
       else if (canRepaint()) render();
       return;
+    } else if (top === 'stock') {
+      /* 🔗 코아 코스피 가족 랭킹 (v1.7.37) — 실시간으로 바뀌면 캐시하고 주식 탭에 내려 줘요 */
+      var smid = parts[1];
+      if (data && typeof data === 'object') {
+        if (smid) { var pair = {}; pair[smid] = data; stockApplyFromHub(pair); }
+        else stockApplyFromHub(data);
+      }
+      return;                 /* /hub 로는 올리지 않는 값이라 다시 그리지 않아요 */
     } else if (top === 'driveScript') {
       if (!data || typeof data !== 'object' || !data.url) return;
       applySharedDriveUrl({ sharedDriveScriptUrl: data.url, sharedDriveScriptAt: Number(data.at) || 0 });
@@ -9038,7 +9048,7 @@ body.game-on{overflow:hidden}
        나중에 코아월드가 member 를 읽으면 폰마다 내 계정으로 바로 열려요.
      · 진짜 돈은 오가지 않아요. 코아 터미널의 기록은 그 브라우저에만(localStorage) 남아요. */
   var STOCK_EMBED_BASE = 'https://yun840527-tech.github.io/coa-world/kospi/';
-  var stockEmbed = { started: false, done: false, timer: 0 };
+  var stockEmbed = { started: false, done: false, timer: 0, readyAt: 0 };
 
   function stockEmbedUrl(extra) {
     return STOCK_EMBED_BASE + '?member=' + encodeURIComponent(meId()) + '&embed=1&tab=market' + (extra || '');
@@ -9089,6 +9099,9 @@ body.game-on{overflow:hidden}
     stockCover('load');
     stockEmbed.started = true;
     stockEmbed.done = false;
+    /* 새로 불러오면 코아 터미널의 준비 표시도 다시 기다려요 (v1.7.37) */
+    stockEmbed.readyAt = 0;
+    stockBridge.ready = false;
     fr.onload = stockFrameLoaded;
     fr.src = stockEmbedUrl(force ? '&r=' + Date.now() : '');
     stockEmbed.timer = setTimeout(function () {
@@ -9118,6 +9131,8 @@ body.game-on{overflow:hidden}
       if ((state.settings.tab || 'home') === 'stock') stockCover('off');
     });
     window.addEventListener('online', function () {
+      /* 저장하지 못하고 쌓아 둔 내 기록이 있으면 연결된 김에 다시 올려요 (v1.7.37) */
+      if (stockBridge.pending) stockBridgeSave({ member: meId(), data: stockBridge.pending });
       if ((state.settings.tab || 'home') !== 'stock') return;
       if (!stockEmbed.done) stockLoad(true);
     });
@@ -9126,6 +9141,179 @@ body.game-on{overflow:hidden}
     /* v1.7.36 — '주식' 탭의 화면은 #stockRoom(iframe)이 차지해요.
        render() 가 이 자리를 비우고 stockShow() 로 room 을 켜요. */
     return '';
+  }
+
+  /* ===================== 🔗 코아 코스피 ↔ 가족 랭킹 브리지 (v1.7.37) =====================
+     방식 A — 부모 창(postMessage) 브리지.
+     · 코아월드 공개 저장소에는 우리 Firebase 주소를 두지 않아요.
+       대신 이 앱(부모 창)이 /hub/stock 을 대신 읽고 써서 가족 4명 랭킹을 내려 보내요.
+     · 받는 메시지 (코아 → 솜이쭈니)
+         coa:kospi:ready          준비됐다는 알림 — 로딩 안내판을 닫고 랭킹을 내려 줘요
+         coa:kospi:rank:request   지금 가진 전체 랭킹을 다시 내려 줘요
+         coa:kospi:rank:save      내 계정 기록 저장 요청 (본인 계정만 받아요)
+     · 보내는 메시지 (솜이쭈니 → 코아)
+         coa:kospi:rank:data      { ranks: { dad?, mom?, somi?, jjuni? } }
+     · 저장 경로는 /hub/stock/{사람} 뿐이고, 다른 사람 계정에는 절대 쓰지 않아요. */
+  var STOCK_ORIGIN = 'https://yun840527-tech.github.io';
+  var STOCK_CACHE_KEY = 'somjjuni.stockRanks.v1';
+  var stockBridge = { ready: false, ranks: null, pending: null };
+
+  function stockIsMemberId(id) {
+    var s = String(id || '');
+    for (var i = 0; i < MEMBERS.length; i++) { if (MEMBERS[i].id === s) return true; }
+    return false;
+  }
+  /* 코아월드 깃허브 페이지(정확히 그 출처)에서 온 메시지만 받아요.
+     로컬 QA(localhost·127.0.0.1)나 파일로 열었을 때만 이 창의 출처도 허용해요. */
+  function stockOriginAllowed(origin) {
+    var o = String(origin || '');
+    if (!o || o === 'null') return false;
+    if (o === STOCK_ORIGIN) return true;
+    try {
+      if (o !== location.origin) return false;
+      if (/^file:$/i.test(location.protocol)) return true;
+      return /^(localhost|127\.0\.0\.1|\[::1\])$/i.test(location.hostname);
+    } catch (e) { return false; }
+  }
+  function stockFrameWindow() {
+    var fr = document.getElementById('stkFrame');
+    return fr ? fr.contentWindow : null;
+  }
+  function stockFrameOrigin() {
+    var fr = document.getElementById('stkFrame');
+    try { return new URL((fr && (fr.src || fr.getAttribute('src'))) || '', location.href).origin; }
+    catch (e) { return STOCK_ORIGIN; }
+  }
+  /* 숫자만 받고, 말이 안 되는 값은 버려요 */
+  function stockClean(raw, fallbackAt) {
+    if (!raw || typeof raw !== 'object') return null;
+    var total = Number(raw.totalAsset);
+    var rate = Number(raw.returnRate);
+    if (!isFinite(total) || total < 1 || total > 1e13) return null;
+    if (!isFinite(rate) || rate < -1000 || rate > 10000) return null;
+    var at = Math.round(Number(raw.updatedAt) || 0);
+    if (!(at > 0 && at < 4102444800000)) at = Math.round(Number(fallbackAt) || 0);
+    return { totalAsset: Math.round(total), returnRate: Math.round(rate * 100) / 100, updatedAt: at };
+  }
+  function stockRanksNow() {
+    if (stockBridge.ranks) return stockBridge.ranks;
+    var out = {};
+    try {
+      var j = JSON.parse(localStorage.getItem(STOCK_CACHE_KEY) || 'null');
+      var src = (j && j.ranks) || {};
+      MEMBERS.forEach(function (m) {
+        var r = stockClean(src[m.id], 0);
+        if (r) out[m.id] = r;
+      });
+    } catch (e) { }
+    stockBridge.ranks = out;
+    return out;
+  }
+  function stockRanksSave() {
+    try { localStorage.setItem(STOCK_CACHE_KEY, JSON.stringify({ ranks: stockBridge.ranks || {}, at: Date.now() })); } catch (e) { }
+  }
+  /* 서버(/hub/stock)에서 온 값을 사람마다 더 새로운 것만 남기고 합쳐요 */
+  function stockRanksMerge(raw) {
+    if (!raw || typeof raw !== 'object') return false;
+    var cur = Object.assign({}, stockRanksNow());
+    var changed = false;
+    Object.keys(raw).forEach(function (mid) {
+      if (!stockIsMemberId(mid)) return;
+      var r = stockClean(raw[mid], 0);
+      if (!r) return;
+      var old = cur[mid];
+      if (old && old.totalAsset === r.totalAsset && old.returnRate === r.returnRate) return;
+      if (old && r.updatedAt && Number(old.updatedAt) > r.updatedAt) return;
+      cur[mid] = r;
+      changed = true;
+    });
+    if (!changed) return false;
+    stockBridge.ranks = cur;
+    stockRanksSave();
+    return true;
+  }
+  function stockHubPath() {
+    var db = hubDb();
+    if (!db) return null;
+    return { base: db.base + '/stock', query: db.query };
+  }
+  /* /hub/stock 전체를 읽어 옵니다 (인터넷이 없으면 이 폰에 있던 값) */
+  function stockFetchRanks() {
+    var p = stockHubPath();
+    if (!p) return Promise.resolve(stockRanksNow());
+    return fetch(p.base + '.json' + (p.query ? '?' + p.query : ''))
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (doc) {
+        if (doc && typeof doc === 'object') stockRanksMerge(doc);
+        return stockRanksNow();
+      })
+      .catch(function () { return stockRanksNow(); });
+  }
+  /* 가족 전체 랭킹을 코아 터미널로 내려 줘요 (준비 신호를 받은 뒤에만) */
+  function stockSendRanks() {
+    var win = stockFrameWindow();
+    if (!win || !stockBridge.ready) return false;
+    var cur = stockRanksNow();
+    var out = {};
+    MEMBERS.forEach(function (m) { if (cur[m.id]) out[m.id] = cur[m.id]; });
+    try { win.postMessage({ type: 'coa:kospi:rank:data', ranks: out }, stockFrameOrigin()); return true; }
+    catch (e) { return false; }
+  }
+  /* /hub/stock 이 실시간으로 바뀌면: 캐시해 두고, 주식 탭이 열려 있으면 바로 내려 줘요 */
+  function stockApplyFromHub(raw) {
+    if (!stockRanksMerge(raw)) return;
+    var tab = state.settings.tab || 'home';
+    var room = document.getElementById('stockRoom');
+    if (tab !== 'stock' || !room || room.hidden) return;
+    stockSendRanks();
+  }
+  function stockBridgeReady() {
+    stockBridge.ready = true;
+    stockEmbed.readyAt = Date.now();
+    stockEmbed.done = true;                    /* ready 가 load 보다 먼저 올 수 있어요 */
+    if (stockEmbed.timer) { clearTimeout(stockEmbed.timer); stockEmbed.timer = 0; }
+    if (navigator.onLine === false) stockCover('off'); else stockCover('none');
+    /* 이 폰에 있던 랭킹은 바로, 처음이라 비어 있으면 서버를 먼저 읽어요 */
+    if (Object.keys(stockRanksNow()).length) stockSendRanks();
+    else setTimeout(function () { stockSendRanks(); }, 800);
+    stockFetchRanks().then(function () { stockSendRanks(); });   /* 최신 가족 기록으로 한 번 더 */
+  }
+  /* 내 계정 기록 저장 요청 — 본인 계정이 아니면 그냥 무시해요(간섭 차단) */
+  function stockBridgeSave(msg) {
+    var mid = String((msg && msg.member) || '').trim();
+    if (!stockIsMemberId(mid) || mid !== meId()) return;
+    var rec = stockClean(msg && msg.data, Date.now());
+    if (!rec) return;
+    if (!rec.updatedAt) rec.updatedAt = Date.now();
+    var cur = Object.assign({}, stockRanksNow());
+    cur[mid] = rec;
+    stockBridge.ranks = cur;
+    stockRanksSave();
+    stockBridge.pending = null;
+    stockSendRanks();                          /* 이 폰에서는 바로 보여 줘요 */
+    var p = stockHubPath();
+    if (!p) return;
+    fetch(p.base + '/' + encodeURIComponent(mid) + '.json' + (p.query ? '?' + p.query : ''), {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(rec)
+    }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return stockFetchRanks();
+    }).then(function () { stockSendRanks(); })
+      .catch(function () { stockBridge.pending = rec; });   /* 끊겼으면 이 폰에 두고 연결되면 다시 올려요 */
+  }
+  function stockOnMessage(ev) {
+    if (!ev || !stockOriginAllowed(ev.origin)) return;
+    if (ev.source && ev.source === window) return;
+    var d = ev.data;
+    if (!d || typeof d !== 'object' || typeof d.type !== 'string') return;
+    if (d.type === 'coa:kospi:ready') stockBridgeReady();
+    else if (d.type === 'coa:kospi:rank:request') { stockBridge.ready = true; stockSendRanks(); }
+    else if (d.type === 'coa:kospi:rank:save') stockBridgeSave(d);
+  }
+  function stockBindBridge() {
+    window.addEventListener('message', stockOnMessage);
   }
 
   /* ===================== 렌더 ===================== */
@@ -13293,6 +13481,7 @@ body.game-on{overflow:hidden}
     applyTheme();
     loadState();
     stockBindNet();
+    stockBindBridge();          /* v1.7.37 — 코아 코스피 ↔ 가족 랭킹 postMessage 브리지 */
     chatLoad();
     paintSyncStatus();
     paintBadge();

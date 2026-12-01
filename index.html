@@ -9283,7 +9283,11 @@ body.game-on{overflow:hidden}
     var d = stockDateOf(day);
     return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + WD[d.getDay()] + ')';
   }
-  function stockPctText(v) { return (v > 0 ? '+' : '') + (Number(v) || 0).toFixed(1) + '%'; }
+  function stockPctText(v) {
+    var n = Number(v) || 0;
+    if (Math.abs(n) < 0.05) return '0.0%';          /* 아주 작은 움직임은 0.0% 로 (부호가 겹치지 않게) */
+    return (n > 0 ? '+' : '') + n.toFixed(1) + '%';
+  }
   function stockDir(v) { return v > 0.05 ? 'stk-up' : (v < -0.05 ? 'stk-down' : 'stk-flat'); }
   function stockArrow(v) { return v > 0.05 ? '▲' : (v < -0.05 ? '▼' : '–'); }
 

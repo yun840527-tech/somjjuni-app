@@ -2079,32 +2079,38 @@ body.game-on{overflow:hidden}
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sr-head span{font-size:11.5px;font-weight:800;color:var(--ink-3,#A08C7E);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sr-acts{display:flex;gap:6px;flex:0 0 auto}
+.sr-acts{display:flex;gap:6px;flex:0 0 auto;align-items:center}
 .sr-btn{
   width:40px;height:40px;border-radius:14px;border:1.4px solid var(--line,#F0E0D2);
   background:var(--card,#fff);color:var(--ink-2,#6E5849);font-size:17px;line-height:1;
   display:grid;place-items:center;transition:transform .16s ease,background .16s ease;
 }
 .sr-btn:active{transform:scale(.93);background:var(--card-2,#FFF6EE)}
+/* v1.7.38 — ⛶ 크게 / ✕ 원래대로 (글자가 함께 보이는 버튼) */
+.sr-btn.wide{width:auto;min-width:42px;padding:0 12px;display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:900;letter-spacing:-.3px}
+.sr-btn.wide .sr-ic{font-size:15px;line-height:1}
+.sr-btn.wide .sr-svg{width:14px;height:14px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.sr-btn.wide.on{background:linear-gradient(140deg,#FFE3D2,#FFD2E0);border-color:#F0B79C;color:#B4552C}
 .sr-frame{
   flex:1 1 auto;min-height:0;position:relative;margin:0 12px;
   border-radius:22px;overflow:hidden;
   border:1.4px solid var(--line,#EBD9C8);
-  background:#070d0b;
-  box-shadow:0 18px 30px -26px rgba(96,64,44,.9);
+  background:#FFF9F5;
+  box-shadow:0 18px 30px -26px rgba(96,64,44,.45);
 }
-.sr-iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#070d0b;display:block}
+.sr-iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#FFF9F5;display:block}
 .sr-cover{
   position:absolute;inset:0;z-index:2;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;
-  padding:24px 22px;text-align:center;background:#070d0b;color:#DBEAE4;
+  padding:24px 22px;text-align:center;
+  background:linear-gradient(170deg,#FFFDFB 0%,#FFF6EF 100%);color:#4A3A33;
 }
 .sr-cover[hidden]{display:none}
-.sr-cover b{font-size:14.5px;font-weight:800;letter-spacing:-.2px}
-.sr-cover small{font-size:12px;color:#8FAFA3;line-height:1.5}
+.sr-cover b{font-size:14.5px;font-weight:800;letter-spacing:-.2px;color:#4A3A33}
+.sr-cover small{font-size:12px;color:#9A8578;line-height:1.5}
 .sr-spin{
   width:26px;height:26px;border-radius:50%;
-  border:2.5px solid rgba(52,211,153,.28);border-top-color:#34D399;
+  border:2.5px solid rgba(249,148,107,.22);border-top-color:#F9946B;
   animation:srSpin .9s linear infinite;
 }
 .sr-spin[hidden]{display:none}
@@ -2113,11 +2119,27 @@ body.game-on{overflow:hidden}
 @keyframes srSpin{to{transform:rotate(360deg)}}
 .sr-retry{
   margin-top:4px;padding:9px 16px;border-radius:14px;border:0;
-  background:linear-gradient(135deg,#5BD6A8,#34D399);color:#07301F;
+  background:linear-gradient(135deg,#FFDCC6,#FFCFDF);color:#8A4028;
   font-size:13px;font-weight:900;
 }
 .sr-retry[hidden]{display:none}
 .sr-retry:active{transform:scale(.96)}
+
+/* ---------- 📈 주식 크게보기 (v1.7.38) ----------
+   상단 헤더·하단 6탭을 숨기고 주식방을 화면 전체(100dvh)로 펼쳐요.
+   상단 줄은 밝은 크림색으로 두어 `✕ 원래대로` 버튼을 항상 찾기 쉽게 해요. */
+.phone.stock-big .topbar{display:none}
+.phone.stock-big .tabbar{display:none}
+.phone.stock-big .stock-room{padding:0}
+.phone.stock-big .sr-bar{
+  padding:calc(7px + env(safe-area-inset-top,0px)) 12px 7px;
+  background:#FFFBF7;border-bottom:1px solid #F3E4D7;
+}
+.phone.stock-big .sr-head b{color:#4A3A33}
+.phone.stock-big .sr-head span{color:#9A8578}
+.phone.stock-big .sr-btn{background:#fff;border-color:#F0E0D2;color:#6E5849}
+.phone.stock-big .sr-btn.wide.on{background:linear-gradient(140deg,#FFE3D2,#FFD2E0);border-color:#F0B79C;color:#B4552C}
+.phone.stock-big .sr-frame{margin:0;border:0;border-radius:0;box-shadow:none}
 
 
 </style>
@@ -2157,6 +2179,7 @@ body.game-on{overflow:hidden}
         <span id="srSub">코아월드 · 내 계정</span>
       </div>
       <div class="sr-acts">
+        <button class="sr-btn wide" type="button" id="srBig" data-act="stock:big" aria-label="주식 화면 크게 보기" aria-pressed="false" title="크게 보기"><svg class="sr-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg><span class="sr-lbl">크게</span></button>
         <button class="sr-btn" type="button" data-act="stock:reload" aria-label="주식 화면 새로고침" title="새로고침">🔄</button>
         <button class="sr-btn" type="button" data-act="stock:newtab" aria-label="새 창에서 열기" title="새 창에서 열기">↗</button>
       </div>
@@ -2227,7 +2250,7 @@ body.game-on{overflow:hidden}
   var APP_KEY = 'familyApp.v2';
   var WKEY = 'familyApp.weather.v2.';
   var GH_API = 'https://api.github.com';
-  var APP_VERSION = '1.7.37';
+  var APP_VERSION = '1.7.38';
   var ADMIN_KEY = 'somjjuni_admin';            /* 관리자 모드 표시 (탭 단위) */
   var LOCK_KEY = 'somjjuni_profile_locked';    /* 이 기기의 주인 (한 명) */
   var ADMIN_TAPS = 0;                          /* 앱(웹뷰)에서 숨은 관리자 입구 */
@@ -9051,7 +9074,9 @@ body.game-on{overflow:hidden}
   var stockEmbed = { started: false, done: false, timer: 0, readyAt: 0 };
 
   function stockEmbedUrl(extra) {
-    return STOCK_EMBED_BASE + '?member=' + encodeURIComponent(meId()) + '&embed=1&tab=market' + (extra || '');
+    /* v1.7.38 — &theme=light 를 함께 넘겨요. 코아월드가 이 값을 읽으면 밝은 화면으로 열리고,
+       아직 무시해도 그대로 동작해요(우리 쪽 틀은 밝은 톤으로 맞춰 두었어요). */
+    return STOCK_EMBED_BASE + '?member=' + encodeURIComponent(meId()) + '&embed=1&theme=light&tab=market' + (extra || '');
   }
   function stockPaintBar() {
     var sub = document.getElementById('srSub');
@@ -9125,8 +9150,40 @@ body.game-on{overflow:hidden}
   function stockHide() {
     var room = document.getElementById('stockRoom');
     var screen = document.getElementById('screen');
+    if (stockBig.on) stockBigSet(false);   /* v1.7.38 — 다른 탭으로 가면 크게보기를 풀어요 */
     if (room) room.hidden = true;
     if (screen) screen.hidden = false;
+  }
+  /* ===================== 📈 주식 크게보기 (v1.7.38) =====================
+     · 상단 헤더(.topbar)와 하단 6탭(.tabbar)을 숨기고 주식방(#stockRoom)을 화면 전체로 펼쳐요.
+     · 상단 줄의 `✕ 원래대로` 버튼을 누르거나, 다른 탭으로 이동하면 원래 6탭 화면으로 돌아와요.
+     · iframe 은 그대로 두고 감싼 틀만 커지므로 다시 불러오지 않아요(스크롤·탭 위치 유지). */
+  var stockBig = { on: false };
+  /* v1.7.38 — ⛶ 글자는 폰트에 따라 네모(□)로 보여서, 네 모서리 아이콘을 직접 그려요 */
+  var STOCK_ICO_EXPAND = '<svg class="sr-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg>';
+  var STOCK_ICO_SHRINK = '<svg class="sr-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5"/></svg>';
+  function stockBigPaint() {
+    var phone = document.getElementById('phone');
+    var btn = document.getElementById('srBig');
+    if (phone) phone.classList.toggle('stock-big', stockBig.on);
+    if (btn) {
+      btn.classList.toggle('on', stockBig.on);
+      btn.setAttribute('aria-pressed', stockBig.on ? 'true' : 'false');
+      btn.setAttribute('aria-label', stockBig.on ? '원래 화면으로 돌아가기' : '주식 화면 크게 보기');
+      btn.setAttribute('title', stockBig.on ? '원래대로' : '크게 보기');
+      btn.innerHTML = (stockBig.on ? STOCK_ICO_SHRINK : STOCK_ICO_EXPAND)
+        + '<span class="sr-lbl">' + (stockBig.on ? '원래대로' : '크게') + '</span>';
+    }
+  }
+  function stockBigSet(on) {
+    stockBig.on = !!on;
+    stockBigPaint();
+    if (stockBig.on) {
+      /* 펼친 뒤 iframe 이 실제 높이에 맞춰 다시 그려지도록 한 번 알려 줘요 */
+      setTimeout(function () {
+        try { window.dispatchEvent(new Event('resize')); } catch (e) { }
+      }, 60);
+    }
   }
   /* 인터넷이 돌아오거나 끊기면 안내판을 바로 바꿔요 */
   function stockBindNet() {
@@ -12161,6 +12218,10 @@ body.game-on{overflow:hidden}
     /* ===== 📈 주식 연습 (v1.7.36) — 코아월드 코스피 터미널을 iframe 으로 띄워요 ===== */
     'stock:reload': function () {
       stockLoad(true);
+    },
+    /* v1.7.38 — 크게보기 ↔ 원래대로 */
+    'stock:big': function () {
+      stockBigSet(!stockBig.on);
     },
     'stock:newtab': function () {
       openExternal(stockEmbedUrl());

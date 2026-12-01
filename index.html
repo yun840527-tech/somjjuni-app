@@ -8266,7 +8266,7 @@ body.game-on{overflow:hidden}
       + evs.map(function (e) {
         return '<div class="ev t-' + esc(e.tag) + '"><div class="et"><b>' + esc(e.title) + '</b>'
           + '<span>' + (e.time ? esc(fmtTime(e.time)) + ' · ' : '') + esc(tagLabel(e.tag)) + (e.memo ? ' · ' + esc(e.memo) : '') + '</span></div>'
-          + '<button class="x" type="button" data-act="event:del" data-date="' + esc(date) + '" data-id="' + e.id + '" aria-label="일정 삭제">✕</button></div>';
+          + '<button class="x" type="button" data-act="event:del" data-id="' + e.id + '" aria-label="일정 삭제">✕</button></div>';
       }).join('')
       + '</div>';
   }
@@ -12055,12 +12055,20 @@ body.game-on{overflow:hidden}
       var e = findById(state.events, el.getAttribute('data-id'));
       if (!e) return;
       if (!guardItem('events', e)) return;
-      var back = el.getAttribute('data-date');
+      var box = el.closest ? el.closest('.day-ev-box') : null;
+      var line = el.closest ? el.closest('.ev') : null;
       removeById('events', e.id);
       save();
       render();
       toast('일정을 지웠어요');
-      if (back) openEventModal(back);   /* 일정 추가 창에서 지웠으면 그 날짜로 창을 다시 그려요 */
+      /* 일정 추가 창에서 지웠으면 목록만 바로 고쳐요 (창은 그대로 — 다시 포커스하지 않아요) */
+      if (box && line && line.parentNode) {
+        line.parentNode.removeChild(line);
+        var left = box.querySelectorAll('.ev').length;
+        var cnt = box.querySelector('.day-ev-head b');
+        if (!left) { if (box.parentNode) box.parentNode.removeChild(box); }
+        else if (cnt) cnt.textContent = '이 날 일정 ' + left + '개';
+      }
     },
     'album:add': function () { openFolderPicker(); },
     'album:newFolder': function () { openNewFolderModal(); },

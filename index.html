@@ -646,6 +646,15 @@ select.input{appearance:none;background-image:url("data:image/svg+xml;charset=ut
   background:var(--card,#fff);color:var(--ink-2);font-size:16px;display:grid;place-items:center;
 }
 .cal-nav .today-btn{width:auto;padding:0 13px;font-size:13px;font-weight:800;color:var(--accent-ink,var(--peach-ink))}
+/* 좁은 폰(360dp)에서 달력 제목·버튼이 두 줄로 꺾이지 않게 (v1.7.33) */
+@media (max-width:380px){
+  .cal-head{gap:6px}
+  .cal-head .m{font-size:19px;letter-spacing:-.7px;white-space:nowrap}
+  .cal-head .m small{display:none}
+  .cal-nav{gap:4px}
+  .cal-nav button{width:34px;height:34px;border-radius:12px}
+  .cal-nav .today-btn{padding:0 10px;font-size:12.5px;white-space:nowrap}
+}
 .cal-week{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:4px}
 .cal-week span{text-align:center;font-size:12px;font-weight:800;color:var(--ink-3);padding:5px 0}
 .cal-week span:first-child{color:#D08A80}
@@ -10129,8 +10138,8 @@ body.game-on{overflow:hidden}
       + '<p class="hint" style="margin-top:8px"><b>모든 게임</b>은 그 사람의 기본 판수예요. 게임 이름 줄에서 따로 정하면 그 게임만 다른 판수로 놀아요. '
       + '<b>무제한</b>은 게임이 허용하는 하루 20판이고, 정한 판수는 <b>모든 가족 폰</b>에 함께 보여요.</p>'
       + '<div class="modal-actions" style="margin-top:9px">'
-      + '<button class="btn ghost sm" type="button" data-act="limit:kids">솜이·쭈니 2판으로</button>'
-      + '<button class="btn ghost sm" type="button" data-act="limit:default">모두 3판으로</button></div>'
+      + '<button class="btn ghost sm" type="button" data-act="limit:kids">아이들 1판 · 어른 3판</button>'
+      + '<button class="btn ghost sm" type="button" data-act="limit:default">모두 1판으로</button></div>'
       + '</div>';
   }
   function paintLimits() {
@@ -10300,7 +10309,7 @@ body.game-on{overflow:hidden}
        · 코아 스터디 — 📖 영어·수학 문제(학습 충전) · 🃏 그림·영단어 짝 맞추기 · 🌧️ 퀴즈 레인
      학습은 영어·일본어·중국어·독일어·한국어 5개 언어와 수학을 바로 골라 풀어요(v1.7.22).
      발음은 폰에 설치한 앱(APK)에서 폰의 글자 읽어주기(TTS)로 직접 읽어요(v1.7.23).
-     게임마다 하루 횟수(기본 3회) · 관리자 PIN 5927 · 나이 5~13세 난이도 · 가족 랭킹 Top 10
+     게임마다 하루 횟수(기본 1회) · 관리자 PIN 5927 · 나이 5~17세 난이도 · 가족 랭킹 Top 10
      아이들 놀이·공부 기록은 /hub(games/{사람}) 로 가족 폰에 함께 보여요. */
   var GAMES = {
     watermelon: { room: 'play', name: '과일 합치기', emoji: '🍉', desc: '같은 과일끼리 붙여 수박까지 키워요', url: 'games/arcade/index.html', q: 'game=watermelon', stat: 'watermelon' },
@@ -10323,9 +10332,10 @@ body.game-on{overflow:hidden}
     if (g && g.img) return '<span class="gt-emoji gt-ico" aria-hidden="true"><img src="' + g.img + '" alt=""></span>';
     return '<span class="gt-emoji" aria-hidden="true">' + (g.emoji || '🎮') + '</span>';
   }
+  /* 코아 스터디 문제 난이도 — 솜이 15세(중2~3 수준) · 쭈니 12세(초6~중1 수준) (v1.7.33) */
   var KID_LEVEL = {
-    somi: { grade: '중학교 1학년', age: 13 },
-    jjuni: { grade: '초등학교 4학년', age: 10 }
+    somi: { grade: '중학교 1학년', short: '중1 · 15세', age: 15 },
+    jjuni: { grade: '초등학교 4학년', short: '초4 · 12세', age: 12 }
   };
   var gameRoom = { open: false, game: '', kid: '', timer: 0, sig: '' };
 
@@ -10358,7 +10368,7 @@ body.game-on{overflow:hidden}
     var v = state.gameLimits ? state.gameLimits[id] : undefined;
     if (v === 0) return 0;
     var n = Math.round(Number(v));
-    if (!isFinite(n) || n < 1) return 3;
+    if (!isFinite(n) || n < 1) return 1;
     return Math.min(LIMIT_MAX, n);
   }
   function limitPass(id) { var n = gameLimitOf(id); return n ? n : LIMIT_MAX; }   /* 게임에서 쓸 하루 판수 */
@@ -10770,7 +10780,10 @@ body.game-on{overflow:hidden}
       if (g.img) title.innerHTML = '<img class="gr-ico" src="' + g.img + '" alt="">' + esc(g.name);
       else title.textContent = g.emoji + ' ' + g.name;
     }
-    if (sub) sub.textContent = ROOMS[g.room].name + ' · ' + nickOf(who);
+    if (sub) {
+      sub.textContent = ROOMS[g.room].name + ' · ' + nickOf(who);
+      if (g.room === 'learn' && KID_LEVEL[who]) sub.textContent += ' · ' + KID_LEVEL[who].short + ' 난이도';
+    }
     frame.src = g.url + '?' + q.join('&');
     el.hidden = false;
     el.setAttribute('aria-hidden', 'false');
@@ -11040,7 +11053,7 @@ body.game-on{overflow:hidden}
     aiQuiz.open = true; aiQuiz.kid = who; aiQuiz.subject = 'mix'; aiQuiz.qs = []; aiQuiz.idx = 0; aiQuiz.correct = 0; aiQuiz.busy = false;
     var lv = KID_LEVEL[who] || KID_LEVEL.somi;
     openModal('<h3>🤖 AI 맞춤 퀴즈</h3>'
-      + '<p class="m-sub">' + esc(nickOf(who)) + '(' + esc(lv.grade) + ') 수준에 맞는 5문제를 AI가 새로 만들어요.</p>'
+      + '<p class="m-sub">' + esc(nickOf(who)) + '(' + esc(lv.short) + ' 난이도) 수준에 맞는 5문제를 AI가 새로 만들어요.</p>'
       + '<div class="ai-subject">'
       + ['mix', '영어', '수학'].map(function (s, i) {
         return '<button type="button" class="sg' + (i === 0 ? ' on' : '') + '" data-act="aiquiz:subject" data-v="' + s + '">' + (s === 'mix' ? '섞어서' : s) + '</button>';
@@ -11395,13 +11408,13 @@ body.game-on{overflow:hidden}
   }
   function openGameHelp() {
     openModal('<h3>🎲 코아 아케이드 · 코아 스터디 안내</h3>'
-      + '<p class="m-sub">하루 놀이 횟수(기본 3회)가 있고, 영어·수학 5문제를 다 맞히면 한 번 더 놀 수 있어요.</p>'
+      + '<p class="m-sub">하루 놀이 횟수(기본 1회)가 있고, 영어·수학 5문제를 다 맞히면 한 번 더 놀 수 있어요.</p>'
       + '<ul class="ai-help">'
       + '<li><b>코아 아케이드</b> — 🍉 과일 합치기 · 🧩 퍼즐 블라스트 · 👑 코아 킹덤 · 🐶 코아 블럭 · 🧱 벽돌 깨기</li>'
       + '<li><b>코아 스터디</b> — 📖 영어·수학 문제 · 🃏 그림·영단어 짝 맞추기 · 🌧️ 퀴즈 레인 · 🔁 오답 복습</li>'
       + '<li>영어 문제는 🔊 발음 듣기로 원어민 발음을 들려줘요.</li>'
       + '<li>게임마다 <b>가족 랭킹 Top 10</b>이 쌓이고, 아이들 기록은 엄마·아빠 폰에서도 보여요.</li>'
-      + '<li>하루 횟수·나이(5~13세)는 게임 화면 오른쪽 위 <b>⚙️ 관리자</b>에서 PIN <b>5927</b> 로 바꿔요.</li>'
+      + '<li>하루 횟수·나이(5~17세)는 게임 화면 오른쪽 위 <b>⚙️ 관리자</b>에서 PIN <b>5927</b> 로 바꿔요.</li>'
       + '</ul>'
       + '<div class="modal-actions"><button class="btn primary" type="button" data-act="modal:close">알겠어요</button></div>');
   }
@@ -12244,23 +12257,24 @@ body.game-on{overflow:hidden}
       repaintLimitBlock();
     },
     'limit:kids': function () {
-      /* 아이들 게임별로 따로 정해 둔 값은 지우고, 아이들 기본 판수만 2판으로 */
+      /* 아이들 게임별로 따로 정해 둔 값은 지우고, 아이들 기본 판수만 1판으로 */
       ['somi', 'jjuni'].forEach(function (id) {
         ROOMS.play.games.forEach(function (gid) {
           if (state.gameLimitGames && state.gameLimitGames[gid]) delete state.gameLimitGames[gid][id];
         });
       });
-      ['somi', 'jjuni'].forEach(function (id) { setGameLimit(id, 2); });
+      ['somi', 'jjuni'].forEach(function (id) { setGameLimit(id, 1); });
+      ['mom', 'dad'].forEach(function (id) { setGameLimit(id, 3); });
       repaintLimitBlock();
-      toast('솜이·쭈니는 하루 2판이에요 🎮');
+      toast('솜이·쭈니는 하루 1판, 어른은 3판이에요 🎮');
     },
     'limit:default': function () {
-      MEMBERS.forEach(function (m) { setGameLimit(m.id, 3); });
+      MEMBERS.forEach(function (m) { setGameLimit(m.id, 1); });
       state.gameLimitGames = null;
       state.gameLimitsAt = Date.now();
       persist();
       repaintLimitBlock();
-      toast('모두 하루 3판으로 맞췄어요 🎮');
+      toast('모두 하루 1판으로 맞췄어요 🎮');
     },
     'admin:exit': function () { adminExit(); },
     'admin:tap': function () {

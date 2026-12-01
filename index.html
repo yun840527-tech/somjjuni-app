@@ -1790,6 +1790,7 @@ body.theme-dark .nick-edit{background:var(--btn-bg);color:var(--ink-2)}
 .qe-e:active{transform:scale(.92)}
 .wish-meta .w-added{color:#B07A46;font-weight:900}
 .icon-mini.del.lock{opacity:.5;font-size:10px}
+.icon-mini.lock{opacity:.6;font-size:14px;color:#B9A796}
 /* --- ↩ 가족톡 답장 · 이모지 공지 시트 (v1.7.13) --- */
 .msg-sheet{display:flex;flex-direction:column;gap:8px;margin-top:14px}
 .ms-btn{
@@ -2076,7 +2077,7 @@ body.game-on{overflow:hidden}
   var APP_KEY = 'familyApp.v2';
   var WKEY = 'familyApp.weather.v2.';
   var GH_API = 'https://api.github.com';
-  var APP_VERSION = '1.7.31';
+  var APP_VERSION = '1.7.32';
   var ADMIN_KEY = 'somjjuni_admin';            /* 관리자 모드 표시 (탭 단위) */
   var LOCK_KEY = 'somjjuni_profile_locked';    /* 이 기기의 주인 (한 명) */
   var ADMIN_TAPS = 0;                          /* 앱(웹뷰)에서 숨은 관리자 입구 */
@@ -7506,7 +7507,7 @@ body.game-on{overflow:hidden}
     var cards = list.map(wishCard).join('');
     return '<section class="card" style="margin-top:12px">'
       + '<div class="sec-head" style="margin:0 0 8px"><h2><span class="em">🍓</span>먹고 싶은 거</h2><span class="side">' + state.wishlist.length + '개</span></div>'
-      + '<p class="mini-note" style="margin:0 0 9px">가족이 먹고 싶은 걸 적어 두면 장보기 리스트로 바로 옮길 수 있어요. 적는 사람 이름으로 담겨요.</p>'
+      + '<p class="mini-note" style="margin:0 0 9px">가족이 먹고 싶은 걸 적어 두면 엄마가 장보기 리스트로 바로 옮길 수 있어요. 적는 사람 이름으로 담겨요.</p>'
       + '<form class="add-row" data-form="wish:add">'
       + '<input class="input" name="text" placeholder="예: 딸기, 마라탕 밀키트" maxlength="30" required>'
       + '<button class="add-btn" type="submit" aria-label="먹고 싶은 거 추가">＋</button>'
@@ -7525,7 +7526,7 @@ body.game-on{overflow:hidden}
       + (w.memo ? '<div class="wish-memo">' + esc(w.memo) + '</div>' : '')
       + '</div>'
       + '<div class="wish-actions">'
-      + '<button class="icon-mini" type="button" data-act="wish:toShop" data-id="' + w.id + '" aria-label="장보기 리스트에 담기" title="장보기에 담기">🛒</button>'
+      + '<button class="icon-mini' + (meId() === 'mom' ? '' : ' lock') + '" type="button" data-act="wish:toShop" data-id="' + w.id + '" aria-label="' + (meId() === 'mom' ? '장보기 리스트에 담기' : '장보기로 옮기는 건 엄마만 할 수 있어요') + '" title="' + (meId() === 'mom' ? '장보기에 담기' : '엄마만 옮길 수 있어요') + '">' + (meId() === 'mom' ? '🛒' : '🔒') + '</button>'
       + '<button class="icon-mini del" type="button" data-act="wish:del" data-id="' + w.id + '" aria-label="삭제">✕</button>'
       + '</div></div>';
   }
@@ -11544,6 +11545,8 @@ body.game-on{overflow:hidden}
       toast('먹고 싶은 거에서 지웠어요');
     },
     'wish:toShop': function (el) {
+      /* 먹고 싶은 거 → 장보기 이동은 엄마만 (v1.7.32) */
+      if (meId() !== 'mom') { toast('장보기로 옮기는 건 엄마만 할 수 있어요 🔒'); return; }
       var w = findById(state.wishlist, el.getAttribute('data-id'));
       if (!w) return;
       var dup = state.shopping.some(function (sh) {

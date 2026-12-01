@@ -9289,7 +9289,7 @@ body.game-on{overflow:hidden}
     return (n > 0 ? '+' : '') + n.toFixed(1) + '%';
   }
   function stockDir(v) { return v > 0.05 ? 'stk-up' : (v < -0.05 ? 'stk-down' : 'stk-flat'); }
-  function stockArrow(v) { return v > 0.05 ? '▲' : (v < -0.05 ? '▼' : '–'); }
+  function stockArrow(v) { return v > 0.05 ? '▲ ' : (v < -0.05 ? '▼ ' : ''); }
 
   /* ---------- 사람별 계좌 (내 것만 사고팔 수 있어요) ---------- */
   function stockNormalize(a) {
@@ -9501,7 +9501,7 @@ body.game-on{overflow:hidden}
       + '</div>'
       + '<div class="stk-asset">'
       + '<div class="stk-total"><small>내 총자산</small><b>' + won(ev.total) + '</b>'
-      + '<span class="stk-pct ' + stockDir(ev.ret) + '">' + stockArrow(ev.ret) + ' ' + stockPctText(ev.ret) + ' · ' + (myRank ? myRank + '위' : '—') + '</span></div>'
+      + '<span class="stk-pct ' + stockDir(ev.ret) + '">' + stockArrow(ev.ret) + stockPctText(ev.ret) + ' · ' + (myRank ? myRank + '위' : '—') + '</span></div>'
       + '<div class="stk-cash"><small>현금</small><b>' + won(ev.cash) + '</b></div>'
       + '</div>'
       + '<div class="stk-hero-foot">'
@@ -9617,7 +9617,7 @@ body.game-on{overflow:hidden}
 
     return '<div class="stk-d-top">'
       + '<div class="stk-d-price"><b>' + won(px) + '</b>'
-      + '<span class="stk-pct ' + stockDir(pct) + '">' + stockArrow(pct) + ' ' + Number(Math.abs(diff)).toLocaleString('ko-KR') + '원 (' + stockPctText(pct) + ')</span></div>'
+      + '<span class="stk-pct ' + stockDir(pct) + '">' + stockArrow(pct) + Number(Math.abs(diff)).toLocaleString('ko-KR') + '원 (' + stockPctText(pct) + ')</span></div>'
       + '<small class="stk-d-note">' + stockDayLabel(day) + ' 연습 시세 · 연습 ' + (day + 1) + '일차</small>'
       + '<div class="stk-d-chart">' + stockSpark(s, 180, 54) + '</div>'
       + '</div>'

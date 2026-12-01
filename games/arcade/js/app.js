@@ -447,7 +447,7 @@
       if (v === s.daily) return;
       Store.setDaily(v);
     } else {
-      var age = clamp(s.age + delta, 5, 13);
+      var age = clamp(s.age + delta, 5, 17);
       if (age === s.age) return;
       Store.setAge(age);
     }

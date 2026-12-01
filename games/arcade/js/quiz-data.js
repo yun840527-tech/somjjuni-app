@@ -16,7 +16,7 @@
     }
     return a;
   }
-  function clampBand(band) { return Math.max(0, Math.min(3, Number(band) || 0)); }
+  function clampBand(band) { return Math.max(0, Math.min(4, Number(band) || 0)); }
 
   function numChoices(answer, spread) {
     var set = new Set([answer]);
@@ -125,6 +125,24 @@
       ['major', '주요한', 'minor', '사소한'],
       ['artificial', '인공의', 'natural', '자연의'],
       ['reward', '보상', 'punishment', '처벌']
+    ],
+    /* 4 : 15세 이상 (중2~3) */
+    [
+      ['arrive', '도착하다', 'depart', '출발하다'],
+      ['borrow', '빌리다', 'lend', '빌려주다'],
+      ['accept', '수락하다', 'reject', '거절하다'],
+      ['attack', '공격하다', 'defend', '방어하다'],
+      ['remember', '기억하다', 'forget', '잊다'],
+      ['buy', '사다', 'sell', '팔다'],
+      ['push', '밀다', 'pull', '당기다'],
+      ['teacher', '선생님', 'student', '학생'],
+      ['question', '질문', 'answer', '대답'],
+      ['begin', '시작하다', 'finish', '끝내다'],
+      ['rough', '거친', 'smooth', '매끄러운'],
+      ['famous', '유명한', 'unknown', '알려지지 않은'],
+      ['danger', '위험', 'safety', '안전'],
+      ['increase', '증가하다', 'reduce', '감소시키다'],
+      ['permit', '허락하다', 'forbid', '금지하다']
     ]
   ];
 
@@ -215,6 +233,21 @@
       ['Let me get back to you.', '나중에 다시 알려 드릴게요', '📩'],
       ['That\'s a fair point.', '타당한 지적이에요', '⚖️'],
       ['It\'s worth a try.', '해 볼 만한 가치가 있어', '👍']
+    ],
+    /* 4 : 15세 이상 (중2~3) */
+    [
+      ['It depends on the situation.', '상황에 따라 달라요', '🔀'],
+      ['I see your point, but', '무슨 말인지 알겠지만', '🙂'],
+      ['In my opinion,', '제 생각에는', '🗣️'],
+      ['On the other hand,', '반면에', '↔️'],
+      ['As a result,', '그 결과로', '📊'],
+      ['For example,', '예를 들어', '📌'],
+      ['That makes sense.', '말이 되네요', '💡'],
+      ['I\'m looking forward to it.', '기대하고 있어요', '🌟'],
+      ['It\'s up to you.', '네가 정해', '🤲'],
+      ['Take your time.', '천천히 해도 돼', '⏳'],
+      ['What do you mean?', '무슨 뜻이에요?', '❔'],
+      ['I couldn\'t help it.', '어쩔 수 없었어요', '😅']
     ]
   ];
 
@@ -247,6 +280,17 @@
       ['grow', '자라다', 'grown', ['growed', 'grows', 'growing'], '과거분사형은?'],
       ['hide', '숨다', 'hidden', ['hided', 'hides', 'hiding'], '과거분사형은?'],
       ['ride', '타다', 'ridden', ['rided', 'rides', 'riding'], '과거분사형은?']
+    ],
+    /* 4 : 15세 이상 (중2~3) — 심화 불규칙형 */
+    [
+      ['lie', '눕다', 'lay', ['lied', 'lain', 'lying'], '과거형은?'],
+      ['rise', '오르다', 'rose', ['rised', 'risen', 'rising'], '과거형은?'],
+      ['seek', '찾다', 'sought', ['seeked', 'seeks', 'seeking'], '과거형은?'],
+      ['teach', '가르치다', 'taught', ['teached', 'teaches', 'teaching'], '과거형은?'],
+      ['catch', '잡다', 'caught', ['catched', 'catches', 'catching'], '과거형은?'],
+      ['fight', '싸우다', 'fought', ['fighted', 'fights', 'fighting'], '과거형은?'],
+      ['choose', '고르다', 'chosen', ['choosed', 'chooses', 'choosing'], '과거분사형은?'],
+      ['break', '깨다', 'broken', ['breaked', 'breaks', 'breaking'], '과거분사형은?']
     ]
   ];
 
@@ -600,6 +644,30 @@
         q = { text: s1 + ' × ? = ' + (s1 * s2) + '<br />? 에 들어갈 수는?', answer: s2 };
       }
       return { kind: 'ma', band: band, type: 'math', promptHTML: q.text, choices: numChoices(q.answer, 8), answerText: String(q.answer), speakText: null, explain: '정답은 ' + q.answer + '이에요' };
+    }
+
+    if (band >= 4) {
+      var k5 = pick(['negative', 'linear', 'square', 'percent2', 'double']);
+      var qa;
+      if (k5 === 'negative') {
+        var na = rnd(-15, 15), nb = rnd(-12, 12);
+        qa = { text: na + ' ' + (nb < 0 ? '− (' + Math.abs(nb) + ')' : '+ ' + nb) + ' = ?', answer: na + nb };
+      } else if (k5 === 'linear') {
+        var la = rnd(2, 9), lx = rnd(-6, 9), lb = rnd(-8, 8);
+        if (!lb) lb = 3;
+        qa = { text: la + 'x ' + (lb < 0 ? '− ' + Math.abs(lb) : '+ ' + lb) + ' = ' + (la * lx + lb) + ' 일 때 x는?', answer: lx };
+      } else if (k5 === 'square') {
+        var sq = rnd(7, 15);
+        qa = { text: sq + '² = ?', answer: sq * sq };
+      } else if (k5 === 'percent2') {
+        var pbase = pick([40, 60, 80, 120, 160, 200, 240]);
+        var ppct = pick([15, 20, 25, 30, 35, 45]);
+        qa = { text: pbase + '의 ' + ppct + '%는?', answer: (pbase * ppct) / 100 };
+      } else {
+        var x1 = rnd(2, 6), x2 = rnd(2, 5), x3 = rnd(3, 9);
+        qa = { text: '−' + x1 + ' × (' + x2 + ' − ' + x3 + ') = ?', answer: -x1 * (x2 - x3) };
+      }
+      return { kind: 'ma', band: band, type: 'math', promptHTML: qa.text, choices: numChoices(qa.answer, Math.max(5, Math.round(Math.abs(qa.answer) * 0.2))), answerText: String(qa.answer), speakText: null, explain: '정답은 ' + qa.answer + '이에요' };
     }
 
     // band 3

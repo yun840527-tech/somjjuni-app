@@ -97,11 +97,11 @@
     }
   }, true);
 
-  /* 고른 아이 나이(5~13세)로 문제 난이도를 맞춰요 */
+  /* 고른 아이 나이(5~17세)로 문제 난이도를 맞춰요 */
   function setAge(n) {
     var age = Math.round(Number(n) || 0);
     if (!age) return;
-    age = Math.max(5, Math.min(13, age));
+    age = Math.max(5, Math.min(17, age));
     try { if (window.CoaMeta && CoaMeta.setAge) CoaMeta.setAge(age); } catch (e) { }
     try { if (window.Store && Store.updateSettings) Store.updateSettings({ age: age }); } catch (e) { }
   }

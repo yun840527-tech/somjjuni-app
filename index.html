@@ -652,15 +652,15 @@ select.input{appearance:none;background-image:url("data:image/svg+xml;charset=ut
 .cal-week span:last-child{color:#8FA6CC}
 .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .cal-day{
-  position:relative;aspect-ratio:1/1.14;border:0;background:transparent;border-radius:14px;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-  padding:2px 1px;font-size:16px;font-weight:700;color:var(--ink);
+  position:relative;aspect-ratio:1/1.3;min-width:0;border:0;background:transparent;border-radius:14px;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:0;
+  padding:2px 1px 1px;font-size:16px;font-weight:700;color:var(--ink);overflow:hidden;
   transition:background .15s ease;
 }
-.cal-day .dnum{font-size:15.5px;line-height:1.15;font-weight:inherit}
+.cal-day .dnum{font-size:15.5px;line-height:1.15;font-weight:inherit;flex:0 0 auto}
 .cal-day .hol,.cal-day .anniv{
-  font-size:7.5px;font-weight:800;line-height:1.1;letter-spacing:-.3px;
-  max-width:100%;max-height:2.3em;overflow:hidden;text-align:center;word-break:keep-all;
+  font-size:7.5px;font-weight:800;line-height:1.15;letter-spacing:-.3px;
+  max-width:100%;max-height:2.3em;overflow:hidden;text-align:center;word-break:keep-all;overflow-wrap:anywhere;
 }
 .cal-day .hol{color:#DF5A5A}
 .cal-day .anniv{color:#B9855A}
@@ -670,17 +670,29 @@ select.input{appearance:none;background-image:url("data:image/svg+xml;charset=ut
 .cal-day.sat{color:#6E8FC4}
 .cal-day.today{background:var(--today-bg,#FFF0E6);color:var(--accent-ink,var(--peach-ink));font-weight:800}
 .cal-day.sel{background:var(--sel,var(--ink));color:var(--sel-ink,#fff);box-shadow:0 10px 20px -14px rgba(74,58,51,.95)}
-.cal-day .dots{display:flex;gap:3px;height:6px;align-items:center}
-.cal-day .dots i{width:5.5px;height:5.5px;border-radius:50%;display:block}
-.cal-day.sel .dots i{box-shadow:0 0 0 1px rgba(255,255,255,.35)}
+/* 날짜 칸의 일정은 기념일처럼 작은 글씨로 (최대 2개 + '+N') */
+.cal-day .cevs{display:flex;flex-direction:column;align-items:center;gap:1px;width:100%;min-width:0}
+.cal-day .cev{
+  display:block;max-width:100%;font-size:7.5px;font-weight:800;line-height:1.15;letter-spacing:-.35px;
+  text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.cal-day .cev.t-family{color:#E07B52}
+.cal-day .cev.t-mom{color:#D2678C}
+.cal-day .cev.t-dad{color:#3E9C7C}
+.cal-day .cev.t-somi{color:#7E63CE}
+.cal-day .cev.t-jjuni{color:#3F87BE}
+.cal-day .cev.more{color:var(--ink-3);letter-spacing:0}
+/* 기념일·공휴일이 있는 날은 일정 글씨와 겹치지 않게 한 줄로 줄여요 */
+.cal-day.has-ev .hol,.cal-day.has-ev .anniv{max-height:1.15em;white-space:nowrap;text-overflow:ellipsis}
 .cal-day.sel .hol{color:#FFD5D5}
 .cal-day.sel .anniv{color:#FFE3C4}
+.cal-day.sel .cev.t-family{color:#FFD9C8}
+.cal-day.sel .cev.t-mom{color:#FFD3E4}
+.cal-day.sel .cev.t-dad{color:#CFF3E6}
+.cal-day.sel .cev.t-somi{color:#E0D8FF}
+.cal-day.sel .cev.t-jjuni{color:#D2EBFF}
+.cal-day.sel .cev.more{color:#FFE0B8}
 .field[hidden]{display:none}
-.dot-family{background:#F0916A}
-.dot-mom{background:#E88BAF}
-.dot-dad{background:#5FBE9E}
-.dot-somi{background:#9F84EC}
-.dot-jjuni{background:#63A9DE}
 .legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
 .legend span{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:var(--ink-3)}
 .legend i{width:7px;height:7px;border-radius:50%;display:block}
@@ -731,6 +743,11 @@ select.input{appearance:none;background-image:url("data:image/svg+xml;charset=ut
 .dd-row.soon .dd-count b{color:#E07A34}
 .dd-row.today .dd-count b{color:#D9484C}
 .dd-row .x{border:0;background:none;color:#D3BCAD;font-size:13px;padding:4px;flex:0 0 auto}
+/* 올린 사람만 고치는 기념일 — 수정·삭제 / 다른 사람 것은 잠금 */
+.dd-acts{display:flex;align-items:center;gap:2px;flex:0 0 auto}
+.dd-pen{border:0;background:none;font-size:12.5px;padding:4px 2px;line-height:1;opacity:.85}
+.dd-pen:active{transform:scale(.9)}
+.dd-lock{border:0;background:none;font-size:12px;padding:4px;line-height:1;opacity:.55}
 .dd-empty{
   text-align:center;font-size:12.5px;color:var(--ink-3);line-height:1.6;
   padding:16px 14px 15px;border:1.6px dashed #EFDCCD;border-radius:18px;background:var(--card-2,#FFFCF8);
@@ -745,12 +762,42 @@ select.input{appearance:none;background-image:url("data:image/svg+xml;charset=ut
 .dcard.dd-home .dd{font-size:12.5px}
 .dd-emoji-picker{display:flex;flex-wrap:wrap;gap:6px}
 .dd-emoji-picker label{
-  width:42px;height:42px;display:grid;place-items:center;border-radius:14px;
+  position:relative;width:42px;height:42px;display:grid;place-items:center;border-radius:14px;
   border:1px solid var(--line);background:var(--surface,#FFFDFA);font-size:20px;cursor:pointer;
-  transition:transform .14s ease,border-color .14s ease;
+  transition:transform .14s ease,border-color .14s ease,background .14s ease;
 }
 .dd-emoji-picker input{position:absolute;opacity:0;width:0;height:0}
-.dd-emoji-picker label:has(input:checked){border-color:#F5BFA3;background:#FFF1E8;box-shadow:0 0 0 3px rgba(255,190,156,.25);transform:translateY(-1px)}
+.dd-emoji-picker label:has(input:checked),
+.dd-emoji-picker label.on{border-color:#F08A5D;background:#FFF1E8;box-shadow:0 0 0 3px rgba(255,190,156,.45);transform:translateY(-1px)}
+.dd-emoji-picker label:has(input:checked)::after,
+.dd-emoji-picker label.on::after{
+  content:'✓';position:absolute;top:-5px;right:-4px;width:16px;height:16px;border-radius:50%;
+  background:#F08A5D;color:#fff;font-size:10px;font-weight:900;line-height:16px;text-align:center;
+  box-shadow:0 2px 5px -2px rgba(180,90,50,.8);
+}
+/* 달력 아래 카드 접기/펼치기 (v1.7.33) */
+.sec-tools{display:flex;align-items:center;gap:6px;margin-left:auto;flex-wrap:nowrap;flex:0 0 auto}
+.cal-fold{
+  display:inline-flex;align-items:center;gap:3px;padding:4px 9px 5px;border-radius:999px;
+  border:1.2px solid var(--line);background:rgba(255,255,255,.9);color:#8A7462;
+  font-size:10.5px;font-weight:900;letter-spacing:-.3px;white-space:nowrap;
+  box-shadow:0 4px 10px -9px rgba(120,86,60,1);
+}
+.fold-chip{
+  display:inline-flex;align-items:center;gap:3px;padding:4px 9px 5px;border-radius:999px;
+  border:1.2px solid var(--line);background:rgba(255,255,255,.9);color:#8A7462;
+  font-size:10.5px;font-weight:900;letter-spacing:-.3px;white-space:nowrap;flex:0 0 auto;
+  box-shadow:0 4px 10px -9px rgba(120,86,60,1);
+}
+.cal-fold:active,.fold-chip:active{transform:scale(.94)}
+.cal-sec.folded .cal-body{display:none}
+.cal-sec.folded .sec-head{margin-bottom:0 !important}
+/* 화면 어느 섹션이든 — 헤더만 남기고 내용을 접어요 */
+.foldable.folded > *{display:none}
+.foldable.folded > .fold-head{display:flex}
+.foldable.folded{padding-top:14px;padding-bottom:14px}
+.foldable.folded > .fold-head{margin-bottom:0 !important}
+body.theme-dark .fold-chip,body.theme-dark .cal-fold{background:rgba(255,255,255,.08);color:var(--ink-3)}
 .dd-yearly{
   display:flex;align-items:center;gap:9px;margin-top:12px;padding:12px 14px;
   border:1px solid var(--line);border-radius:16px;background:var(--surface,#FFFDFA);cursor:pointer;
@@ -2077,7 +2124,7 @@ body.game-on{overflow:hidden}
   var APP_KEY = 'familyApp.v2';
   var WKEY = 'familyApp.weather.v2.';
   var GH_API = 'https://api.github.com';
-  var APP_VERSION = '1.7.32';
+  var APP_VERSION = '1.7.33';
   var ADMIN_KEY = 'somjjuni_admin';            /* 관리자 모드 표시 (탭 단위) */
   var LOCK_KEY = 'somjjuni_profile_locked';    /* 이 기기의 주인 (한 명) */
   var ADMIN_TAPS = 0;                          /* 앱(웹뷰)에서 숨은 관리자 입구 */
@@ -2979,6 +3026,33 @@ body.game-on{overflow:hidden}
   function guardWish(w) {
     if (canManageWish(w)) return true;
     return denyWish(w);
+  }
+  /* 기념일 — 올린 사람만 고치고 지울 수 있어요 (by 가 비어 있는 아주 오래된 것만 부모님 허용) */
+  function canManageDday(it) {
+    if (!it) return false;
+    var by = String(it.by || '');
+    if (by) return by === meId();
+    return isParent();
+  }
+  function denyDday(it) {
+    toast(ddLockMsg(it));
+    return false;
+  }
+  function guardDday(it) {
+    if (canManageDday(it)) return true;
+    return denyDday(it);
+  }
+  /* 받침에 따라 '이/가' 를 골라요 (록이님이 / 엄마가, 쭈니가) */
+  function josaIga(s) {
+    var t = String(s || '').trim();
+    if (!t) return '가';
+    var c = t.charCodeAt(t.length - 1);
+    if (c < 0xAC00 || c > 0xD7A3) return '가';
+    return ((c - 0xAC00) % 28) ? '이' : '가';
+  }
+  function ddLockMsg(it) {
+    var who = it && it.by ? nickOf(it.by) : '가족';
+    return who + josaIga(who) + ' 올린 기념일은 ' + who + '만 바꿀 수 있어요 🔒';
   }
 
   function sharedKeyOut() {
@@ -7903,6 +7977,60 @@ body.game-on{overflow:hidden}
      · 오늘(자정 기준)과 기준일을 비교해 'N일 지남 / N일 남았어요 / D-Day' 로 보여 줘요.
      · 매년 반복이면 지난 날이어도 다음 기념일까지 D-day 를 같이 알려 줘요. */
   var DD_PRESETS = ['💘', '🎂', '💍', '✈️', '🎉', '🏠', '❤️', '🐣', '🎓'];
+  /* 제목 앞에 붙은 이모지 하나를 떼어 내요 (카드에서 이모지를 따로 보여 주니 두 번 나오지 않게) */
+  function ddLeadEmoji(s) {
+    s = String(s || '');
+    for (var i = 0; i < DD_PRESETS.length; i++) {
+      if (s.indexOf(DD_PRESETS[i]) === 0) return DD_PRESETS[i];
+    }
+    var cp = s.codePointAt ? s.codePointAt(0) : 0;
+    if (!cp) return '';
+    if ((cp >= 0x1F000 && cp <= 0x1FAFF) || (cp >= 0x2190 && cp <= 0x2BFF) || (cp >= 0x2600 && cp <= 0x27BF)) {
+      return String.fromCodePoint(cp);
+    }
+    return '';
+  }
+  function ddTitleOf(it) {
+    var t = String((it && it.title) || '');
+    var em = String((it && it.emoji) || '');
+    var lead = (em && t.indexOf(em) === 0) ? em : ddLeadEmoji(t);
+    var rest = lead ? t.slice(lead.length) : t;
+    return rest.replace(/^\s+/, '');
+  }
+  function ddEmojiIntoTitle(em) {
+    em = String(em || '');
+    if (!em) return;
+    var form = document.querySelector('form[data-form="dday:save"]');
+    var t = form && form.querySelector('input[name="title"]');
+    if (!t) return;
+    var v = String(t.value || '');
+    var lead = ddLeadEmoji(v);
+    var rest = (lead ? v.slice(lead.length) : v).replace(/^\s+/, '');
+    t.value = em + (rest ? ' ' + rest : ' ');
+    /* 라벨의 기본 동작(라디오 체크)이 끝난 뒤에 제목 란으로 커서를 옮겨요 */
+    setTimeout(function () {
+      try {
+        t.focus();
+        var n = t.value.length;
+        t.setSelectionRange(n, n);
+      } catch (e) { }
+    }, 0);
+  }
+  /* 이모지를 고르면 제목 란에도 바로 반영해요 (기존 앞 이모지는 바꾸고, 글은 그대로 둡니다) */
+  function ddEmojiPick(input) {
+    if (!input) return;
+    var inp = input;
+    if (inp.tagName !== 'INPUT') inp = input.querySelector ? input.querySelector('input[name="emoji"]') : null;
+    if (!inp) return;
+    if (!inp.checked) inp.checked = true;
+    var box = inp.closest ? inp.closest('.dd-emoji-picker') : null;
+    if (box) {
+      Array.prototype.forEach.call(box.querySelectorAll('label'), function (l) { l.classList.remove('on'); });
+      var lb = inp.closest('label');
+      if (lb) lb.classList.add('on');
+    }
+    ddEmojiIntoTitle(inp.value);
+  }
   function ddParts(s) {
     var a = String(s || '').split('-');
     return { y: parseInt(a[0], 10) || 0, m: parseInt(a[1], 10) || 1, d: parseInt(a[2], 10) || 1 };
@@ -7973,13 +8101,25 @@ body.game-on{overflow:hidden}
     var tone = inf.today ? 'today' : (inf.past ? 'past' : (inf.days <= 7 ? 'soon' : 'future'));
     return '<div class="dd-row ' + tone + '" data-id="' + esc(it.id) + '">'
       + '<span class="dd-emoji" aria-hidden="true">' + esc(it.emoji || '💘') + '</span>'
-      + '<div class="dd-body"><b>' + esc(it.title) + (it.yearly ? '<i class="dd-yb">매년</i>' : '') + '</b>'
+      + '<div class="dd-body"><b>' + esc(ddTitleOf(it)) + (it.yearly ? '<i class="dd-yb">매년</i>' : '') + '</b>'
       + '<span class="dd-meta">' + esc(ddDateLabel(it.date)) + '</span>'
       + '</div>'
       + '<div class="dd-count"><b>' + esc(inf.badge) + '</b><span>' + esc(inf.label) + '</span></div>'
-      + '<button class="x" type="button" data-act="dday:del" data-id="' + esc(it.id) + '" aria-label="기념일 삭제">✕</button>'
+      + '<div class="dd-acts">'
+      + (canManageDday(it)
+        ? '<button class="dd-pen" type="button" data-act="dday:edit" data-id="' + esc(it.id) + '" aria-label="기념일 수정" title="기념일 수정">✏️</button>'
+          + '<button class="x" type="button" data-act="dday:del" data-id="' + esc(it.id) + '" aria-label="기념일 삭제">✕</button>'
+        : '<button class="dd-lock" type="button" data-act="dday:lock" data-id="' + esc(it.id) + '" aria-label="' + esc(ddLockMsg(it)) + '" title="올린 사람만 고칠 수 있어요">🔒</button>')
+      + '</div>'
       + (inf.extra ? '<span class="dd-extra">' + esc(inf.extra) + '</span>' : '')
       + '</div>';
+  }
+  /* 달력 아래 카드 접기/펼치기 — 누구나, 이 기기에 기억 (v1.7.33) */
+  function calFoldOpen(k) {
+    try { return localStorage.getItem('somjjuni.calFold.' + k) !== '0'; } catch (e) { return true; }
+  }
+  function setCalFold(k, open) {
+    try { localStorage.setItem('somjjuni.calFold.' + k, open ? '1' : '0'); } catch (e) { }
   }
   function ddayCardHtml() {
     var rows = ddSorted();
@@ -7988,10 +8128,13 @@ body.game-on{overflow:hidden}
       : '<div class="dd-empty">'
         + '<p class="dd-empty-txt">아직 담은 기념일이 없어요.<br>생일·결혼기념일·여행 날짜를 담아 두면<br>며칠 남았는지 알려 드려요 💗</p>'
         + '<div class="dd-empty-act"><button class="btn primary sm" type="button" data-act="dday:add">＋ 기념일 담기</button></div></div>';
-    return '<section class="card dday-card" style="margin-top:12px">'
+    return '<section class="card dday-card cal-sec' + (calFoldOpen('dday') ? '' : ' folded') + '" style="margin-top:12px">'
       + '<div class="sec-head" style="margin:0 0 10px"><h2><span class="em">💘</span>D-Day · 기념일</h2>'
-      + '<button class="link-btn" type="button" data-act="dday:add">＋ 기념일 추가</button></div>'
-      + body + '</section>';
+      + '<div class="sec-tools"><span class="side">' + rows.length + '개</span>'
+      + '<button class="cal-fold" type="button" data-act="cal:fold" data-k="dday" aria-expanded="' + (calFoldOpen('dday') ? 'true' : 'false') + '" aria-controls="calDdayBody">'
+      + (calFoldOpen('dday') ? '▾ 접기' : '▸ 펼치기') + '</button>'
+      + '<button class="link-btn" type="button" data-act="dday:add" aria-label="기념일 추가">＋ 추가</button></div></div>'
+      + '<div class="cal-body" id="calDdayBody">' + body + '</div></section>';
   }
   function ddayHomeHtml() {
     var rows = ddSorted().slice(0, 4);
@@ -8001,7 +8144,7 @@ body.game-on{overflow:hidden}
       + '<div class="dstrip">' + rows.map(function (r) {
         return '<button class="dcard dd-home" type="button" data-act="tab:switch" data-tab="cal">'
           + '<span class="dd">' + esc(r.it.emoji || '💘') + ' ' + esc(r.info.badge) + '</span>'
-          + '<span class="dt">' + esc(r.it.title) + '</span>'
+          + '<span class="dt">' + esc(ddTitleOf(r.it)) + '</span>'
           + '<span class="dm">' + esc(r.info.label) + '</span></button>';
       }).join('') + '</div></section>';
   }
@@ -8028,27 +8171,47 @@ body.game-on{overflow:hidden}
     if (filter === 'all') filter = 'family';
     state.settings.calFilter = filter;
 
-    var tagSet = {};
+    /* 날짜 칸에는 점 대신 그 날 일정 제목을 기념일과 같은 작은 글씨로 보여 줘요 */
+    var evMap = {};
     state.events.forEach(function (e) {
       if (filter !== 'family' && e.tag !== filter) return;
-      if (!tagSet[e.date]) tagSet[e.date] = [];
-      if (tagSet[e.date].indexOf(e.tag) < 0) tagSet[e.date].push(e.tag);
+      if (!e.date) return;
+      if (!evMap[e.date]) evMap[e.date] = [];
+      evMap[e.date].push(e);
+    });
+    Object.keys(evMap).forEach(function (k) {
+      evMap[k].sort(function (a, b) {
+        var ta = String(a.time || ''), tb = String(b.time || '');
+        if (ta !== tb) return ta.localeCompare(tb);
+        return (Number(a.createdAt) || 0) - (Number(b.createdAt) || 0);
+      });
     });
 
     var grid = cells.map(function (c) {
       var ds = iso(c.date);
-      var tags = tagSet[ds] || [];
-      var dots = tags.slice(0, 3).map(function (t) { return '<i class="dot-' + t + '"></i>'; }).join('');
+      var evs = c.out ? [] : (evMap[ds] || []);
       var hol = c.out ? '' : holidayName(ds);
       var ann = c.out ? '' : annivName(ds);
       var sun = c.date.getDay() === 0;
+      /* 칸 높이가 넘치지 않게 작은 글씨는 3줄까지만 (기념일 1줄 + 일정, 일정은 최대 2개 + '+N') */
+      var evHtml = '';
+      if (evs.length) {
+        var shown = (hol || ann) ? 1 : 2;
+        evHtml = evs.slice(0, shown).map(function (e) {
+          return '<span class="cev t-' + esc(e.tag) + '">' + esc(e.title) + '</span>';
+        }).join('');
+        if (evs.length > shown) evHtml += '<span class="cev more">+' + (evs.length - shown) + '</span>';
+      }
       var cls = 'cal-day' + (c.out ? ' out' : '') + (sun ? ' sun' : '') + (c.date.getDay() === 6 ? ' sat' : '')
-        + (hol ? ' holiday' : '') + (ds === today ? ' today' : '') + (ds === sel ? ' sel' : '');
+        + (hol ? ' holiday' : '') + (ds === today ? ' today' : '') + (ds === sel ? ' sel' : '')
+        + (evHtml ? ' has-ev' : '');
       var mark = hol ? '<span class="hol">' + esc(hol) + '</span>'
         : (ann ? '<span class="anniv">' + esc(ann) + '</span>' : '');
-      var lab = ds + (hol ? ' · ' + hol : '') + (ann ? ' · ' + ann : '');
+      var lab = ds + (hol ? ' · ' + hol : '') + (ann ? ' · ' + ann : '')
+        + (evs.length ? ' · 일정 ' + evs.length + '개 ' + evs.map(function (e) { return e.title; }).join(', ') : '');
       return '<button type="button" class="' + cls + '" data-act="cal:pick" data-date="' + ds + '" aria-label="' + esc(lab) + '">'
-        + '<span class="dnum">' + c.date.getDate() + '</span>' + mark + '<span class="dots">' + dots + '</span></button>';
+        + '<span class="dnum">' + c.date.getDate() + '</span>' + mark
+        + (evHtml ? '<span class="cevs">' + evHtml + '</span>' : '') + '</button>';
     }).join('');
 
     var filters = Object.keys(TAGS).map(function (id) {
@@ -8089,13 +8252,16 @@ body.game-on{overflow:hidden}
       + '<div class="cal-grid">' + grid + '</div>'
       + '<div class="chips" style="margin-top:10px">' + filters + '</div>'
       + '</section>'
+      + '<section class="card cal-sec' + (calFoldOpen('upcoming') ? '' : ' folded') + '"><div class="sec-head" style="margin:0 0 8px"><h2><span class="em">⏳</span>다가오는 일정</h2>'
+      + '<div class="sec-tools"><span class="side">' + upcoming.length + '개</span>'
+      + '<button class="cal-fold" type="button" data-act="cal:fold" data-k="upcoming" aria-expanded="' + (calFoldOpen('upcoming') ? 'true' : 'false') + '" aria-controls="calUpcomingBody">'
+      + (calFoldOpen('upcoming') ? '▾ 접기' : '▸ 펼치기') + '</button></div></div>'
+      + '<div class="cal-body" id="calUpcomingBody">' + upcomingHtml + '</div></section>'
+      + ddayCardHtml()
       + '<section class="card day-panel" style="margin-top:12px">'
       + '<div class="dp-head"><b>' + esc(fmtDateLong(sel)) + '</b>'
       + '<button class="link-btn" type="button" data-act="event:add" data-date="' + sel + '">＋ 일정 추가</button></div>'
       + dayMarks + '<div>' + dayList + '</div></section>'
-      + ddayCardHtml()
-      + '<section class="card"><div class="sec-head" style="margin:0 0 8px"><h2><span class="em">⏳</span>다가오는 일정</h2><span class="side">' + upcoming.length + '개</span></div>'
-      + upcomingHtml + '</section>'
       + albumCard()
       + '</div>';
   }
@@ -8814,6 +8980,7 @@ body.game-on{overflow:hidden}
       }
     }
     screen.classList.toggle('chat-mode', tab === 'chat');
+    applyFolds(screen);
     fitGreet();
     currentTab = tab;
     screen.scrollTop = scrollMem[tab] || 0;
@@ -8836,6 +9003,67 @@ body.game-on{overflow:hidden}
       if (!roomBig.open && !keep) livingStart();   /* 큰 방 보기가 열려 있으면 카드 3D 는 그대로 쉬어요 */
     }
     if (roomBig.open) paintBig();
+  }
+
+  /* ===================== 📁 섹션 접기/펼치기 (v1.7.33) =====================
+     · 화면에 펼쳐진 주요 섹션(.card/.sec)의 제목줄(.sec-head/.dp-head)에 접기 칩을 붙여요.
+     · 접힘 상태는 이 기기에만 기억해요 (localStorage somjjuni.fold.<키>) — 기본은 모두 펼침. */
+  function foldGet(k) {
+    try { return localStorage.getItem('somjjuni.fold.' + k) === '1'; } catch (e) { return false; }
+  }
+  function foldSet(k, folded) {
+    try { localStorage.setItem('somjjuni.fold.' + k, folded ? '1' : '0'); } catch (e) { }
+  }
+  function foldSlug(s) {
+    return String(s || '').replace(/[^0-9A-Za-z가-힣]/g, '').slice(0, 20) || 'sec';
+  }
+  function applyFolds(root) {
+    if (!root || !root.querySelectorAll) return;
+    var view = String(state.settings.tab || 'home');
+    var seen = {};
+    Array.prototype.forEach.call(root.querySelectorAll('section.card, section.sec'), function (sec) {
+      if (sec.classList.contains('foldable') || sec.getAttribute('data-nofold')) return;
+      if (sec.parentNode && sec.parentNode.closest && sec.parentNode.closest('.foldable')) return;   /* 이미 접히는 섹션 안 */
+      var head = sec.querySelector(':scope > .sec-head, :scope > .dp-head');
+      if (!head) return;
+      if (head.querySelector('.cal-fold, .fold-chip, .qs-fold')) return;                             /* 이미 이 제목줄에 접기 버튼이 있는 카드 */
+      if (sec.querySelector('#livingScene')) return;                                                /* 3D 우리집은 그대로 */
+      var kids = Array.prototype.filter.call(sec.children, function (n) { return n !== head; });
+      if (!kids.length) return;                                                                     /* 접을 내용이 없음 */
+      var titleEl = head.querySelector('h2, b');
+      var name = titleEl ? titleEl.innerText : head.innerText;
+      var k = sec.getAttribute('data-fold') || '';
+      if (!k) {
+        if (sec.classList.contains('day-panel')) k = view + '.daypanel';
+        else {
+          var base = view + '.' + foldSlug(name);
+          k = seen[base] ? base + '.' + (seen[base] + 1) : base;
+          seen[base] = (seen[base] || 0) + 1;
+        }
+      }
+      var tools = head.querySelector(':scope > .sec-tools');
+      if (!tools) {
+        tools = document.createElement('div');
+        tools.className = 'sec-tools';
+        Array.prototype.slice.call(head.children).forEach(function (n) {
+          if (n !== titleEl) tools.appendChild(n);     /* 개수·추가·더보기 버튼은 오른쪽에 모아요 */
+        });
+        head.appendChild(tools);
+      }
+      var chip = document.createElement('button');
+      var folded = foldGet(k);
+      chip.type = 'button';
+      chip.className = 'fold-chip';
+      chip.setAttribute('data-act', 'fold:toggle');
+      chip.setAttribute('data-k', k);
+      chip.setAttribute('aria-expanded', folded ? 'false' : 'true');
+      chip.textContent = folded ? '▸ 펼치기' : '▾ 접기';
+      tools.appendChild(chip);
+      sec.classList.add('foldable');
+      sec.setAttribute('data-fold-key', k);
+      head.classList.add('fold-head');
+      if (folded) sec.classList.add('folded');
+    });
   }
 
   /* ===================== 모달 ===================== */
@@ -8933,21 +9161,31 @@ body.game-on{overflow:hidden}
       + '<button class="btn primary" type="submit">일정 추가</button></div>'
       + '</form>');
   }
-  function openDdayModal() {
-    openModal('<h3>💘 기념일 추가</h3><p class="m-sub">생일·결혼기념일·여행처럼 세고 싶은 날을 담아 두세요.</p>'
-      + '<form data-form="dday:save">'
-      + '<div class="field"><label>이름</label><input class="input" name="title" placeholder="예: 결혼기념일" maxlength="24" required></div>'
-      + '<div class="field"><label>날짜</label><input class="input" name="date" type="date" value="' + todayISO() + '" data-preview="dday" required></div>'
+  function openDdayModal(it) {
+    var edit = !!it;
+    var curEmoji = edit ? String(it.emoji || '💘') : '💘';
+    var curTitle = edit ? ddTitleOf(it) : '';
+    var curDate = edit && it.date ? String(it.date) : todayISO();
+    openModal((edit ? '<h3>💘 기념일 수정</h3>' : '<h3>💘 기념일 추가</h3>')
+      + '<p class="m-sub">' + (edit ? '올린 사람만 고칠 수 있어요.' : '생일·결혼기념일·여행처럼 세고 싶은 날을 담아 두세요.') + '</p>'
+      + '<form data-form="dday:save"' + (edit ? ' data-id="' + esc(it.id) + '"' : '') + '>'
+      + '<div class="field"><label>이름</label><input class="input" name="title" placeholder="예: 결혼기념일" maxlength="24" value="' + esc(curTitle) + '" required></div>'
+      + '<div class="field"><label>날짜</label><input class="input" name="date" type="date" value="' + esc(curDate) + '" data-preview="dday" required></div>'
       + '<div class="field"><label>이모지</label><div class="dd-emoji-picker">'
-      + DD_PRESETS.map(function (em, i) {
-        return '<label><input type="radio" name="emoji" value="' + em + '"' + (i === 0 ? ' checked' : '') + '><span>' + em + '</span></label>';
+      + DD_PRESETS.map(function (em) {
+        var on = (edit ? em === curEmoji : em === '💘') ? ' checked' : '';
+        return '<label><input type="radio" name="emoji" value="' + em + '"' + on + ' data-change="dday:emoji"><span>' + em + '</span></label>';
       }).join('') + '</div></div>'
-      + '<label class="dd-yearly"><input type="checkbox" name="yearly" value="1" data-change="dday:preview"><span><b>매년 반복</b> 생일·결혼기념일처럼 해마다 같은 날을 세요</span></label>'
+      + '<label class="dd-yearly"><input type="checkbox" name="yearly" value="1"' + (edit && it.yearly ? ' checked' : '') + ' data-change="dday:preview"><span><b>매년 반복</b> 생일·결혼기념일처럼 해마다 같은 날을 세요</span></label>'
       + '<div class="dd-preview" id="ddPreview"></div>'
       + '<div class="modal-actions"><button class="btn ghost" type="button" data-act="modal:close">취소</button>'
-      + '<button class="btn primary" type="submit">추가</button></div>'
+      + '<button class="btn primary" type="submit">' + (edit ? '수정 저장' : '추가') + '</button></div>'
       + '</form>');
     paintDdayPreview();
+    /* 예전 웹뷰는 :has()를 못 읽어서 선택된 이모지에 .on 을 직접 붙여 둡니다 */
+    var picked = document.querySelector('form[data-form="dday:save"] .dd-emoji-picker input:checked');
+    var plab = picked && picked.closest ? picked.closest('label') : null;
+    if (plab) plab.classList.add('on');
   }
   function paintDdayPreview() {
     var form = document.querySelector('form[data-form="dday:save"]');
@@ -11747,15 +11985,38 @@ body.game-on{overflow:hidden}
     },
     'cal:pick': function (el) {
       var d = el.getAttribute('data-date');
+      var jump = el.getAttribute('data-jump');
       state.settings.calSel = d;
       state.settings.calMonth = d.slice(0, 7);
-      if (el.getAttribute('data-jump')) {
+      if (jump) {
         state.settings.tab = 'cal';
         scrollMem.cal = 0;
         scrollMem.calMonth = state.settings.calMonth;
       }
       persist();
       render();
+      /* 달력 칸을 직접 눌렀을 때는 그 날짜로 일정 등록 창을 바로 띄워요 (홈 카드에서 넘어올 땐 안 띄움) */
+      if (!jump) openEventModal(d);
+    },
+    'fold:toggle': function (el) {
+      var k = el.getAttribute('data-k');
+      var sec = el.closest ? el.closest('.foldable') : null;
+      if (!k || !sec) return;
+      var folded = !sec.classList.contains('folded');
+      sec.classList.toggle('folded', folded);
+      foldSet(k, folded);
+      el.textContent = folded ? '▸ 펼치기' : '▾ 접기';
+      el.setAttribute('aria-expanded', folded ? 'false' : 'true');
+    },
+    'cal:fold': function (el) {
+      var k = el.getAttribute('data-k');
+      if (!k) return;
+      var open = !calFoldOpen(k);
+      setCalFold(k, open);
+      var card = el.closest ? el.closest('.cal-sec') : null;
+      if (card) card.classList.toggle('folded', !open);
+      el.textContent = open ? '▾ 접기' : '▸ 펼치기';
+      el.setAttribute('aria-expanded', open ? 'true' : 'false');
     },
     'cal:filter': function (el) {
       state.settings.calFilter = el.getAttribute('data-v');
@@ -11769,11 +12030,21 @@ body.game-on{overflow:hidden}
     'dday:del': function (el) {
       var it = findById(state.ddays, el.getAttribute('data-id'));
       if (!it) return;
-      if (!guardItem('ddays', it)) return;
+      if (!guardDday(it)) return;
       removeById('ddays', it.id);
       save();
       render();
       toast('기념일을 지웠어요');
+    },
+    'dday:edit': function (el) {
+      var it = findById(state.ddays, el.getAttribute('data-id'));
+      if (!it) return;
+      if (!guardDday(it)) return;
+      openDdayModal(it);
+    },
+    'dday:lock': function (el) {
+      var it = findById(state.ddays, el.getAttribute('data-id'));
+      denyDday(it);
     },
     'event:add': function (el) {
       openEventModal(el.getAttribute('data-date') || state.settings.calSel);
@@ -12497,8 +12768,31 @@ body.game-on{overflow:hidden}
       var demoji = String(fd.get('emoji') || '💘').trim() || '💘';
       var dyearly = !!fd.get('yearly');
       if (!dtitle || !/^\d{4}-\d{2}-\d{2}$/.test(ddate)) { toast('이름과 날짜를 넣어 주세요'); return; }
+      /* 제목 앞에 붙은 이모지는 떼어 내고 이모지 칸으로 옮겨요 (목록에서 두 번 보이지 않게) */
+      var dlead = ddLeadEmoji(dtitle);
+      var dname = (dlead ? dtitle.slice(dlead.length) : dtitle).trim();
+      if (!dname) { toast('이모지 말고 기념일 이름도 적어 주세요 💘'); return; }
+      if (dlead) demoji = dlead;
+      var deditId = form.getAttribute('data-id') || '';
+      if (deditId) {
+        /* 수정 — 올린 사람만 */
+        var dexo = findById(state.ddays, deditId);
+        if (!dexo) { toast('기념일을 찾지 못했어요'); return; }
+        if (!guardDday(dexo)) return;
+        dexo.title = dname.slice(0, 24);
+        dexo.date = ddate;
+        dexo.emoji = demoji.slice(0, 8);
+        dexo.yearly = dyearly;
+        dexo.updatedAt = now;
+        if (!dexo.at) dexo.at = now;
+        save();
+        closeModal();
+        render();
+        toast('기념일을 고쳤어요 💘');
+        return;
+      }
       var ditem = {
-        id: uid(), title: dtitle.slice(0, 24), date: ddate, emoji: demoji.slice(0, 8),
+        id: uid(), title: dname.slice(0, 24), date: ddate, emoji: demoji.slice(0, 8),
         yearly: dyearly, by: meId(), at: now, createdAt: now, updatedAt: now
       };
       state.ddays.push(ditem);
@@ -12695,6 +12989,12 @@ body.game-on{overflow:hidden}
     var ch = t.getAttribute('data-change');
     if (ch === 'theme:bg' || ch === 'theme:accent') themeColorPick(t, ch, false);
   });
+  /* 이미 골라 둔 이모지를 다시 눌러도 제목에 반영돼요 (라디오는 같은 값을 다시 골라도 change 가 안 옴) */
+  document.addEventListener('click', function (e) {
+    var lb = e.target && e.target.closest ? e.target.closest('.dd-emoji-picker label') : null;
+    if (!lb) return;
+    ddEmojiPick(lb);
+  }, true);
 
   document.addEventListener('change', function (e) {
     var t = e.target;
@@ -12708,6 +13008,7 @@ body.game-on{overflow:hidden}
     }
     var ch = t.getAttribute && t.getAttribute('data-change');
     if (ch === 'dday:preview') { paintDdayPreview(); return; }
+    if (ch === 'dday:emoji') { ddEmojiPick(t); return; }
     if (ch === 'theme:bg' || ch === 'theme:accent') {
       themeColorPick(t, ch, true);
       return;

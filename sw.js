@@ -2,7 +2,7 @@
    - 네트워크 우선(pass-through): 항상 최신 index.html을 받아오고,
      인터넷이 끊겼을 때만 마지막으로 받아 둔 사본을 보여줘요.
    - Chrome의 "설치" 버튼은 fetch 핸들러가 있는 서비스 워커가 있어야 떠요. */
-const CACHE = 'somjjuni-v32';  /* 1.7.35 — 📈 주식 연습 탭: 가족별 가상 계좌·가족 랭킹·종목 소개/기대치·연습 시세 */
+const CACHE = 'somjjuni-v33';  /* 1.7.36 — 📈 주식 연습: 코아월드 코스피 모의투자 터미널을 iframe 으로 그대로 연결 */
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

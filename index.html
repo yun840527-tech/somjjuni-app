@@ -2051,138 +2051,74 @@ body.game-on{overflow:hidden}
 .review-entry.is-empty{background:linear-gradient(140deg,#fbfaf7,#f5f1ea);border-color:var(--line)}
 .review-entry.is-empty .re-txt b{color:var(--ink-2)}
 
-/* ===================== 📈 주식 연습 (v1.7.35) =====================
-   가족 모두 가상 돈 1,000만 원으로 하는 연습 탭.
-   · 상승은 빨강, 하락은 파랑 (한국 증시 색) — 파스텔 톤에 맞춰 부드럽게. */
-.stk-up{color:#DB5A52}
-.stk-down{color:#4F83CC}
-.stk-flat{color:#A08C7E}
-.stock-view .stk-up,.stk-detail .stk-up{color:#DB5A52}
-.stock-view .stk-down,.stk-detail .stk-down{color:#4F83CC}
-.stock-view .stk-flat,.stk-detail .stk-flat{color:var(--ink-3,#A08C7E)}
-
-/* --- 계좌 카드 --- */
-.stk-day{display:flex;align-items:center;gap:8px;margin-top:10px;padding:9px 11px;border-radius:16px;
-  background:linear-gradient(135deg,#FFF6EC,#FFEFF4);border:1px solid var(--line,#F0E0D2)}
-.stk-day-t{flex:1;min-width:0}
-.stk-day-t b{display:block;font-size:15px;font-weight:900;letter-spacing:-.3px}
-.stk-day-t small{display:block;font-size:11.5px;font-weight:700;color:var(--ink-3);margin-top:2px}
-.stk-next{flex:0 0 auto;border:0;border-radius:14px;padding:10px 13px;color:#fff;font-size:13px;font-weight:900;
-  background:linear-gradient(135deg,#FFB98F,#FF9A87);box-shadow:0 8px 16px -12px rgba(200,90,60,.9);white-space:nowrap}
-.stk-next:active{transform:scale(.96)}
-.stk-asset{display:flex;align-items:flex-end;gap:10px;margin-top:12px}
-.stk-total{flex:1;min-width:0}
-.stk-total small{display:block;font-size:11.5px;font-weight:800;color:var(--ink-3)}
-.stk-total b{display:block;font-size:23px;font-weight:900;letter-spacing:-.8px;line-height:1.15;color:var(--ink)}
-.stk-pct{display:inline-block;margin-top:3px;font-size:12.5px;font-weight:900}
-.stk-cash{flex:0 0 auto;text-align:right}
-.stk-cash small{display:block;font-size:11px;font-weight:800;color:var(--ink-3)}
-.stk-cash b{display:block;font-size:15px;font-weight:900;letter-spacing:-.4px;color:var(--ink-2)}
-.stk-hero-foot{display:flex;align-items:center;gap:8px;margin-top:11px;padding-top:10px;border-top:1px dashed var(--line,#F0E0D2)}
-.stk-hero-foot span{flex:1;min-width:0;font-size:12px;font-weight:700;color:var(--ink-2);line-height:1.45}
-.stk-reset{flex:0 0 auto;border:1px solid var(--line,#F0E0D2);background:var(--card,#fff);color:var(--ink-2);
-  border-radius:12px;padding:7px 10px;font-size:11.5px;font-weight:800;white-space:nowrap}
-.stk-reset:active{transform:scale(.95)}
-
-/* --- 가족 랭킹 --- */
-.stk-rk{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:15px;border:1px solid transparent}
-.stk-rk + .stk-rk{margin-top:5px}
-.stk-rk.me{background:linear-gradient(135deg,#FFF3E7,#FFEAF1);border-color:#FFDCC9}
-.rk-no{flex:0 0 auto;width:30px;text-align:center;font-size:15px;font-weight:900;color:#B58A6C}
-.rk-face{flex:0 0 auto;font-size:20px;line-height:1}
-.rk-who{flex:1;min-width:0}
-.rk-who b{display:block;font-size:14px;font-weight:900;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rk-who small{display:block;font-size:11px;font-weight:700;color:var(--ink-3);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rk-val{flex:0 0 auto;text-align:right}
-.rk-val b{display:block;font-size:14px;font-weight:900;letter-spacing:-.3px}
-.rk-val i{display:block;font-style:normal;font-size:11.5px;font-weight:900;margin-top:1px}
-
-/* --- 종목 찾기 · 보유 --- */
-.stk-search{display:flex;align-items:center;gap:7px;border:1.4px solid var(--line,#F0E0D2);
-  background:var(--surface,#FFFDFA);border-radius:15px;padding:0 11px;margin-bottom:9px}
-.stk-search span{font-size:14px;color:var(--ink-3)}
-.stk-search .input{flex:1;min-width:0;border:0;background:transparent;padding:11px 0;font-size:14px}
-.stk-search .input:focus{outline:none}
-.stk-list{display:flex;flex-direction:column;gap:6px}
-.stk-row,.stk-hold{display:flex;align-items:center;gap:9px;width:100%;text-align:left;
-  border:1px solid var(--line,#F0E0D2);background:var(--card,#fff);border-radius:16px;padding:9px 11px;
-  box-shadow:var(--shadow-soft,0 6px 14px -12px rgba(120,86,60,.7))}
-.stk-row:active,.stk-hold:active{transform:scale(.985)}
-.sk-em{flex:0 0 auto;width:26px;text-align:center;font-size:20px;line-height:1}
-.sk-name{flex:1;min-width:0}
-.sk-name b{display:block;font-size:14px;font-weight:900;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sk-name small{display:block;font-size:11px;font-weight:700;color:var(--ink-3);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sk-spark{flex:0 0 auto;width:44px;height:24px}
-.stk-spark{display:block;width:100%;height:100%}
-.sk-px{flex:0 0 auto;min-width:64px;text-align:right}
-.sk-px b{display:block;font-size:13.5px;font-weight:900;letter-spacing:-.3px}
-.sk-px i{display:block;font-style:normal;font-size:11.5px;font-weight:800;margin-top:1px}
-.stk-none{padding:18px 12px;text-align:center;font-size:13px;font-weight:800;color:var(--ink-2);
-  border:1.6px dashed var(--line,#F0E0D2);border-radius:16px;background:var(--surface,#FFFDFA)}
-.stk-none small{display:block;margin-top:5px;font-size:11.5px;font-weight:700;color:var(--ink-3)}
-
-/* --- 쉬운 용어 --- */
-.stk-terms{display:flex;flex-direction:column;gap:7px}
-.stk-term{border:1px solid var(--line,#F0E0D2);background:var(--surface,#FFFDFA);border-radius:14px;padding:9px 11px}
-.stk-term b{display:block;font-size:13px;font-weight:900;letter-spacing:-.2px;color:var(--ink)}
-.stk-term span{display:block;font-size:12px;color:var(--ink-2);line-height:1.5;margin-top:3px}
-
-/* --- 매매 기록 --- */
-.stk-log{display:flex;align-items:center;gap:7px;padding:7px 2px;border-top:1px dashed var(--line,#F0E0D2);font-size:12px}
-.stk-log:first-of-type{border-top:0}
-.lg-side{flex:0 0 auto;font-size:10.5px;font-weight:900;border-radius:8px;padding:3px 6px}
-.lg-side.buy{background:#FFE9E6;color:#C1564E}
-.lg-side.sell{background:#E6F0FF;color:#3F6DAF}
-.lg-name{flex:1;min-width:0;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lg-q{flex:0 0 auto;font-weight:800;color:var(--ink-2)}
-.lg-time{flex:0 0 auto;font-size:11px;color:var(--ink-3)}
-
-/* --- 종목 창(모달) --- */
-.stk-code{font-size:11px;font-weight:800;color:var(--ink-3);letter-spacing:.3px}
-.stk-detail{margin-top:12px;display:flex;flex-direction:column;gap:11px}
-.stk-d-price{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-.stk-d-price b{font-size:25px;font-weight:900;letter-spacing:-.8px;color:var(--ink)}
-.stk-d-note{display:block;font-size:11px;font-weight:700;color:var(--ink-3);margin-top:-4px}
-.stk-d-chart{height:64px;margin-top:2px;border:1px solid var(--line,#F0E0D2);border-radius:14px;
-  background:var(--surface,#FFFDFA);padding:6px 8px}
-.stk-hold-box{background:linear-gradient(135deg,#FFF6EC,#FFF0F5);border:1px solid var(--line,#F0E0D2);
-  border-radius:14px;padding:10px 12px;font-size:12.5px;font-weight:700;color:var(--ink-2);line-height:1.5}
-.stk-hold-box b{font-weight:900;color:var(--ink)}
-.stk-hold-box.empty-box2{background:var(--surface,#FFFDFA);color:var(--ink-3)}
-.stk-order{border:1.4px solid #FFD9C4;background:linear-gradient(160deg,#FFF8F1,#FFF1F5);border-radius:18px;padding:11px 12px}
-.so-qty{display:flex;align-items:center;gap:7px}
-.so-qty>span{font-size:12px;font-weight:900;color:var(--ink-3)}
-.so-qty button{width:32px;height:32px;border-radius:11px;border:1px solid var(--line,#F0E0D2);
-  background:#fff;color:var(--ink);font-size:17px;font-weight:900;line-height:1}
-.so-qty button:active{transform:scale(.93)}
-.so-qty b{min-width:34px;text-align:center;font-size:17px;font-weight:900;color:var(--ink)}
-.so-qty .so-max{width:auto;padding:0 9px;font-size:11px;font-weight:900;color:#B5573F}
-.so-sum{display:flex;justify-content:space-between;gap:8px;margin-top:9px;font-size:12px;font-weight:700;color:var(--ink-2)}
-.so-sum b{font-weight:900;color:var(--ink)}
-.so-btns{display:flex;gap:8px;margin-top:10px}
-.so-btns .btn{flex:1;font-size:14px;padding:11px 0}
-.so-btns .btn[disabled]{opacity:.45}
-.stk-sec{border-top:1px dashed var(--line,#F0E0D2);padding-top:10px}
-.stk-sec>b{display:block;font-size:13.5px;font-weight:900;letter-spacing:-.2px;margin-bottom:4px;color:var(--ink)}
-.stk-sec p{margin:0;font-size:12.8px;line-height:1.6;color:var(--ink-2)}
-.stk-sec ul{margin:0;padding-left:16px;font-size:12.8px;line-height:1.6;color:var(--ink-2)}
-.stk-sec li + li{margin-top:2px}
-.stk-sec.good>b{color:#2F8A63}
-.stk-sec.care>b{color:#B57A22}
-.stk-sec .stk-terms{margin-top:6px}
-
 /* --- 360px 좁은 폰: 6개 탭이 한 줄에 --- */
 @media (max-width:380px){
   .tabbar{padding-left:4px;padding-right:4px}
   .tab{font-size:11px;gap:2px;padding:5px 0 3px}
   .tab .ico{width:40px;height:29px}
   .tab svg{width:23px;height:23px}
-  .stk-total b{font-size:21px}
-  .sk-spark{width:38px}
+  .sr-head b{font-size:14px}
+  .sr-btn{width:36px;height:36px;border-radius:12px}
+  .sr-frame{margin:0 10px;border-radius:17px}
 }
-.stk-x{margin-left:auto;flex:0 0 auto;width:30px;height:30px;border-radius:50%;border:1px solid var(--line,#F0E0D2);
-  background:var(--card,#fff);color:#8A7462;font-size:13px;font-weight:900;line-height:1;display:grid;place-items:center}
-.stk-x:active{transform:scale(.92)}
+
+/* ===================== 📈 주식 연습 — 코아 코스피 터미널 임베드 (v1.7.36) =====================
+   코아월드가 만든 모의투자 화면을 iframe 으로 그대로 띄워요.
+   · 상단 헤더·하단 6탭은 우리 앱 그대로 두고, 그 사이만 iframe 이 꽉 채워요 (이중 스크롤 없음).
+   · #screen 은 숨기고 이 방만 보여 주므로, 탭을 옮겼다 와도 iframe 이 새로 불러오지 않아요. */
+.stock-room{
+  flex:1 1 auto;min-height:0;position:relative;z-index:5;
+  display:flex;flex-direction:column;
+  padding:0 0 calc(104px + env(safe-area-inset-bottom,0px));
+}
+.stock-room[hidden]{display:none}
+.screen[hidden]{display:none}
+.sr-bar{display:flex;align-items:center;gap:10px;padding:2px 18px 9px;flex:0 0 auto}
+.sr-head{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.sr-head b{font-size:15px;font-weight:900;letter-spacing:-.4px;color:var(--ink,#4A3A33);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sr-head span{font-size:11.5px;font-weight:800;color:var(--ink-3,#A08C7E);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sr-acts{display:flex;gap:6px;flex:0 0 auto}
+.sr-btn{
+  width:40px;height:40px;border-radius:14px;border:1.4px solid var(--line,#F0E0D2);
+  background:var(--card,#fff);color:var(--ink-2,#6E5849);font-size:17px;line-height:1;
+  display:grid;place-items:center;transition:transform .16s ease,background .16s ease;
+}
+.sr-btn:active{transform:scale(.93);background:var(--card-2,#FFF6EE)}
+.sr-frame{
+  flex:1 1 auto;min-height:0;position:relative;margin:0 12px;
+  border-radius:22px;overflow:hidden;
+  border:1.4px solid var(--line,#EBD9C8);
+  background:#070d0b;
+  box-shadow:0 18px 30px -26px rgba(96,64,44,.9);
+}
+.sr-iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#070d0b;display:block}
+.sr-cover{
+  position:absolute;inset:0;z-index:2;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;
+  padding:24px 22px;text-align:center;background:#070d0b;color:#DBEAE4;
+}
+.sr-cover[hidden]{display:none}
+.sr-cover b{font-size:14.5px;font-weight:800;letter-spacing:-.2px}
+.sr-cover small{font-size:12px;color:#8FAFA3;line-height:1.5}
+.sr-spin{
+  width:26px;height:26px;border-radius:50%;
+  border:2.5px solid rgba(52,211,153,.28);border-top-color:#34D399;
+  animation:srSpin .9s linear infinite;
+}
+.sr-spin[hidden]{display:none}
+.sr-ico{font-size:28px;line-height:1;filter:saturate(.9)}
+.sr-ico[hidden]{display:none}
+@keyframes srSpin{to{transform:rotate(360deg)}}
+.sr-retry{
+  margin-top:4px;padding:9px 16px;border-radius:14px;border:0;
+  background:linear-gradient(135deg,#5BD6A8,#34D399);color:#07301F;
+  font-size:13px;font-weight:900;
+}
+.sr-retry[hidden]{display:none}
+.sr-retry:active{transform:scale(.96)}
+
 
 </style>
 </head>
@@ -2212,6 +2148,30 @@ body.game-on{overflow:hidden}
   </header>
 
   <main class="screen" id="screen" aria-live="polite"></main>
+
+  <!-- 📈 주식 탭 — 코아월드 코스피 가상 모의투자를 그대로 띄우는 iframe 방 (v1.7.36) -->
+  <section class="stock-room" id="stockRoom" hidden aria-label="주식 연습">
+    <div class="sr-bar">
+      <div class="sr-head">
+        <b>📈 코스피 모의투자</b>
+        <span id="srSub">코아월드 · 내 계정</span>
+      </div>
+      <div class="sr-acts">
+        <button class="sr-btn" type="button" data-act="stock:reload" aria-label="주식 화면 새로고침" title="새로고침">🔄</button>
+        <button class="sr-btn" type="button" data-act="stock:newtab" aria-label="새 창에서 열기" title="새 창에서 열기">↗</button>
+      </div>
+    </div>
+    <div class="sr-frame">
+      <div class="sr-cover" id="srCover">
+        <span class="sr-spin" id="srSpin" aria-hidden="true"></span>
+        <span class="sr-ico" id="srCoverIco" aria-hidden="true" hidden>📡</span>
+        <b id="srCoverT">주식 연습 화면을 불러오는 중…</b>
+        <small id="srCoverS">코아월드 코스피 터미널을 여는 중이에요</small>
+        <button class="sr-retry" id="srRetry" type="button" data-act="stock:reload" hidden>다시 불러오기</button>
+      </div>
+      <iframe id="stkFrame" class="sr-iframe" title="코스피 가상 모의투자 (코아월드)" allow="fullscreen" referrerpolicy="no-referrer"></iframe>
+    </div>
+  </section>
 
   <nav class="tabbar" aria-label="주요 메뉴">
     <button class="tab" data-act="tab:switch" data-tab="home" aria-label="홈">
@@ -2267,7 +2227,7 @@ body.game-on{overflow:hidden}
   var APP_KEY = 'familyApp.v2';
   var WKEY = 'familyApp.weather.v2.';
   var GH_API = 'https://api.github.com';
-  var APP_VERSION = '1.7.35';
+  var APP_VERSION = '1.7.36';
   var ADMIN_KEY = 'somjjuni_admin';            /* 관리자 모드 표시 (탭 단위) */
   var LOCK_KEY = 'somjjuni_profile_locked';    /* 이 기기의 주인 (한 명) */
   var ADMIN_TAPS = 0;                          /* 앱(웹뷰)에서 숨은 관리자 입구 */
@@ -2812,9 +2772,6 @@ body.game-on{overflow:hidden}
       gameLimits: null,          /* 🎮 사람마다 하루 판수 — 아빠 관리자 모드에서 (0 = 무제한) */
       gameLimitGames: null,      /* 🎮 게임마다 다른 판수 (없으면 사람 판수를 그대로) */
       gameLimitsAt: 0,
-      stockAccts: {},            /* 📈 주식 연습 — 사람별 가상 계좌 (/hub/stock/{사람}) */
-      stockDay: 0,               /* 📈 가족이 함께 쓰는 연습 시세 날짜 */
-      stockDayAt: 0,
       weekReport: null,
       aiMenu: null,
       aiMenuAt: 0,
@@ -2988,14 +2945,6 @@ body.game-on{overflow:hidden}
     if (state.gameLimits && (typeof state.gameLimits !== 'object' || Array.isArray(state.gameLimits))) state.gameLimits = null;
     if (state.gameLimitGames && (typeof state.gameLimitGames !== 'object' || Array.isArray(state.gameLimitGames))) state.gameLimitGames = null;
     if (typeof state.gameLimitsAt !== 'number') state.gameLimitsAt = 0;
-    if (!state.stockAccts || typeof state.stockAccts !== 'object' || Array.isArray(state.stockAccts)) state.stockAccts = {};
-    Object.keys(state.stockAccts).forEach(function (k) {
-      var sa = stockNormalize(state.stockAccts[k]);
-      if (!isMemberId(k) || !sa || !sa.at) delete state.stockAccts[k];
-      else state.stockAccts[k] = sa;
-    });
-    if (typeof state.stockDay !== 'number' || state.stockDay < 0) state.stockDay = 0;
-    if (typeof state.stockDayAt !== 'number') state.stockDayAt = 0;
     if (state.weekReport && (typeof state.weekReport !== 'object' || !Array.isArray(state.weekReport.lines))) state.weekReport = null;
     if (state.aiMenu && (typeof state.aiMenu !== 'object' || !state.aiMenu.menu)) state.aiMenu = null;
     if (typeof state.aiMenuAt !== 'number') state.aiMenuAt = 0;
@@ -3949,20 +3898,10 @@ body.game-on{overflow:hidden}
       state.quickGroceriesAt = Number(r.quickGroceriesAt) || 0;
     }
     if (r.playStats && typeof r.playStats === 'object') mergePlayStats(r.playStats, r.playStatsAt);
-    if (r.stockAccts && typeof r.stockAccts === 'object') stockMerge(r.stockAccts);
-    if (r.stockDay != null && (Number(r.stockDayAt) || 0) >= (state.stockDayAt || 0)) {
-      state.stockDay = Math.max(0, Math.min(STOCK_MAX_DAY, Number(r.stockDay) || 0));
-      if (Number(r.stockDayAt)) state.stockDayAt = Number(r.stockDayAt);
-    }
     if (r.gameLimits && typeof r.gameLimits === 'object') applyGameLimits(r.gameLimits);
     if (r.nicknames && typeof r.nicknames === 'object' && (Number(r.nicknamesAt) || 0) > (state.nicknamesAt || 0)) {
       state.nicknames = Object.assign({}, r.nicknames);
       state.nicknamesAt = Number(r.nicknamesAt) || Date.now();
-    }
-    if (r.stockAccts && typeof r.stockAccts === 'object') stockMerge(r.stockAccts);
-    if (r.stockDay != null && (Number(r.stockDayAt) || 0) >= (state.stockDayAt || 0)) {
-      state.stockDay = Math.max(0, Math.min(STOCK_MAX_DAY, Number(r.stockDay) || 0));
-      if (Number(r.stockDayAt)) state.stockDayAt = Number(r.stockDayAt);
     }
     normalizeFolders();
     state.seeded = false;
@@ -5115,7 +5054,7 @@ body.game-on{overflow:hidden}
   /* 서버(/hub)에 있는 값을 '이미 이만큼은 서버에 있다'로 표시해 두고,
      이 폰에서 더 새로워진 항목만 골라 올려요. */
   function hubSentFrom(doc) {
-    var s = { deleted: {}, nicknamesAt: 0, receiptAt: 0, mediaTick: 0, driveScriptAt: 0, noticeAt: 0, quickAt: 0, games: {}, gamesAt: 0, stock: {}, stockTurnAt: 0 };
+    var s = { deleted: {}, nicknamesAt: 0, receiptAt: 0, mediaTick: 0, driveScriptAt: 0, noticeAt: 0, quickAt: 0, games: {}, gamesAt: 0 };
     HUB_MAP.forEach(function (m) {
       s[m.key] = {};
       var box = doc && doc[m.hub];
@@ -5141,13 +5080,6 @@ body.game-on{overflow:hidden}
         if (g && typeof g === 'object') s.games[mid] = Number(g.at) || 1;
       });
     }
-    if (doc && doc.stock && typeof doc.stock === 'object') {
-      Object.keys(doc.stock).forEach(function (mid) {
-        var a = doc.stock[mid];
-        if (a && typeof a === 'object') s.stock[mid] = Number(a.at) || 1;
-      });
-    }
-    s.stockTurnAt = Number(doc && doc.stockTurn && doc.stockTurn.at) || 0;
     return s;
   }
   function hubDocToRemote(doc) {
@@ -5184,18 +5116,6 @@ body.game-on{overflow:hidden}
       });
       r.playStats = gmap;
       r.playStatsAt = gat;
-    }
-    if (doc.stock && typeof doc.stock === 'object') {
-      var smap = {};
-      Object.keys(doc.stock).forEach(function (mid) {
-        var a = stockNormalize(doc.stock[mid]);
-        if (a && a.at && isMemberId(mid)) smap[mid] = a;
-      });
-      r.stockAccts = smap;
-    }
-    if (doc.stockTurn && typeof doc.stockTurn === 'object') {
-      r.stockDay = Math.max(0, Math.min(STOCK_MAX_DAY, Number(doc.stockTurn.day) || 0));
-      r.stockDayAt = Number(doc.stockTurn.at) || 0;
     }
     if (doc.deleted && typeof doc.deleted === 'object') r.deleted = doc.deleted;
     return r;
@@ -5299,30 +5219,6 @@ body.game-on{overflow:hidden}
       if (!quiet) { persist(); if (canRepaint()) render(); }
       else if (canRepaint()) render();
       return;
-    } else if (top === 'stock') {
-      /* 📈 주식 연습 — 사람별 계좌는 새것만 받아요 */
-      var smid = parts[1];
-      if (!smid || !isMemberId(smid) || !data || typeof data !== 'object') return;
-      var sa = stockNormalize(data);
-      if (!sa || !sa.at) return;
-      var sCur = (state.stockAccts || {})[smid];
-      if (sCur && (Number(sCur.at) || 0) >= sa.at) return;
-      state.stockAccts[smid] = sa;
-      if (hubSent) { hubSent.stock = hubSent.stock || {}; hubSent.stock[smid] = sa.at; }
-      if (!quiet) { persist(); if (canRepaint()) render(); }
-      else if (canRepaint()) render();
-      return;
-    } else if (top === 'stockTurn') {
-      /* 📈 연습 시세 날짜 — 가족이 같은 하루를 같이 봐요 */
-      if (!data || typeof data !== 'object') return;
-      var sat = Number(data.at) || 0;
-      if (!sat || sat < (state.stockDayAt || 0)) return;
-      state.stockDay = Math.max(0, Math.min(STOCK_MAX_DAY, Number(data.day) || 0));
-      state.stockDayAt = sat;
-      if (hubSent) hubSent.stockTurnAt = sat;
-      if (!quiet) { persist(); if (canRepaint()) render(); }
-      else if (canRepaint()) render();
-      return;
     } else if (top === 'driveScript') {
       if (!data || typeof data !== 'object' || !data.url) return;
       applySharedDriveUrl({ sharedDriveScriptUrl: data.url, sharedDriveScriptAt: Number(data.at) || 0 });
@@ -5410,7 +5306,7 @@ body.game-on{overflow:hidden}
     if (!db || !hubSent) return;
     if (hubPushing) { hubPending = true; return; }   /* 올리는 중이면 끝난 뒤 다시 확인해요 */
     var patch = {};
-    var next = { deleted: Object.assign({}, hubSent.deleted), nicknamesAt: hubSent.nicknamesAt, receiptAt: hubSent.receiptAt, mediaTick: hubSent.mediaTick, driveScriptAt: hubSent.driveScriptAt || 0, noticeAt: hubSent.noticeAt || 0, quickAt: hubSent.quickAt || 0, games: Object.assign({}, hubSent.games || {}), stock: Object.assign({}, hubSent.stock || {}), stockTurnAt: hubSent.stockTurnAt || 0 };
+    var next = { deleted: Object.assign({}, hubSent.deleted), nicknamesAt: hubSent.nicknamesAt, receiptAt: hubSent.receiptAt, mediaTick: hubSent.mediaTick, driveScriptAt: hubSent.driveScriptAt || 0, noticeAt: hubSent.noticeAt || 0, quickAt: hubSent.quickAt || 0, games: Object.assign({}, hubSent.games || {}) };
     HUB_MAP.forEach(function (m) { next[m.key] = Object.assign({}, hubSent[m.key] || {}); });
     HUB_MAP.forEach(function (m) {
       var sent = hubSent[m.key] || {};
@@ -5482,22 +5378,6 @@ body.game-on{overflow:hidden}
       patch['games/' + mid] = o;
       next.games[mid] = st;
     });
-    /* 📈 주식 연습 계좌도 사람별로 따로 올려요 — 이 폰 주인 계좌만 (다른 가족 계좌는 건드리지 않아요) */
-    Object.keys(state.stockAccts || {}).forEach(function (mid) {
-      var a = state.stockAccts[mid];
-      if (!a || !isMemberId(mid) || !hubKeyOk(mid)) return;
-      var st = Number(a.at) || 0;
-      if (!st || st <= ((hubSent.stock || {})[mid] || 0)) return;
-      var out = stockForHub(a);
-      if (!out) return;
-      patch['stock/' + mid] = out;
-      next.stock[mid] = st;
-    });
-    /* 📈 연습 시세 날짜는 가족이 함께 봐요 (누가 '다음 날'을 눌렀든 같은 시세) */
-    if ((state.stockDayAt || 0) > (hubSent.stockTurnAt || 0)) {
-      patch.stockTurn = { day: stockDayNow(), at: state.stockDayAt };
-      next.stockTurnAt = state.stockDayAt;
-    }
     if (!Object.keys(patch).length) return;
     hubPushing = true;
     fetch(hubEndpoint(db), {
@@ -9149,499 +9029,103 @@ body.game-on{overflow:hidden}
       + '</button></form></div></div>';
   }
 
-  /* ===================== 📈 주식 연습 (v1.7.35) =====================
-     · 진짜 돈은 오가지 않아요. 엄마·아빠·솜이·쭈니 모두 1,000만 원 가상 돈으로 시작해요.
-     · 계좌는 사람별로 따로 (/hub/stock/{사람}) — 내 계좌만 사고팔고 초기화할 수 있어요.
-     · 시세는 2026-12-01 종가(코아월드 코스피 기준 데이터)에서 시작해 '연습 시세'로 하루씩 움직여요.
-     · '다음 날'은 가족이 같은 시세를 보도록 /hub/stockTurn 으로 함께 넘어가요. */
-  var STOCK_SEED = 10000000;
-  var STOCK_BASE_DATE = '2026-12-01';
-  var STOCK_MAX_DAY = 400;
-  var STOCK_INFO = [
-    { sym: '005930', name: '삼성전자', emoji: '📱', sector: '전자·반도체', vol: 0.016, base: 194800,
-      hist: '223500,214500,213500,213500,225000,245000,230500,220500,230000,222000,221500,201500,193500,187000,197300,208000,206500,209000,195000,189800,196400,197400,180900,180600,182900,166900,171500,179500,191100,194800',
-      what: '휴대폰(갤럭시)·TV·냉장고 같은 가전제품과, 그 안에 들어가는 아주 작은 부품인 반도체를 만들어요. 우리 집 TV와 엄마 아빠 휴대폰에도 이 회사 부품이 많이 들어 있어요.',
-      good: ['인공지능(AI)을 돌리려면 반도체가 많이 필요해서, 반도체가 잘 팔리면 돈을 많이 벌어요.', '새 갤럭시 휴대폰이 잘 팔릴 때도 좋아요.', '우리나라를 대표하는 큰 회사라 뉴스에도 자주 나와요.'],
-      care: ['반도체 값은 오르내림이 커서, 경기가 나빠지면 버는 돈이 갑자기 줄 수 있어요.', '회사가 아주 커서 주가가 하루아침에 몇 배로 뛰지는 않아요. 천천히 움직여요.'],
-      terms: ['cap', 'div'] },
-    { sym: '000660', name: 'SK하이닉스', emoji: '💾', sector: '반도체', vol: 0.02, base: 1286000,
-      hist: '1288000,1234000,1263000,1290000,1374000,1508000,1516000,1391000,1480000,1414000,1420000,1262000,1176000,1115000,1198000,1291000,1241000,1233000,1118000,1100000,1164000,1190000,1100000,1101000,1113000,1014000,1055000,1111000,1249000,1286000',
-      what: '휴대폰과 컴퓨터가 무언가를 기억하려면 메모리 반도체가 꼭 필요해요. 이 회사는 그 메모리 반도체를 만드는 세계에서 손꼽히는 회사예요.',
-      good: ['AI 컴퓨터와 데이터센터가 늘면 고성능 메모리가 더 많이 팔려요.', '메모리 값이 오르는 시기에는 버는 돈이 빠르게 늘어요.'],
-      care: ['메모리 값이 내려가면 버는 돈이 확 줄어요.', '한 가지 제품에 많이 기대고 있어서 주가가 크게 출렁여요.'],
-      terms: ['cap', 'vol'] },
-    { sym: '005380', name: '현대차', emoji: '🚗', sector: '자동차', vol: 0.014, base: 281000,
-      hist: '310000,300500,293000,289000,291500,297000,292000,278500,286500,279000,287500,293000,281000,268000,274000,275000,266500,270500,264000,257000,268000,267500,253000,248500,264500,265000,259500,270500,281000,281000',
-      what: '아반떼·소나타·그랜저 같은 자동차와 아이오닉 전기차를 만들어요. 차에 들어가는 부품을 만드는 회사들과 함께 움직여요.',
-      good: ['전기차·수소차처럼 새 차를 계속 만들고 있어요.', '미국·인도 같은 나라에서도 차를 많이 팔아요.', '로봇과 자율주행(스스로 가는 차)도 연구해요.'],
-      care: ['경기가 어려우면 사람들이 차를 덜 사서 실적이 줄어요.', '달러 값(환율)이 크게 바뀌면 버는 돈이 달라져요.'],
-      terms: ['div', 'price'] },
-    { sym: '035420', name: 'NAVER', emoji: '🔎', sector: '인터넷·플랫폼', vol: 0.016, base: 165300,
-      hist: '179300,175500,172600,174400,181400,178400,175100,170800,175900,171200,172100,183900,188600,184700,192300,195500,180900,173600,171900,168600,171700,169200,160800,150800,152700,156000,160400,164000,164400,165300',
-      what: '네이버 검색, 네이버 쇼핑, 웹툰, 지도, 클라우드를 만들어요. 숙제할 때 검색하는 그 화면이 이 회사 것이에요.',
-      good: ['AI 검색과 웹툰·콘텐츠가 다른 나라에서도 커질 수 있어요.', '광고를 보는 사람이 많을수록 돈을 더 벌어요.'],
-      care: ['다른 인터넷 회사와 광고 경쟁을 해요.', 'AI 서비스를 만들려면 돈이 많이 들어요.'],
-      terms: ['price', 'cap'] },
-    { sym: '035720', name: '카카오', emoji: '💬', sector: '인터넷·플랫폼', vol: 0.019, base: 30950,
-      hist: '30950,30200,29800,29550,29700,29900,29450,29200,29800,28900,29450,32400,32000,31800,31800,32000,31850,31900,32400,31550,32000,31900,30650,29100,29650,30500,30150,31300,31450,30950',
-      what: '카카오톡 메신저, 카카오페이, 카카오T(택시), 카카오웹툰을 만들어요. 우리 가족 단톡방도 여기서 돌아가요.',
-      good: ['톡 안에서 선물하기·결제·광고로 돈을 벌어요.', '사람들이 매일 쓰는 앱이라 이용자가 아주 많아요.'],
-      care: ['서비스가 한 번 멈추면 사람들이 실망해요.', '광고 경기가 나빠지면 매출이 줄어요.'],
-      terms: ['price', 'div'] },
-    { sym: '373220', name: 'LG에너지솔루션', emoji: '🔋', sector: '2차전지', vol: 0.019, base: 324500,
-      hist: '412500,391500,381500,376500,385500,373500,355000,352500,357500,343000,358000,347500,338000,318000,328000,336500,327500,324500,318000,304500,307000,303500,297500,293000,304500,304500,304000,316000,322000,324500',
-      what: '전기차에 들어가는 큰 배터리(2차전지)를 만들어요. 미국과 유럽에도 공장이 있어요.',
-      good: ['전기차가 많아지면 배터리도 많이 필요해요.', '공장을 계속 새로 지어서 만들 수 있는 양이 늘고 있어요.'],
-      care: ['전기차 판매가 잠깐 줄면 함께 타격을 받아요.', '리튬 같은 재료 값이 오르면 이익이 줄어요.'],
-      terms: ['vol', 'cap'] },
-    { sym: '068270', name: '셀트리온', emoji: '💊', sector: '바이오·제약', vol: 0.017, base: 222000,
-      hist: '197000,193500,192600,190000,188900,189900,190600,190200,192900,190500,202000,215000,208500,211000,204500,206500,210500,213500,214000,211000,207500,214500,212500,202500,207000,215000,216500,221000,222000,222000',
-      what: '혈액병이나 자가면역병을 고치는 바이오 의약품(항체 치료제)을 만들어요. 약을 연구하고 만드는 회사예요.',
-      good: ['새 치료제가 미국·유럽에서 허가를 받으면 매출이 크게 늘어요.', '한 번 허가받은 약은 오랫동안 팔려요.'],
-      care: ['약 허가가 늦어지면 주가가 흔들려요.', '연구에는 오랜 시간과 큰돈이 들어요.'],
-      terms: ['price', 'vol'] },
-    { sym: '105560', name: 'KB금융', emoji: '🏦', sector: '은행·금융', vol: 0.011, base: 151000,
-      hist: '160600,157900,153000,148200,147900,153800,157000,154600,153800,152000,154700,158200,152200,152500,152800,153300,152300,158000,161700,156100,156200,154500,153100,145000,149500,148600,145500,145500,145900,151000',
-      what: '국민은행, KB카드, 보험, 증권 같은 금융 회사를 모아 둔 회사예요. 은행에 맡긴 돈으로 이자를 주고받는 일을 해요.',
-      good: ['금리가 높으면 이자로 버는 돈이 늘어요.', '이익의 일부를 주주에게 배당으로 나눠 주는 편이에요.'],
-      care: ['금리가 내려가면 이자 이익이 줄어요.', '대출받은 사람이 돈을 못 갚으면 손실이 생겨요.'],
-      terms: ['div', 'price'] }
-  ];
-  var STOCK_CONCEPTS = {
-    price: { emoji: '🏷️', name: '주가', plain: '회사 주식 한 장의 가격이에요. 사고 싶은 사람이 많으면 올라가고, 팔고 싶은 사람이 많으면 내려가요.' },
-    cap: { emoji: '🏢', name: '시가총액', plain: '주가 × 주식 수. 회사 전체를 산다면 얼마인지 보여 주는 값이라 \'회사 크기\'라고 생각하면 쉬워요.' },
-    div: { emoji: '🍬', name: '배당', plain: '회사가 번 돈의 일부를 주주에게 나눠 주는 거예요. 간식을 나눠 먹는 것과 비슷해요.' },
-    spread: { emoji: '🧺', name: '분산투자', plain: '한 회사에만 몰아서 사지 않고 여러 회사에 나눠 담는 거예요. 하나가 내려도 다른 하나가 올라 줄 수 있어요.' },
-    stop: { emoji: '✂️', name: '손절', plain: '더 잃기 전에 \'여기까지\' 하고 파는 거예요. -5%처럼 미리 정해 두면 마음이 흔들리지 않아요.' },
-    avgdown: { emoji: '🧱', name: '물타기', plain: '내린 주식을 더 사서 평균 가격을 낮추는 거예요. 평단은 낮아지지만 잃는 돈도 같이 커져요.' },
-    avg: { emoji: '🧮', name: '평단가', plain: '내가 산 주식들의 평균 가격이에요. 지금 주가가 평단보다 높으면 이익, 낮으면 손실이에요.' },
-    vol: { emoji: '🌊', name: '변동성', plain: '주가가 하루하루 얼마나 크게 흔들리는지를 말해요. 변동성이 큰 회사는 크게 벌 수도, 크게 잃을 수도 있어요.' }
-  };
-  var STOCK_CONCEPT_KEYS = ['price', 'cap', 'div', 'spread', 'stop', 'avgdown', 'avg', 'vol'];
-  var stockQty = 1;            /* 종목 창에서 고른 수량 (이 기기에만) */
-  var stockQuery = '';         /* 종목 검색어 */
+  /* ===================== 📈 주식 연습 — 코아 코스피 터미널 임베드 (v1.7.36) =====================
+     · 코아월드가 만든 코스피 가상 모의투자(https://yun840527-tech.github.io/coa-world/kospi/)를
+       우리 앱의 '주식' 탭 안에 iframe 으로 그대로 띄워요. 화면·기능은 코아월드 쪽에서 계속 고쳐요.
+     · iframe 은 #stockRoom 안에 한 번만 띄우고, 다른 탭에 갔다 와도 다시 불러오지 않아요
+       (화면(#screen)만 숨겼다 보여 주는 방식이라 코아 터미널의 스크롤·탭 상태가 그대로 남아요).
+     · 주소에는 ?member=내아이디&embed=1 을 붙여 넘겨요. 코아월드가 아직 무시해도 그대로 동작하고,
+       나중에 코아월드가 member 를 읽으면 폰마다 내 계정으로 바로 열려요.
+     · 진짜 돈은 오가지 않아요. 코아 터미널의 기록은 그 브라우저에만(localStorage) 남아요. */
+  var STOCK_EMBED_BASE = 'https://yun840527-tech.github.io/coa-world/kospi/';
+  var stockEmbed = { started: false, done: false, timer: 0 };
 
-  function stockBySym(sym) {
-    for (var i = 0; i < STOCK_INFO.length; i++) if (STOCK_INFO[i].sym === sym) return STOCK_INFO[i];
-    return null;
+  function stockEmbedUrl(extra) {
+    return STOCK_EMBED_BASE + '?member=' + encodeURIComponent(meId()) + '&embed=1&tab=market' + (extra || '');
   }
-  function stockHist(s) {
-    if (!s._hist) {
-      s._hist = String(s.hist || '').split(',').map(function (v) { return Number(v) || 0; })
-        .filter(function (v) { return v > 0; });
+  function stockPaintBar() {
+    var sub = document.getElementById('srSub');
+    /* 코아 터미널은 아직 ?member= 를 읽지 않아서 계정이 '아빠'로 시작해요.
+       그래서 '내 계정'이라고 단정하지 않고, 이 폰 주인 + 계정 고르는 곳을 알려 줍니다. */
+    if (sub) sub.textContent = nickOf(meId()) + ' 폰 · 위 👤에서 내 계정 고르기';
+  }
+  /* iframe 위에 덮는 안내판 — 로딩 / 오프라인 / 너무 늦을 때 */
+  function stockCover(mode) {
+    var cover = document.getElementById('srCover');
+    var t = document.getElementById('srCoverT');
+    var s = document.getElementById('srCoverS');
+    var retry = document.getElementById('srRetry');
+    var spin = document.getElementById('srSpin');
+    var ico = document.getElementById('srCoverIco');
+    if (!cover || !t || !s) return;
+    if (mode === 'none') { cover.hidden = true; return; }
+    cover.hidden = false;
+    if (retry) retry.hidden = (mode !== 'slow');
+    if (spin) spin.hidden = (mode !== 'load');
+    if (ico) { ico.hidden = (mode === 'load'); ico.textContent = (mode === 'off') ? '📡' : '⏳'; }
+    if (mode === 'off') {
+      t.textContent = '지금은 인터넷이 없어요';
+      s.textContent = '연결되면 주식 연습 화면을 다시 불러올게요';
+    } else if (mode === 'slow') {
+      t.textContent = '화면이 아직 안 열렸어요';
+      s.textContent = '인터넷을 확인하고 다시 불러와 주세요';
+    } else {
+      t.textContent = '주식 연습 화면을 불러오는 중…';
+      s.textContent = '가족 계정은 코아 터미널 위 👤에서 골라요';
     }
-    return s._hist;
   }
-  /* 같은 날에는 누가 보든 같은 값이 나오도록, 종목·날짜로 만든 '연습 시세'예요. */
-  function stockNoise(key) {
-    var h = 2166136261, t = String(key);
-    for (var i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); }
-    h = Math.imul(h ^ (h >>> 15), 2246822507);
-    h = Math.imul(h ^ (h >>> 13), 3266489909);
-    h = (h ^ (h >>> 16)) >>> 0;
-    return h / 4294967295;
+  function stockFrameLoaded() {
+    stockEmbed.done = true;
+    if (stockEmbed.timer) { clearTimeout(stockEmbed.timer); stockEmbed.timer = 0; }
+    /* 끊긴 상태에서 브라우저 오류 화면이 뜨면 안내판을 그대로 다시 보여 줘요 */
+    if (navigator.onLine === false) { stockCover('off'); return; }
+    stockCover('none');
   }
-  function stockTick(p) {
-    var t = p < 2000 ? 1 : p < 5000 ? 5 : p < 20000 ? 10 : p < 50000 ? 50 : p < 200000 ? 100 : p < 500000 ? 500 : 1000;
-    return Math.max(t, Math.round(p / t) * t);
+  function stockLoad(force) {
+    var fr = document.getElementById('stkFrame');
+    if (!fr) return;
+    if (stockEmbed.timer) { clearTimeout(stockEmbed.timer); stockEmbed.timer = 0; }
+    if (navigator.onLine === false) { stockCover('off'); return; }
+    stockCover('load');
+    stockEmbed.started = true;
+    stockEmbed.done = false;
+    fr.onload = stockFrameLoaded;
+    fr.src = stockEmbedUrl(force ? '&r=' + Date.now() : '');
+    stockEmbed.timer = setTimeout(function () {
+      stockEmbed.timer = 0;
+      if (!stockEmbed.done) stockCover('slow');
+    }, 12000);
   }
-  function stockRet(s, d) {
-    var n1 = stockNoise(s.sym + '|' + d);
-    var n2 = stockNoise(s.sym + '|big|' + d);
-    var r = (n1 - 0.5) * 2 * s.vol;
-    if (n2 > 0.93) r += (n1 - 0.5) * 2 * s.vol * 2.2;   /* 가끔 크게 움직이는 날 */
-    return r + 0.0004;                                  /* 아주 조금씩 오르는 경향 */
+  function stockShow() {
+    var room = document.getElementById('stockRoom');
+    var screen = document.getElementById('screen');
+    if (!room) return;
+    room.hidden = false;
+    if (screen) screen.hidden = true;
+    stockPaintBar();
+    if (!stockEmbed.started) stockLoad(false);
+    else if (!stockEmbed.done && navigator.onLine !== false) stockCover('load');
   }
-  function stockPrice(s, day) {
-    if (!s) return 0;
-    day = Math.max(0, Math.min(STOCK_MAX_DAY, Math.floor(Number(day) || 0)));
-    var p = s.base;
-    for (var d = 1; d <= day; d++) p = p * (1 + stockRet(s, d));
-    return stockTick(p);
+  function stockHide() {
+    var room = document.getElementById('stockRoom');
+    var screen = document.getElementById('screen');
+    if (room) room.hidden = true;
+    if (screen) screen.hidden = false;
   }
-  /* 연습 1일차에는 바로 전 실제 종가(기준 데이터의 끝에서 두 번째)와 비교해요. */
-  function stockPrev(s) {
-    if (stockDayNow() <= 0) {
-      var h = stockHist(s);
-      return h.length > 1 ? h[h.length - 2] : s.base;
-    }
-    return stockPrice(s, stockDayNow() - 1);
-  }
-  function stockDayNow() {
-    return Math.max(0, Math.min(STOCK_MAX_DAY, Number(state.stockDay) || 0));
-  }
-  /* 연습 날짜 — 2026-12-01(화)부터 주말을 빼고 하루씩 */
-  function stockDateOf(day) {
-    var d = parseISO(STOCK_BASE_DATE), left = Math.max(0, Number(day) || 0);
-    while (left > 0) {
-      d = addDays(d, 1);
-      if (d.getDay() !== 0 && d.getDay() !== 6) left--;
-    }
-    return d;
-  }
-  function stockDayLabel(day) {
-    var d = stockDateOf(day);
-    return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + WD[d.getDay()] + ')';
-  }
-  function stockPctText(v) {
-    var n = Number(v) || 0;
-    if (Math.abs(n) < 0.05) return '0.0%';          /* 아주 작은 움직임은 0.0% 로 (부호가 겹치지 않게) */
-    return (n > 0 ? '+' : '') + n.toFixed(1) + '%';
-  }
-  function stockDir(v) { return v > 0.05 ? 'stk-up' : (v < -0.05 ? 'stk-down' : 'stk-flat'); }
-  function stockArrow(v) { return v > 0.05 ? '▲ ' : (v < -0.05 ? '▼ ' : ''); }
-
-  /* ---------- 사람별 계좌 (내 것만 사고팔 수 있어요) ---------- */
-  function stockNormalize(a) {
-    if (!a || typeof a !== 'object' || Array.isArray(a)) return null;
-    var o = {
-      at: Number(a.at || a.updatedAt) || 0,
-      cash: Math.max(0, Number(a.cash) || 0),
-      start: Number(a.start) > 0 ? Number(a.start) : STOCK_SEED,
-      hold: {},
-      trades: []
-    };
-    var hold = a.hold && typeof a.hold === 'object' ? a.hold : {};
-    Object.keys(hold).forEach(function (sym) {
-      var h = hold[sym];
-      if (!h || !stockBySym(sym)) return;
-      var q = Math.floor(Number(h.q) || 0), avg = Math.round(Number(h.avg) || 0);
-      if (q > 0 && avg > 0) o.hold[sym] = { q: Math.min(99999, q), avg: avg };
+  /* 인터넷이 돌아오거나 끊기면 안내판을 바로 바꿔요 */
+  function stockBindNet() {
+    window.addEventListener('offline', function () {
+      if ((state.settings.tab || 'home') === 'stock') stockCover('off');
     });
-    (Array.isArray(a.trades) ? a.trades : []).slice(-30).forEach(function (t) {
-      if (!t || !stockBySym(t.sym)) return;
-      o.trades.push({
-        id: String(t.id || '').slice(0, 24), sym: String(t.sym),
-        side: t.side === 'sell' ? 'sell' : 'buy',
-        q: Math.max(1, Math.floor(Number(t.q) || 1)),
-        px: Math.max(1, Math.round(Number(t.px) || 1)),
-        at: Number(t.at) || 0
-      });
+    window.addEventListener('online', function () {
+      if ((state.settings.tab || 'home') !== 'stock') return;
+      if (!stockEmbed.done) stockLoad(true);
     });
-    return o;
-  }
-  function stockAcct(mid) {
-    var a = (state.stockAccts || {})[mid || meId()];
-    return a && typeof a === 'object' ? a : null;
-  }
-  function stockMine() { return stockAcct(meId()); }
-  function stockEnsure() {
-    var mid = meId();
-    var a = stockAcct(mid);
-    if (a) return a;
-    a = { cash: STOCK_SEED, start: STOCK_SEED, hold: {}, trades: [], at: Date.now() };
-    state.stockAccts = state.stockAccts || {};
-    state.stockAccts[mid] = a;
-    return a;
-  }
-  function stockMerge(map) {
-    if (!map || typeof map !== 'object') return;
-    state.stockAccts = state.stockAccts || {};
-    Object.keys(map).forEach(function (mid) {
-      if (!isMemberId(mid)) return;
-      var a = stockNormalize(map[mid]);
-      if (!a || !a.at) return;
-      var cur = state.stockAccts[mid];
-      if (cur && (Number(cur.at) || 0) >= a.at) return;
-      state.stockAccts[mid] = a;
-    });
-  }
-  function stockForHub(a) {
-    var o = stockNormalize(a);
-    if (!o) return null;
-    o.trades = o.trades.slice(-12);      /* 서버에는 최근 것만 (가볍게) */
-    return o;
-  }
-  function stockEval(a, day) {
-    if (!a) return { cash: STOCK_SEED, value: 0, total: STOCK_SEED, pl: 0, ret: 0 };
-    var value = 0;
-    Object.keys(a.hold || {}).forEach(function (sym) {
-      var h = a.hold[sym], s = stockBySym(sym);
-      if (!s || !h || !h.q) return;
-      value += h.q * stockPrice(s, typeof day === 'number' ? day : stockDayNow());
-    });
-    var cash = Number(a.cash) || 0;
-    var start = Number(a.start) > 0 ? Number(a.start) : STOCK_SEED;
-    var total = cash + value;
-    return { cash: cash, value: value, total: total, pl: total - start, ret: (total / start - 1) * 100 };
-  }
-  function stockBoard() {
-    var day = stockDayNow();
-    var rows = MEMBERS.map(function (m) {
-      var a = stockAcct(m.id), ev = stockEval(a, day);
-      return { id: m.id, name: m.name, nick: nickOf(m.id), emoji: m.emoji, started: !!a,
-        total: ev.total, ret: ev.ret, pl: ev.pl };
-    });
-    rows.sort(function (x, y) {
-      if (Math.abs(y.total - x.total) >= 1) return y.total - x.total;
-      if (x.started !== y.started) return x.started ? -1 : 1;
-      return MEMBERS.map(function (m) { return m.id; }).indexOf(x.id) - MEMBERS.map(function (m) { return m.id; }).indexOf(y.id);
-    });
-    return rows;
-  }
-  function stockGuardOwn(mid) {
-    if (!mid || mid === meId()) return true;
-    toast(nickOf(mid) + ' 계좌는 ' + nickOf(mid) + '만 바꿀 수 있어요 🔒');
-    return false;
-  }
-  function stockBuy(sym, qty) {
-    var s = stockBySym(sym);
-    if (!s) return false;
-    var a = stockEnsure();
-    var price = stockPrice(s, stockDayNow());
-    qty = Math.floor(Number(qty) || 0);
-    var maxQ = Math.floor((Number(a.cash) || 0) / price);
-    if (qty < 1) { toast('수량을 1주 이상 골라 주세요'); return false; }
-    if (maxQ < 1) { toast('현금이 모자라요 · ' + s.name + ' 1주에 ' + won(price)); return false; }
-    if (qty > maxQ) { qty = maxQ; toast('현금에 맞춰 ' + qty + '주만 살게요'); }
-    var now = Date.now();
-    a.cash = (Number(a.cash) || 0) - price * qty;
-    var h = a.hold[sym] || { q: 0, avg: 0 };
-    h.avg = Math.round((h.avg * h.q + price * qty) / (h.q + qty));
-    h.q += qty;
-    a.hold[sym] = h;
-    a.trades = (a.trades || []).concat([{ id: uid(), sym: sym, side: 'buy', q: qty, px: price, at: now }]).slice(-30);
-    a.at = now;
-    stockQty = 1;
-    save();
-    render();
-    toast('🛒 ' + s.name + ' ' + qty + '주 매수 · ' + won(price * qty));
-    return true;
-  }
-  function stockSell(sym, qty) {
-    var s = stockBySym(sym);
-    if (!s) return false;
-    var a = stockAcct(meId());
-    var h = a && a.hold ? a.hold[sym] : null;
-    if (!h || !h.q) { toast('아직 ' + s.name + ' 주식이 없어요'); return false; }
-    var price = stockPrice(s, stockDayNow());
-    qty = Math.floor(Number(qty) || 0);
-    if (qty < 1) { toast('수량을 1주 이상 골라 주세요'); return false; }
-    if (qty > h.q) { qty = h.q; toast('가진 ' + qty + '주만 팔 수 있어요'); }
-    var now = Date.now();
-    var gain = Math.round((price - h.avg) * qty);
-    a.cash = (Number(a.cash) || 0) + price * qty;
-    h.q -= qty;
-    if (h.q <= 0) delete a.hold[sym];
-    a.trades = (a.trades || []).concat([{ id: uid(), sym: sym, side: 'sell', q: qty, px: price, at: now }]).slice(-30);
-    a.at = now;
-    stockQty = 1;
-    save();
-    render();
-    toast('💰 ' + s.name + ' ' + qty + '주 매도 · ' + (gain >= 0 ? '+' : '') + won(gain) + ' 손익');
-    return true;
-  }
-
-  /* ---------- 작은 시세 그래프 ---------- */
-  function stockSeries(s, n) {
-    var day = stockDayNow();
-    var simN = Math.min(day, n);
-    var out = stockHist(s).slice(-(n - simN));
-    for (var dd = day - simN + 1; dd <= day; dd++) out.push(stockPrice(s, dd));
-    return out;
-  }
-  function stockSpark(s, w, h) {
-    var pts = stockSeries(s, w > 60 ? 40 : 16);
-    if (pts.length < 2) return '';
-    var min = Math.min.apply(null, pts), max = Math.max.apply(null, pts);
-    var span = Math.max(1, max - min);
-    var line = pts.map(function (v, i) {
-      var x = (i / (pts.length - 1)) * (w - 2) + 1;
-      var y = h - 2 - ((v - min) / span) * (h - 4);
-      return x.toFixed(1) + ',' + y.toFixed(1);
-    }).join(' ');
-    var up = pts[pts.length - 1] >= pts[0];
-    return '<svg class="stk-spark ' + (up ? 'stk-up' : 'stk-down') + '" viewBox="0 0 ' + w + ' ' + h
-      + '" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + line + '" fill="none" stroke="currentColor"'
-      + ' stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>';
-  }
-
-  /* ---------- 화면 ---------- */
-  function stockRows(q) {
-    var day = stockDayNow();
-    var key = String(q || '').trim().toLowerCase();
-    var list = STOCK_INFO.filter(function (s) {
-      if (!key) return true;
-      return s.name.toLowerCase().indexOf(key) >= 0 || s.sector.toLowerCase().indexOf(key) >= 0 || s.sym.indexOf(key) >= 0;
-    });
-    if (!list.length) {
-      return '<div class="stk-none">🔎 ' + esc(q) + ' 로 찾은 회사가 없어요.<br><small>삼성 · 하이닉스 · 자동차 · 은행 처럼 찾아보세요.</small></div>';
-    }
-    return list.map(function (s) {
-      var px = stockPrice(s, day), prev = stockPrev(s);
-      var pct = prev ? (px / prev - 1) * 100 : 0;
-      return '<button class="stk-row" type="button" data-act="stock:open" data-sym="' + s.sym + '">'
-        + '<span class="sk-em" aria-hidden="true">' + s.emoji + '</span>'
-        + '<span class="sk-name"><b>' + esc(s.name) + '</b><small>' + esc(s.sector) + '</small></span>'
-        + '<span class="sk-spark" aria-hidden="true">' + stockSpark(s, 44, 24) + '</span>'
-        + '<span class="sk-px"><b>' + Number(px).toLocaleString('ko-KR') + '</b><i class="' + stockDir(pct) + '">' + stockPctText(pct) + '</i></span>'
-        + '</button>';
-    }).join('');
-  }
-  function stockListPaint() {
-    var box = document.getElementById('stkList');
-    if (!box) return;
-    box.innerHTML = stockRows(stockQuery);
   }
   function viewStock() {
-    var day = stockDayNow();
-    var me = meId();
-    var a = stockAcct(me);
-    var ev = stockEval(a, day);
-    var board = stockBoard();
-    var myRank = 0;
-    board.forEach(function (r, i) { if (r.id === me) myRank = i + 1; });
-
-    var hero = '<section class="card stock-hero">'
-      + '<div class="sec-head" style="margin:0 0 6px"><h2><span class="em">📈</span>주식 연습</h2><span class="side">가상 돈</span></div>'
-      + '<p class="mini-note" style="margin-top:0">가족 모두 <b>1,000만 원</b> 가상 돈으로 시작해요. 진짜 돈은 오가지 않아요.</p>'
-      + '<div class="stk-day">'
-      + '<div class="stk-day-t"><b>연습 ' + (day + 1) + '일차</b><small>' + stockDayLabel(day) + ' · 가상 날짜</small></div>'
-      + '<button class="stk-next" type="button" data-act="stock:day">▶ 다음 날</button>'
-      + '</div>'
-      + '<div class="stk-asset">'
-      + '<div class="stk-total"><small>내 총자산</small><b>' + won(ev.total) + '</b>'
-      + '<span class="stk-pct ' + stockDir(ev.ret) + '">' + stockArrow(ev.ret) + stockPctText(ev.ret) + ' · ' + (myRank ? myRank + '위' : '—') + '</span></div>'
-      + '<div class="stk-cash"><small>현금</small><b>' + won(ev.cash) + '</b></div>'
-      + '</div>'
-      + '<div class="stk-hero-foot">'
-      + '<span>' + (a ? '평가손익 <b class="' + stockDir(ev.pl) + '">' + (ev.pl > 0 ? '+' : '') + won(ev.pl) + '</b>' : '아직 시작 전이에요 · 아래에서 마음에 드는 회사를 골라 1주부터 사 보세요') + '</span>'
-      + '<button class="stk-reset" type="button" data-act="stock:reset">🔄 처음부터</button>'
-      + '</div>'
-      + '</section>';
-
-    var rankRows = board.map(function (r, i) {
-      var medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : (i + 1) + '위';
-      return '<div class="stk-rk' + (r.id === me ? ' me' : '') + '">'
-        + '<span class="rk-no">' + medal + '</span>'
-        + '<span class="rk-face" aria-hidden="true">' + r.emoji + '</span>'
-        + '<span class="rk-who"><b>' + esc(r.nick) + '</b><small>' + (r.started ? (r.id === me ? '내 계좌 · 참가 중' : '참가 중') : (r.id === me ? '내 계좌 · 아직 시작 전' : '아직 시작 전')) + '</small></span>'
-        + '<span class="rk-val"><b>' + won(r.total) + '</b><i class="' + stockDir(r.ret) + '">' + stockPctText(r.ret) + '</i></span>'
-        + '</div>';
-    }).join('');
-    var rank = '<section class="card">'
-      + '<div class="sec-head" style="margin:0 0 8px"><h2><span class="em">🏆</span>가족 랭킹</h2><span class="side">총자산 순</span></div>'
-      + rankRows
-      + '<p class="mini-note">엄마·아빠·솜이·쭈니 계좌는 각자 폰에서만 바꿀 수 있어요. 여기서는 같이 보기만 해요.</p>'
-      + '</section>';
-
-    var holdRows = '';
-    Object.keys((a && a.hold) || {}).forEach(function (sym) {
-      var h = a.hold[sym], s = stockBySym(sym);
-      if (!s || !h || !h.q) return;
-      var px = stockPrice(s, day);
-      var pct = (px / h.avg - 1) * 100;
-      holdRows += '<button class="stk-hold" type="button" data-act="stock:open" data-sym="' + sym + '">'
-        + '<span class="sk-em" aria-hidden="true">' + s.emoji + '</span>'
-        + '<span class="sk-name"><b>' + esc(s.name) + '</b><small>' + h.q + '주 · 평단 ' + won(h.avg) + '</small></span>'
-        + '<span class="sk-px"><b>' + won(px) + '</b><i class="' + stockDir(pct) + '">' + stockPctText(pct) + '</i></span>'
-        + '</button>';
-    });
-    var holdN = holdRows ? Object.keys(a.hold).length : 0;
-    var hold = '<section class="card">'
-      + '<div class="sec-head" style="margin:0 0 8px"><h2><span class="em">🪙</span>내 보유 종목</h2><span class="side">' + holdN + '개</span></div>'
-      + (holdRows || emptyBox('🪙', '아직 산 주식이 없어요', '아래 종목에서 회사를 골라 <b>1주부터</b> 사 볼 수 있어요.'))
-      + '</section>';
-
-    var list = '<section class="card">'
-      + '<div class="sec-head" style="margin:0 0 8px"><h2><span class="em">🔎</span>종목 찾기</h2><span class="side">' + STOCK_INFO.length + '개 회사</span></div>'
-      + '<div class="stk-search"><span aria-hidden="true">🔎</span>'
-      + '<input id="stkSearch" class="input" type="search" placeholder="회사 이름으로 찾기 (삼성, 자동차, 은행…)" maxlength="20" data-change="stock:search" value="' + esc(stockQuery) + '" autocomplete="off"></div>'
-      + '<div class="stk-list" id="stkList">' + stockRows(stockQuery) + '</div>'
-      + '<p class="mini-note">가격은 <b>2026-12-01 종가</b>에서 시작한 연습 시세예요. 실제 시세가 아니에요.</p>'
-      + '</section>';
-
-    var terms = STOCK_CONCEPT_KEYS.map(function (k) {
-      var c = STOCK_CONCEPTS[k];
-      if (!c) return '';
-      return '<div class="stk-term"><b>' + c.emoji + ' ' + esc(c.name) + '</b><span>' + esc(c.plain) + '</span></div>';
-    }).join('');
-    var learn = '<section class="card">'
-      + '<div class="sec-head" style="margin:0 0 8px"><h2><span class="em">📚</span>쉬운 주식 용어</h2><span class="side">읽어 두면 좋아요</span></div>'
-      + '<div class="stk-terms">' + terms + '</div>'
-      + '</section>';
-
-    var trades = ((a && a.trades) || []).slice(-8).reverse();
-    var log = '<section class="card">'
-      + '<div class="sec-head" style="margin:0 0 8px"><h2><span class="em">🧾</span>내 매매 기록</h2><span class="side">' + ((a && a.trades) ? a.trades.length : 0) + '건</span></div>'
-      + (trades.length ? trades.map(function (t) {
-        var s = stockBySym(t.sym);
-        return '<div class="stk-log"><span class="lg-side ' + (t.side === 'sell' ? 'sell' : 'buy') + '">' + (t.side === 'sell' ? '매도' : '매수') + '</span>'
-          + '<span class="lg-name">' + (s ? s.emoji + ' ' + esc(s.name) : esc(t.sym)) + '</span>'
-          + '<span class="lg-q">' + t.q + '주 · ' + won(t.px) + '</span>'
-          + '<span class="lg-time">' + (t.at ? timeAgo(t.at) : '') + '</span></div>';
-      }).join('') : '<p class="mini-note" style="margin-top:0">매수·매도하면 여기에 하나씩 쌓여요.</p>')
-      + '</section>';
-
-    return '<div class="view stock-view">' + hero + rank + list + hold + learn + log + '</div>';
-  }
-
-  function stockDetailHtml(s) {
-    var day = stockDayNow();
-    var px = stockPrice(s, day), prev = stockPrev(s);
-    var diff = px - prev, pct = prev ? (diff / prev) * 100 : 0;
-    var a = stockAcct(meId());
-    var h = a && a.hold ? a.hold[s.sym] : null;
-    var q = Math.max(1, Math.floor(Number(stockQty) || 1));
-    var cash = a ? Number(a.cash) || 0 : STOCK_SEED;
-    var maxBuy = Math.max(0, Math.min(999, Math.floor(cash / px)));
-    var held = h ? h.q : 0;
-    var holdTxt = h && h.q
-      ? '<div class="stk-hold-box"><b>내 보유 ' + h.q + '주</b> · 평단 ' + won(h.avg)
-        + ' · 지금 팔면 <b class="' + stockDir((px / h.avg - 1) * 100) + '">' + ((px - h.avg) * h.q > 0 ? '+' : '') + won(Math.round((px - h.avg) * h.q)) + ' (' + stockPctText((px / h.avg - 1) * 100) + ')</b></div>'
-      : '<div class="stk-hold-box empty-box2">아직 안 샀어요 · 1주부터 살 수 있어요</div>';
-
-    var order = '<div class="stk-order">'
-      + '<div class="so-qty"><span>수량</span>'
-      + '<button type="button" data-act="stock:qty" data-sym="' + s.sym + '" data-d="-1" aria-label="한 주 줄이기">−</button>'
-      + '<b id="stkQtyVal">' + q + '</b>'
-      + '<button type="button" data-act="stock:qty" data-sym="' + s.sym + '" data-d="1" aria-label="한 주 늘리기">＋</button>'
-      + '<button type="button" class="so-max" data-act="stock:qty" data-sym="' + s.sym + '" data-d="max">최대 ' + maxBuy + '주</button>'
-      + '</div>'
-      + '<div class="so-sum"><span>살 때 <b>' + won(px * q) + '</b></span>'
-      + '<span>팔 때 <b class="' + stockDir(px - (h ? h.avg : px)) + '">' + (h ? ((px - h.avg) * Math.min(q, held) > 0 ? '+' : '') + won(Math.round((px - h.avg) * Math.min(q, held))) : '—') + '</b></span></div>'
-      + '<div class="so-btns">'
-      + '<button class="btn primary" type="button" data-act="stock:buy" data-sym="' + s.sym + '"' + (maxBuy < 1 ? ' disabled' : '') + '>매수</button>'
-      + '<button class="btn ghost" type="button" data-act="stock:sell" data-sym="' + s.sym + '"' + (held < 1 ? ' disabled' : '') + '>매도</button>'
-      + '</div>'
-      + '<p class="mini-note" style="margin:6px 0 0">' + (maxBuy < 1 ? '현금이 모자라 1주도 살 수 없어요.' : '살 수 있는 만큼 ' + maxBuy + '주 · 가진 주식 ' + held + '주') + ' · 가상 돈이라 실제 결제는 없어요.</p>'
-      + '</div>';
-
-    var goodList = (s.good || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
-    var careList = (s.care || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
-    var termCards = (s.terms || []).map(function (k) {
-      var c = STOCK_CONCEPTS[k];
-      if (!c) return '';
-      return '<div class="stk-term"><b>' + c.emoji + ' ' + esc(c.name) + '</b><span>' + esc(c.plain) + '</span></div>';
-    }).join('');
-
-    return '<div class="stk-d-top">'
-      + '<div class="stk-d-price"><b>' + won(px) + '</b>'
-      + '<span class="stk-pct ' + stockDir(pct) + '">' + stockArrow(pct) + Number(Math.abs(diff)).toLocaleString('ko-KR') + '원 (' + stockPctText(pct) + ')</span></div>'
-      + '<small class="stk-d-note">' + stockDayLabel(day) + ' 연습 시세 · 연습 ' + (day + 1) + '일차</small>'
-      + '<div class="stk-d-chart">' + stockSpark(s, 180, 54) + '</div>'
-      + '</div>'
-      + holdTxt
-      + order
-      + '<div class="stk-sec"><b>🏢 이 회사가 뭐 하는 곳이지?</b><p>' + esc(s.what) + '</p></div>'
-      + '<div class="stk-sec good"><b>🌱 앞으로 기대되는 점</b><ul>' + goodList + '</ul></div>'
-      + '<div class="stk-sec care"><b>⚠️ 이것만은 조심</b><ul>' + careList + '</ul></div>'
-      + '<div class="stk-sec"><b>📚 같이 알아두면 좋은 개념</b><div class="stk-terms">' + termCards + '</div></div>';
-  }
-  function stockRepaintDetail() {
-    var box = document.getElementById('stkDetail');
-    if (!box) return;
-    var s = stockBySym(box.getAttribute('data-sym'));
-    if (s) box.innerHTML = stockDetailHtml(s);
-  }
-  function openStockDetail(sym) {
-    var s = stockBySym(sym);
-    if (!s) return;
-    openModal('<h3>' + s.emoji + ' ' + esc(s.name) + ' <span class="stk-code">' + s.sym + '</span>'
-      + '<button class="stk-x" type="button" data-act="modal:close" aria-label="닫기">✕</button></h3>'
-      + '<p class="m-sub">' + esc(s.sector) + ' · 가상 돈으로 연습하는 종목이에요.</p>'
-      + '<div class="stk-detail" id="stkDetail" data-sym="' + s.sym + '">' + stockDetailHtml(s) + '</div>'
-      + '<div class="modal-actions"><button class="btn ghost" type="button" data-act="modal:close">닫기</button></div>');
+    /* v1.7.36 — '주식' 탭의 화면은 #stockRoom(iframe)이 차지해요.
+       render() 가 이 자리를 비우고 stockShow() 로 room 을 켜요. */
+    return '';
   }
 
   /* ===================== 렌더 ===================== */
@@ -9695,6 +9179,8 @@ body.game-on{overflow:hidden}
       }
     }
     screen.classList.toggle('chat-mode', tab === 'chat');
+    /* 📈 주식 탭 — #screen 대신 코아 코스피 iframe(#stockRoom)을 보여 줘요 (iframe 은 새로 만들지 않아요) */
+    if (tab === 'stock') stockShow(); else stockHide();
     applyFolds(screen);
     fitGreet();
     currentTab = tab;
@@ -12480,52 +11966,12 @@ body.game-on{overflow:hidden}
       chatConnect();
       toast('가족톡 연결을 다시 확인해요 💬');
     },
-    /* ===== 📈 주식 연습 (v1.7.35) — 내 계좌만 사고팔고 초기화해요 ===== */
-    'stock:day': function () {
-      state.stockDay = Math.min(STOCK_MAX_DAY, stockDayNow() + 1);
-      state.stockDayAt = Date.now();
-      save();
-      render();
-      toast('📈 연습 ' + (state.stockDay + 1) + '일차 · ' + stockDayLabel(state.stockDay) + ' 시세로 넘어갔어요');
+    /* ===== 📈 주식 연습 (v1.7.36) — 코아월드 코스피 터미널을 iframe 으로 띄워요 ===== */
+    'stock:reload': function () {
+      stockLoad(true);
     },
-    'stock:open': function (el) {
-      stockQty = 1;
-      openStockDetail(el.getAttribute('data-sym'));
-    },
-    'stock:qty': function (el) {
-      if (!stockGuardOwn(el.getAttribute('data-mid'))) return;
-      var box = document.getElementById('stkDetail');
-      var s = stockBySym(el.getAttribute('data-sym') || (box && box.getAttribute('data-sym')));
-      if (!s) return;
-      var px = stockPrice(s, stockDayNow());
-      var a = stockAcct(meId());
-      var maxBuy = Math.max(1, Math.floor((a ? Number(a.cash) || 0 : STOCK_SEED) / px));
-      var d = el.getAttribute('data-d');
-      if (d === 'max') stockQty = Math.min(999, maxBuy);
-      else stockQty = Math.max(1, Math.min(999, (Number(stockQty) || 1) + Number(d || 0)));
-      stockRepaintDetail();
-    },
-    'stock:buy': function (el) {
-      if (!stockGuardOwn(el.getAttribute('data-mid'))) return;
-      var sym = el.getAttribute('data-sym') || ((document.getElementById('stkDetail') || {}).getAttribute ? document.getElementById('stkDetail').getAttribute('data-sym') : '');
-      if (stockBuy(sym, stockQty)) stockRepaintDetail();
-    },
-    'stock:sell': function (el) {
-      if (!stockGuardOwn(el.getAttribute('data-mid'))) return;
-      var sym2 = el.getAttribute('data-sym') || ((document.getElementById('stkDetail') || {}).getAttribute ? document.getElementById('stkDetail').getAttribute('data-sym') : '');
-      if (stockSell(sym2, stockQty)) stockRepaintDetail();
-    },
-    'stock:reset': function (el) {
-      if (!stockGuardOwn(el.getAttribute('data-mid'))) return;
-      askConfirm('내 주식 계좌를 처음으로 되돌릴까요?', '1,000만 원으로 돌아가고 내 보유·매매 기록이 지워져요. 가족 계좌는 그대로예요.', '초기화', function () {
-        var mid = meId();
-        state.stockAccts = state.stockAccts || {};
-        state.stockAccts[mid] = { cash: STOCK_SEED, start: STOCK_SEED, hold: {}, trades: [], at: Date.now() };
-        save();
-        closeModal();
-        render();
-        toast('내 계좌를 1,000만 원으로 되돌렸어요 🔄');
-      });
+    'stock:newtab': function () {
+      openExternal(stockEmbedUrl());
     },
     'mart:tab': function (el) {
       state.settings.martTab = el.getAttribute('data-v');
@@ -13763,7 +13209,6 @@ body.game-on{overflow:hidden}
     if (!t || !t.getAttribute) return;
     var ch = t.getAttribute('data-change');
     if (ch === 'theme:bg' || ch === 'theme:accent') themeColorPick(t, ch, false);
-    if (ch === 'stock:search') { stockQuery = String(t.value || ''); stockListPaint(); }
   });
   /* 이미 골라 둔 이모지를 다시 눌러도 제목에 반영돼요 (라디오는 같은 값을 다시 골라도 change 가 안 옴) */
   document.addEventListener('click', function (e) {
@@ -13847,6 +13292,7 @@ body.game-on{overflow:hidden}
     if (!isAdmin() && deviceLock) personal.me = deviceLock;
     applyTheme();
     loadState();
+    stockBindNet();
     chatLoad();
     paintSyncStatus();
     paintBadge();

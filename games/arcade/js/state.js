@@ -37,7 +37,7 @@
     if (Number.isFinite(+parsed.bonus)) s.bonus = Math.max(0, Math.round(+parsed.bonus));
     if (parsed.settings) {
       if (Number.isFinite(+parsed.settings.daily)) s.settings.daily = clamp(+parsed.settings.daily, 1, 20);
-      if (Number.isFinite(+parsed.settings.age)) s.settings.age = clamp(+parsed.settings.age, 5, 13);
+      if (Number.isFinite(+parsed.settings.age)) s.settings.age = clamp(+parsed.settings.age, 5, 17);
       if (typeof parsed.settings.pin === 'string' && /^\d{4}$/.test(parsed.settings.pin)) s.settings.pin = parsed.settings.pin;
       s.settings.muted = !!parsed.settings.muted;
       var sound = parsed.settings.sound;
@@ -95,7 +95,7 @@
     updateSettings: function (patch) {
       Object.keys(patch || {}).forEach(function (k) {
         if (k === 'daily') state.settings.daily = clamp(Math.round(patch.daily), 1, 20);
-        else if (k === 'age') state.settings.age = clamp(Math.round(patch.age), 5, 13);
+        else if (k === 'age') state.settings.age = clamp(Math.round(patch.age), 5, 17);
         else if (k === 'muted') state.settings.muted = !!patch.muted;
         else if (k === 'sound') {
           var sd = patch.sound;
@@ -112,7 +112,7 @@
       return clone(state.settings);
     },
     setDaily: function (n) { state.settings.daily = clamp(Math.round(n), 1, 20); save(); return state.settings.daily; },
-    setAge: function (n) { state.settings.age = clamp(Math.round(n), 5, 13); save(); return state.settings.age; },
+    setAge: function (n) { state.settings.age = clamp(Math.round(n), 5, 17); save(); return state.settings.age; },
     setMuted: function (m) { return Store.setSound(m ? 'off' : 'on'); },
     /** 소리 모드: on(배경음악+효과음) / sfx(효과음만) / off(음소거) */
     setSound: function (s) {
@@ -177,16 +177,17 @@
       return false;
     },
 
-    /** 나이 → 4단계 (5~7 / 8~9 / 10~11 / 12~13) */
+    /** 나이 → 5단계 (5~7 / 8~9 / 10~11 / 12~13 / 14~17) */
     ageBand: function (age) {
       age = Number(age || state.settings.age);
       if (age <= 7) return 0;
       if (age <= 9) return 1;
       if (age <= 11) return 2;
-      return 3;
+      if (age <= 13) return 3;
+      return 4;
     },
     ageBandLabel: function (age) {
-      return ['5~7세', '8~9세', '10~11세', '12~13세'][Store.ageBand(age)];
+      return ['5~7세', '8~9세', '10~11세', '12~13세', '14세 이상'][Store.ageBand(age)];
     },
 
     /** 디버그·초기화용 */

@@ -2250,7 +2250,7 @@ body.game-on{overflow:hidden}
   var APP_KEY = 'familyApp.v2';
   var WKEY = 'familyApp.weather.v2.';
   var GH_API = 'https://api.github.com';
-  var APP_VERSION = '1.7.38';
+  var APP_VERSION = '1.7.39';
   var ADMIN_KEY = 'somjjuni_admin';            /* 관리자 모드 표시 (탭 단위) */
   var LOCK_KEY = 'somjjuni_profile_locked';    /* 이 기기의 주인 (한 명) */
   var ADMIN_TAPS = 0;                          /* 앱(웹뷰)에서 숨은 관리자 입구 */
@@ -3035,7 +3035,7 @@ body.game-on{overflow:hidden}
       driveScriptAt: 0,
       sharedDriveScriptAt: 0,
       storageBucket: '',
-      notif: { morning: true, morningTime: '07:30', plan: true, planTime: '08:00', news: true },
+      notif: { morning: true, morningTime: '07:30', plan: true, planTime: '08:00', news: true, event1h: true },
       feed: []
     };
   }
@@ -3066,6 +3066,8 @@ body.game-on{overflow:hidden}
       if (typeof saved.storageBucket === 'string') p.storageBucket = saved.storageBucket.trim();
       if (!p.bg && !p.accent && p.theme === 'custom') p.theme = 'peach';
       p.notif = Object.assign(p.notif, saved.notif || {});
+      /* v1.7.39 — 예전에 저장된 폰(notif.event1h 키 없음)도 1시간 전 알림이 기본 켜짐 */
+      if (typeof p.notif.event1h !== 'boolean') p.notif.event1h = true;
       p.feed = Array.isArray(saved.feed) ? saved.feed.slice(0, 60) : [];
     }
     return p;
@@ -3447,7 +3449,10 @@ body.game-on{overflow:hidden}
   }
 
   /* ===================== 알림 (Android 로컬 알림) ===================== */
-  var NOTIF_IDS = [2001, 2002, 2003, 2004, 3001, 3002, 3003, 3004, 9001, 9002];
+  var NOTIF_IDS = [2001, 2002, 2003, 2004, 3001, 3002, 3003, 3004,
+    4001, 4002, 4003, 4004, 4005, 4006, 4007, 4008, 4009, 4010,
+    4011, 4012, 4013, 4014, 4015, 4016, 4017, 4018, 4019, 4020,
+    9001, 9002];
   var notifPermState = 'unknown';
   function lnPlugin() {
     var cap = window.Capacitor;
@@ -3544,8 +3549,46 @@ body.game-on{overflow:hidden}
         }
       }
     }
+    /* ⏰ 일정 시작 1시간 전 알림 (v1.7.39)
+       날짜와 시각이 모두 적힌 가족 일정만, 앞으로 7일 안에서 시간순으로 최대 20건. */
+    if (personal.notif.event1h !== false) {
+      var soon = [];
+      for (var d = 0; d < 7; d++) {
+        var dstr = iso(addDays(new Date(), d));
+        (state.events || []).forEach(function (e) {
+          if (!e || e.date !== dstr) return;
+          var m = String(e.time || '').match(/^(\d{1,2}):(\d{2})$/);
+          if (!m) return;
+          var hh = Number(m[1]), mm = Number(m[2]);
+          if (hh > 23 || mm > 59) return;
+          var ev = parseISO(e.date);
+          var st = new Date(ev.getFullYear(), ev.getMonth(), ev.getDate(), hh, mm, 0, 0).getTime();
+          var fireAt = st - 60 * 60000;
+          if (fireAt > Date.now() + 60000) soon.push({ e: e, at: fireAt });
+        });
+      }
+      soon.sort(function (a, b) { return a.at - b.at; });
+      soon.slice(0, 20).forEach(function (row, k) {
+        var e = row.e;
+        list.push({
+          id: 4001 + k,
+          title: '⏰ 1시간 뒤 일정 · ' + e.title,
+          body: tagLabel(e.tag) + ' · ' + e.time + ' 시작',
+          schedule: { at: new Date(row.at), allowWhileIdle: true }, smallIcon: 'ic_stat_notify', autoCancel: true
+        });
+      });
+    }
     try { if (list.length) await ln.schedule({ notifications: list }); } catch (e) { }
     return true;
+  }
+  /* 다른 폰에서 받은 일정(hub)까지 반영해 다시 예약해요 — 여러 번 들어와도 한 번만 */
+  var notifReschedTimer = null;
+  function scheduleReschedNotifs() {
+    if (notifReschedTimer) clearTimeout(notifReschedTimer);
+    notifReschedTimer = setTimeout(function () {
+      notifReschedTimer = null;
+      if (notifPermState === 'granted') rescheduleNotifs();
+    }, 2500);
   }
   async function pushNowNotif(title, body, id) {
     var ln = lnPlugin();
@@ -5154,6 +5197,8 @@ body.game-on{overflow:hidden}
   function hubApplyRoot(doc, initial) {
     var remote = hubDocToRemote(doc);
     if (remote) applyRemote(remote);
+    /* v1.7.39 — 다른 폰이 등록한 일정으로 1시간 전 알림도 다시 맞춰요 */
+    if (remote) scheduleReschedNotifs();
     /* 🔗 코아 코스피 가족 랭킹 (v1.7.37) — /hub/stock 은 읽기만 해요 */
     if (doc && doc.stock && typeof doc.stock === 'object') stockApplyFromHub(doc.stock);
     /* 영수증을 비웠을 때도 다른 폰에서 사라지게 */
@@ -5181,6 +5226,7 @@ body.game-on{overflow:hidden}
         state.deleted[did] = ts;
         applyRemote({ deleted: state.deleted });
         if (hubSent) hubSent.deleted[did] = ts;
+        scheduleReschedNotifs();      /* 지운 일정의 1시간 전 알림도 거둬요 */
       }
     } else if (top === 'nicknames') {
       if (!data || typeof data !== 'object') return;
@@ -5265,6 +5311,7 @@ body.game-on{overflow:hidden}
       var partial = {};
       partial[hit.key] = [data];
       applyRemote(partial);
+      if (hit.key === 'events') scheduleReschedNotifs();   /* v1.7.39 — 일정이 바뀌면 1시간 전 알림 재예약 */
       if (hubSent) hubSent[hit.key][id] = hubStamp(data) || 1;
       if (hit.key === 'album' && canRepaint()) setTimeout(function () { hydrateMedia(); }, 80);
     }
@@ -10244,7 +10291,8 @@ body.game-on{overflow:hidden}
 
       + '<h4>7. 🔔 알림 · 🔋 배터리 제한 풀기</h4>'
       + '<ul>'
-      + '<li>⚙️ 설정 → <b>알림</b>에서 <b>☀️ 아침 등교·날씨·준비물</b>, <b>🎒 오늘 학원·일정</b>, <b>🍓 가족 새 소식</b>을 켜고 시간을 정해요. 앱을 완전히 꺼 두어도 알림이 와요.</li>'
+      + '<li>⚙️ 설정 → <b>알림</b>에서 <b>☀️ 아침 등교·날씨·준비물</b>, <b>🎒 오늘 학원·일정</b>, <b>⏰ 일정 1시간 전 알림</b>, <b>🍓 가족 새 소식</b>을 켜고 시간을 정해요. 앱을 완전히 꺼 두어도 알림이 와요.</li>'
+      + '<li><b>⏰ 일정 1시간 전 알림</b> — 날짜와 시각을 함께 적은 가족 일정은 <b>시작 1시간 전</b>에도 한 번 더 알려드려요(기본 켜짐, 앞으로 7일 안의 일정).</li>'
       + '<li><b>🔔 알림바·아이콘 점</b> — 누르면 지금 바로 상단 알림바에 떠요. 홈 화면으로 나가면 아이콘 위 점(배지)도 보여요. 폰 알림이 꺼져 있으면 알림 설정 화면을 대신 열어 드려요.</li>'
       + '<li><b>🔋 배터리 제한 풀기</b> — 삼성 등 폰에서 <b>1분마다 백그라운드 알림</b>을 받으려면 이 앱을 <b>「제한 없음」</b>으로 두는 게 좋아요. 이 버튼이 폰 설정 화면을 열어 줘요.</li>'
       + '<li>두 버튼은 <b>솜이쭈니 앱(APK)</b>에서만 보여요. 브라우저로 열었을 때는 <b>🔔 테스트 알림 보내기</b>로 확인해요.</li>'
@@ -10314,6 +10362,7 @@ body.game-on{overflow:hidden}
       + '<span class="sync-pill ' + pl.cls + '">' + pl.text + '</span></div>'
       + notifToggleRow('morning', '☀️ 아침 등교·날씨·준비물', '매일 아침 오늘 날씨와 준비물을 알려드려요', 'morningTime')
       + notifToggleRow('plan', '🎒 오늘 학원·일정', '학원 시간표와 가족 일정을 미리 알려드려요', 'planTime')
+      + notifToggleRow('event1h', '⏰ 일정 1시간 전 알림', '시간을 정한 일정을 시작 1시간 전에 알려드려요')
       + notifToggleRow('news', '🍓 가족 새 소식', '다른 폰에서 담은 먹고 싶은 거·사진·일정을 알려드려요')
       + '<button class="btn primary sm wide" type="button" data-act="notif:test" style="margin-top:11px">🔔 테스트 알림 보내기</button>'
       + (nativeNotif()

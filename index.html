@@ -48,6 +48,16 @@
   --r-md:20px;
   --r-sm:15px;
 }
+/* ---------- 가족 구성원 대표 색 (v1.7.42) ----------
+   아빠 = 파랑 · 엄마 = 핑크 · 솜이 = 보라 · 쭈니 = 녹색 · 가족 = 주황/코랄
+   --tc  대표 색(점·테두리)   --tcs 연한 배경(달력 칸·배지)
+   --tct 연한 배경 위 글자     --tcl 어두운 곳 글자        --tcd 어두운 테마 배경 */
+.t-family{--tc:#E07B52;--tcs:#FFEBDD;--tct:#B5502A;--tcl:#FFD9C8;--tcd:#4A2B1D}
+.t-mom{--tc:#D2678C;--tcs:#FFE7F0;--tct:#A8476B;--tcl:#FFD3E4;--tcd:#4A2334}
+.t-dad{--tc:#3F87BE;--tcs:#E2F0FA;--tct:#2A6D9C;--tcl:#D2EBFF;--tcd:#1D3345}
+.t-somi{--tc:#7E63CE;--tcs:#EEE8FF;--tct:#6246B4;--tcl:#E0D8FF;--tcd:#2C2545}
+.t-jjuni{--tc:#3E9C7C;--tcs:#E1F4EC;--tct:#2B7A5F;--tcl:#CFF3E6;--tcd:#1C3830}
+.cdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--tc,#E07B52);flex:0 0 auto;vertical-align:-1px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
 body{
@@ -210,6 +220,9 @@ img{display:block;max-width:100%}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips.nowrap{flex-wrap:nowrap;overflow-x:auto;padding-bottom:3px;scrollbar-width:none}
 .chips.nowrap::-webkit-scrollbar{display:none}
+.chip.chip-tag{padding-left:10px}
+.chip .cdot{width:8px;height:8px;margin:0 1px 0 0}
+.chip.on .cdot{box-shadow:0 0 0 2px rgba(255,255,255,.35)}
 .chip{
   display:inline-flex;align-items:center;gap:5px;
   padding:7px 13px;border-radius:999px;
@@ -229,9 +242,10 @@ img{display:block;max-width:100%}
 }
 .tag-family{background:#FFE3D2;color:#C26034}
 .tag-mom{background:#FFDCE7;color:#BE4675}
-.tag-dad{background:#D5F0E4;color:#2C8465}
+/* v1.7.42 — 아빠 파랑 · 쭈니 녹색 (달력 색과 같은 순서) */
+.tag-dad{background:#D9ECFF;color:#2F7CB9}
 .tag-somi{background:#E8E0FF;color:#6A51BF}
-.tag-jjuni{background:#D9ECFF;color:#2F7CB9}
+.tag-jjuni{background:#D5F0E4;color:#2C8465}
 
 /* ---------- avatar ---------- */
 .avatar{
@@ -330,7 +344,7 @@ img{display:block;max-width:100%}
 .kid-tile .kid-line .e{flex:0 0 auto;font-size:15px}
 .kid-tile .kid-line b{font-weight:800;color:var(--ink)}
 .tag-tint-somi{--tint:var(--lav)}
-.tag-tint-jjuni{--tint:var(--sky)}
+.tag-tint-jjuni{--tint:var(--mint)}
 
 /* progress */
 .progress{height:8px;border-radius:999px;background:var(--surface,#F4E8DE);overflow:hidden}
@@ -621,7 +635,15 @@ select.input{appearance:none;background-image:url("data:image/svg+xml;charset=ut
 .mini-item .date{font-size:12px;font-weight:800;color:var(--ink-3);flex:0 0 auto;width:72px;padding-top:3px}
 .mini-item .body{flex:1;min-width:0}
 .mini-item .t{font-size:15px;font-weight:800;letter-spacing:-.2px;line-height:1.4}
-.mini-item .m{font-size:12.5px;color:var(--ink-3);margin-top:2px}
+.mini-item .m{font-size:12.5px;color:var(--ink-3);margin-top:3px;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+/* v1.7.42 — 다가오는 일정에서도 누구 일정인지 색 배지로 */
+.mini-item .mi-tag{
+  display:inline-flex;align-items:center;gap:4px;padding:2px 8px 2px 6px;border-radius:999px;
+  font-size:11px;font-weight:800;letter-spacing:-.1px;
+  background:var(--tcs,#FFEBDD);color:var(--tct,#B5502A);white-space:nowrap;
+}
+.mini-item .mi-tag .cdot{width:6px;height:6px}
+body.theme-dark .mini-item .mi-tag{background:var(--tcd,#4A2B1D);color:var(--tcl,#FFD9C8)}
 .dbadge{font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:9px;background:var(--accent-soft,#FFF0E4);color:var(--accent-ink,var(--peach-ink));flex:0 0 auto;white-space:nowrap}
 .dbadge.soon{background:#FFE1D6;color:#B94C25}
 .dbadge.today{background:var(--accent-ink,var(--peach-ink));color:var(--card,#fff)}
@@ -655,10 +677,18 @@ select.input{appearance:none;background-image:url("data:image/svg+xml;charset=ut
   .cal-nav button{width:34px;height:34px;border-radius:12px}
   .cal-nav .today-btn{padding:0 10px;font-size:12.5px;white-space:nowrap}
 }
-.cal-week{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:4px}
-.cal-week span{text-align:center;font-size:12px;font-weight:800;color:var(--ink-3);padding:5px 0}
+.cal-week{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:4px}.cal-week span{text-align:center;font-size:12px;font-weight:800;color:var(--ink-3);padding:5px 0}
 .cal-week span:first-child{color:#D08A80}
 .cal-week span:last-child{color:#8FA6CC}
+/* v1.7.42 — 달력 아래 색 범례: 다섯 칩을 한 줄에 같은 폭으로 */
+.cal-chips{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.cal-chips .chip{justify-content:center;padding:8px 3px;font-size:12.5px;gap:4px;letter-spacing:-.3px}
+.cal-chips .chip .cdot{width:7px;height:7px;margin:0}
+@media (max-width:380px){
+  .cal-chips{gap:4px}
+  .cal-chips .chip{font-size:12px;padding:8px 1px;gap:3px}
+  .cal-chips .chip .cdot{width:6px;height:6px}
+}
 .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .cal-day{
   position:relative;aspect-ratio:1/1.3;min-width:0;border:0;background:transparent;border-radius:14px;
@@ -682,25 +712,28 @@ select.input{appearance:none;background-image:url("data:image/svg+xml;charset=ut
 /* 날짜 칸의 일정은 기념일처럼 작은 글씨로 (최대 2개 + '+N') */
 .cal-day .cevs{display:flex;flex-direction:column;align-items:center;gap:1px;width:100%;min-width:0}
 .cal-day .cev{
-  display:block;max-width:100%;font-size:7.5px;font-weight:800;line-height:1.15;letter-spacing:-.35px;
+  display:block;max-width:100%;width:100%;font-size:7.5px;font-weight:800;line-height:1.3;letter-spacing:-.35px;
   text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  color:var(--tct,#B5502A);background:var(--tcs,#FFEBDD);border-radius:4px;padding:0 2px;
 }
-.cal-day .cev.t-family{color:#E07B52}
-.cal-day .cev.t-mom{color:#D2678C}
-.cal-day .cev.t-dad{color:#3E9C7C}
-.cal-day .cev.t-somi{color:#7E63CE}
-.cal-day .cev.t-jjuni{color:#3F87BE}
-.cal-day .cev.more{color:var(--ink-3);letter-spacing:0}
+/* v1.7.42 — 누구 일정인지 색으로 바로 구분 (연한 파스텔 배경 + 같은 색 글씨) */
+.cal-day .cev.more{color:var(--ink-3);background:transparent;padding:0;letter-spacing:0}
+/* 선택한 날은 진한 배경이라 밝은 칸을 깔아 색·글씨를 살려요 */
+.cal-day.sel .cev{color:var(--tct,#B5502A);background:rgba(255,255,255,.9)}
+.cal-day.sel .cev.more{color:#FFE0B8;background:transparent}
+body.theme-dark .cal-day .cev{color:var(--tcl,#FFD9C8);background:var(--tcd,#4A2B1D)}
+body.theme-dark .cal-day .cev.more{color:var(--ink-3);background:transparent}
+body.theme-dark .cal-day.sel .cev{color:var(--tct,#B5502A);background:rgba(255,255,255,.9)}
+body.theme-dark .cal-day.sel .cev.more{color:#FFE0B8;background:transparent}
+/* 좁은 폰(360dp)에서 일정 2개 + '+N' 까지 칸 안에 들어가게 (v1.7.42) */
+@media (max-width:380px){
+  .cal-day .cevs{gap:0}
+  .cal-day .cev{font-size:7px;line-height:1.2;letter-spacing:-.4px;border-radius:3px}
+}
 /* 기념일·공휴일이 있는 날은 일정 글씨와 겹치지 않게 한 줄로 줄여요 */
 .cal-day.has-ev .hol,.cal-day.has-ev .anniv{max-height:1.15em;white-space:nowrap;text-overflow:ellipsis}
 .cal-day.sel .hol{color:#FFD5D5}
 .cal-day.sel .anniv{color:#FFE3C4}
-.cal-day.sel .cev.t-family{color:#FFD9C8}
-.cal-day.sel .cev.t-mom{color:#FFD3E4}
-.cal-day.sel .cev.t-dad{color:#CFF3E6}
-.cal-day.sel .cev.t-somi{color:#E0D8FF}
-.cal-day.sel .cev.t-jjuni{color:#D2EBFF}
-.cal-day.sel .cev.more{color:#FFE0B8}
 .field[hidden]{display:none}
 .legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
 .legend span{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:var(--ink-3)}
@@ -829,11 +862,11 @@ body.theme-dark .fold-chip,body.theme-dark .cal-fold{background:rgba(255,255,255
   border-radius:18px;padding:12px 12px;box-shadow:var(--shadow-soft);
 }
 .ev + .ev{margin-top:8px}
-.ev.t-family{border-left-color:#F0916A}
-.ev.t-mom{border-left-color:#E88BAF}
-.ev.t-dad{border-left-color:#5FBE9E}
-.ev.t-somi{border-left-color:#9F84EC}
-.ev.t-jjuni{border-left-color:#63A9DE}
+.ev.t-family{border-left-color:var(--tc,#E07B52)}
+.ev.t-mom{border-left-color:var(--tc,#D2678C)}
+.ev.t-dad{border-left-color:var(--tc,#3F87BE)}
+.ev.t-somi{border-left-color:var(--tc,#7E63CE)}
+.ev.t-jjuni{border-left-color:var(--tc,#3E9C7C)}
 .ev .et{flex:1;min-width:0}
 .ev .et b{display:block;font-size:15px;font-weight:800;letter-spacing:-.2px;line-height:1.35}
 .ev .et span{font-size:12.5px;color:var(--ink-3);margin-top:2px;display:block}
@@ -925,10 +958,14 @@ body.theme-dark .fold-chip,body.theme-dark .cal-fold{background:rgba(255,255,255
 .tag-picker{display:flex;gap:6px;flex-wrap:wrap}
 .tag-picker label{
   border:1px solid var(--line);background:var(--surface,#FFFDFA);border-radius:999px;
-  padding:9px 14px;font-size:13.5px;font-weight:800;color:var(--ink-2);cursor:pointer;
+  padding:9px 14px;padding-left:11px;font-size:13.5px;font-weight:800;color:var(--ink-2);cursor:pointer;
+  display:inline-flex;align-items:center;gap:5px;
 }
 .tag-picker input{position:absolute;opacity:0;width:0;height:0}
-.tag-picker label:has(input:checked){background:var(--sel,var(--ink));border-color:var(--sel,var(--ink));color:var(--sel-ink,#fff)}
+/* v1.7.42 — 사람마다 같은 대표 색: 고르면 그 사람 색 테두리·글씨·점 */
+.tag-picker label:has(input:checked){background:var(--tcs,#FFEBDD);border-color:var(--tc,#E07B52);color:var(--tct,#B5502A);box-shadow:0 0 0 2px var(--tcs,#FFEBDD)}
+.tag-picker label:has(input:checked) .cdot{box-shadow:0 0 0 2px rgba(255,255,255,.75)}
+body.theme-dark .tag-picker label:has(input:checked){background:var(--tcd,#4A2B1D);color:var(--tcl,#FFD9C8)}
 
 /* ---------- toast ---------- */
 .toast-root{
@@ -2250,7 +2287,7 @@ body.game-on{overflow:hidden}
   var APP_KEY = 'familyApp.v2';
   var WKEY = 'familyApp.weather.v2.';
   var GH_API = 'https://api.github.com';
-  var APP_VERSION = '1.7.41';
+  var APP_VERSION = '1.7.42';
   var ADMIN_KEY = 'somjjuni_admin';            /* 관리자 모드 표시 (탭 단위) */
   var LOCK_KEY = 'somjjuni_profile_locked';    /* 이 기기의 주인 (한 명) */
   var ADMIN_TAPS = 0;                          /* 앱(웹뷰)에서 숨은 관리자 입구 */
@@ -2265,12 +2302,14 @@ body.game-on{overflow:hidden}
   var NICK_DEFAULT = { mom: '엄마', dad: '록이님', somi: '솜이', jjuni: '쭈니' };
   var NICK_PRESETS = ['록이님', '아빠', '멋쟁이아빠', '우리집대장', '엄마', '솜이', '쭈니', '공주님', '쭈니짱'];
   var KIDS = ['somi', 'jjuni'];
+  /* v1.7.42 — 가족 구성원 대표 색. 달력 칸·아래 칩·다가오는 일정·일정 추가 창이 모두 이 색을 함께 써요.
+     아빠 = 파랑, 엄마 = 핑크, 솜이 = 보라, 쭈니 = 녹색, 가족 = 주황/코랄 (styles.css 의 .t-* 와 같은 값) */
   var TAGS = {
-    family: { label: '가족', cls: 'family' },
-    mom: { label: '엄마', cls: 'mom' },
-    dad: { label: '아빠', cls: 'dad' },
-    somi: { label: '솜이', cls: 'somi' },
-    jjuni: { label: '쭈니', cls: 'jjuni' }
+    family: { label: '가족', cls: 'family', color: '#E07B52' },
+    mom: { label: '엄마', cls: 'mom', color: '#D2678C' },
+    dad: { label: '아빠', cls: 'dad', color: '#3F87BE' },
+    somi: { label: '솜이', cls: 'somi', color: '#7E63CE' },
+    jjuni: { label: '쭈니', cls: 'jjuni', color: '#3E9C7C' }
   };
   var WD = ['일', '월', '화', '수', '목', '금', '토'];
 
@@ -2984,6 +3023,9 @@ body.game-on{overflow:hidden}
       state.settings.calMonth = now.getFullYear() + '-' + p2(now.getMonth() + 1);
     }
     if (!state.settings.calSel) state.settings.calSel = todayISO();
+    /* v1.7.42 — 달력은 앱을 열 때마다 '가족'(모두 보기)으로 시작해요.
+       예전에 개인 필터(아빠·엄마·솜이·쭈니)를 눌러 둔 폰도 다시 열면 가족 모두의 일정이 다 보여요. */
+    state.settings.calFilter = 'family';
     /* v1.7.31 — 기본 동네가 '서울'이던 시절에 저장된 폰은 한 번만 '대전'으로 옮겨요.
        (직접 다른 동네를 골랐거나, 이미 한 번 옮긴 폰은 손대지 않아요) */
     if (!state.settings.cityDaejeonMigrated) {
@@ -5557,7 +5599,7 @@ body.game-on{overflow:hidden}
       html += '<section class="sec"><div class="sec-head"><h2><span class="em">⏳</span>다가오는 일정</h2><span class="side">D-day</span></div>'
         + '<div class="dstrip">' + upcoming.map(function (e) {
           return '<button class="dcard" type="button" data-act="cal:pick" data-date="' + e.date + '" data-jump="1">'
-            + '<span class="dd">' + dday(e.date) + ' · ' + esc(tagLabel(e.tag)) + '</span>'
+            + '<span class="dd">' + dday(e.date) + ' · <span class="t-' + esc(e.tag) + '"><i class="cdot" aria-hidden="true"></i>' + esc(tagLabel(e.tag)) + '</span></span>'
             + '<span class="dt">' + esc(e.title) + '</span>'
             + '<span class="dm">' + fmtDateShort(e.date) + ' (' + WD[parseISO(e.date).getDay()] + ')' + (e.time ? ' ' + esc(e.time) : '') + '</span>'
             + '</button>';
@@ -5585,8 +5627,9 @@ body.game-on{overflow:hidden}
       + '<div class="album-strip">' + tiles + '</div></section>';
   }
   function tagColor(tag) {
-    var map = { family: '#F0916A', mom: '#E88BAF', dad: '#5FBE9E', somi: '#9F84EC', jjuni: '#63A9DE' };
-    return map[tag] || '#F0916A';
+    /* v1.7.42 — 아빠 파랑 · 쭈니 녹색으로 TAGS 와 같은 색을 써요 */
+    var t = TAGS[tag];
+    return (t && t.color) || TAGS.family.color;
   }
 
   /* ===================== 마트 ===================== */
@@ -8361,7 +8404,8 @@ body.game-on{overflow:hidden}
     /* 날짜 칸에는 점 대신 그 날 일정 제목을 기념일과 같은 작은 글씨로 보여 줘요 */
     var evMap = {};
     state.events.forEach(function (e) {
-      if (filter !== 'family' && e.tag !== filter) return;
+      /* v1.7.42 — 개인 필터를 골라도 '가족' 공통 일정은 함께 보여요 */
+      if (filter !== 'family' && e.tag !== filter && e.tag !== 'family') return;
       if (!e.date) return;
       if (!evMap[e.date]) evMap[e.date] = [];
       evMap[e.date].push(e);
@@ -8401,8 +8445,11 @@ body.game-on{overflow:hidden}
         + (evHtml ? '<span class="cevs">' + evHtml + '</span>' : '') + '</button>';
     }).join('');
 
+    /* v1.7.42 — 칩에도 각자 대표 색 점을 찍어 달력 위 색이 누구 일정인지 바로 알 수 있게 */
     var filters = Object.keys(TAGS).map(function (id) {
-      return '<button type="button" class="chip ' + (filter === id ? 'on' : '') + '" data-act="cal:filter" data-v="' + id + '">' + esc(TAGS[id].label) + '</button>';
+      return '<button type="button" class="chip chip-tag t-' + id + (filter === id ? ' on' : '') + '"'
+        + ' data-act="cal:filter" data-v="' + id + '" aria-pressed="' + (filter === id ? 'true' : 'false') + '">'
+        + '<i class="cdot" aria-hidden="true"></i>' + esc(TAGS[id].label) + '</button>';
     }).join('');
 
     var upcoming = state.events.filter(function (e) { return e.date >= today; })
@@ -8411,9 +8458,11 @@ body.game-on{overflow:hidden}
         return String(a.time || '').localeCompare(String(b.time || ''));
       }).slice(0, 6);
     var upcomingHtml = upcoming.length ? '<div class="mini-list">' + upcoming.map(function (e) {
+      /* v1.7.42 — 누구 일정인지 색 배지로 바로 보이게 */
       return '<div class="mini-item"><div class="date">' + fmtDateShort(e.date) + ' (' + WD[parseISO(e.date).getDay()] + ')</div>'
         + '<div class="body"><div class="t">' + esc(e.title) + '</div>'
-        + '<div class="m">' + esc(tagLabel(e.tag)) + (e.time ? ' · ' + esc(fmtTime(e.time)) : '') + '</div></div>'
+        + '<div class="m"><span class="mi-tag t-' + esc(e.tag) + '"><i class="cdot" aria-hidden="true"></i>' + esc(tagLabel(e.tag)) + '</span>'
+        + (e.time ? ' · ' + esc(fmtTime(e.time)) : '') + '</div></div>'
         + '<span class="' + ddayCls(e.date) + '">' + dday(e.date) + '</span></div>';
     }).join('') + '</div>' : '<div style="font-size:11.5px;color:var(--ink-3)">다가오는 일정이 없어요.</div>';
 
@@ -8425,7 +8474,7 @@ body.game-on{overflow:hidden}
       + '<button type="button" data-act="cal:next" aria-label="다음 달">›</button></div></div>'
       + '<div class="cal-week">' + WD.map(function (w) { return '<span>' + w + '</span>'; }).join('') + '</div>'
       + '<div class="cal-grid">' + grid + '</div>'
-      + '<div class="chips" style="margin-top:10px">' + filters + '</div>'
+      + '<div class="chips cal-chips" style="margin-top:10px">' + filters + '</div>'
       + '</section>'
       + '<section class="card cal-sec' + (calFoldOpen('upcoming') ? '' : ' folded') + '"><div class="sec-head" style="margin:0 0 8px"><h2><span class="em">⏳</span>다가오는 일정</h2>'
       + '<div class="sec-tools"><span class="side">' + upcoming.length + '개</span>'
@@ -9650,8 +9699,10 @@ body.game-on{overflow:hidden}
       + '<div class="grid2"><div class="field"><label>날짜</label><input class="input" name="date" type="date" value="' + d + '" required></div>'
       + '<div class="field"><label>시간 (선택)</label><input class="input" name="time" type="time"></div></div>'
       + '<div class="field"><label>누구 일정인가요?</label><div class="tag-picker">'
+      /* v1.7.42 — 일정 추가 창에서도 사람마다 같은 대표 색으로 보여요 */
       + Object.keys(TAGS).map(function (t) {
-        return '<label><input type="radio" name="tag" value="' + t + '"' + (t === (TAGS[meId()] ? meId() : 'family') ? ' checked' : '') + '><span>' + esc(TAGS[t].label) + '</span></label>';
+        return '<label class="t-' + t + '"><input type="radio" name="tag" value="' + t + '"' + (t === (TAGS[meId()] ? meId() : 'family') ? ' checked' : '') + '>'
+          + '<i class="cdot" aria-hidden="true"></i><span>' + esc(TAGS[t].label) + '</span></label>';
       }).join('') + '</div></div>'
       + '<div class="field"><label>메모 (선택)</label><input class="input" name="memo" placeholder="예: 케이크는 엄마가" maxlength="60"></div>'
       + '<div class="modal-actions"><button class="btn ghost" type="button" data-act="modal:close">취소</button>'
@@ -13280,6 +13331,7 @@ body.game-on{overflow:hidden}
       state.events.push({ id: uid(), title: title, date: date, time: time, tag: tag, memo: memo, by: meId(), createdAt: now, updatedAt: now });
       state.settings.calSel = date;
       state.settings.calMonth = date.slice(0, 7);
+      state.settings.calFilter = 'family';   /* v1.7.42 — 어떤 필터였든 방금 넣은 일정이 바로 보이게 */
       save();
       closeModal();
       render();

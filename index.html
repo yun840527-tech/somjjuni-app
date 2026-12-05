@@ -2287,7 +2287,7 @@ body.game-on{overflow:hidden}
   var APP_KEY = 'familyApp.v2';
   var WKEY = 'familyApp.weather.v2.';
   var GH_API = 'https://api.github.com';
-  var APP_VERSION = '1.7.42';
+  var APP_VERSION = '1.7.43';
   var ADMIN_KEY = 'somjjuni_admin';            /* 관리자 모드 표시 (탭 단위) */
   var LOCK_KEY = 'somjjuni_profile_locked';    /* 이 기기의 주인 (한 명) */
   var ADMIN_TAPS = 0;                          /* 앱(웹뷰)에서 숨은 관리자 입구 */
@@ -3536,18 +3536,69 @@ body.game-on{overflow:hidden}
   function prepForDate(ds) {
     return (state.prep || []).filter(function (p) { return p.date === ds && !p.done; });
   }
-  function morningBody(ds) {
-    var bits = [];
-    if (weather && !weather.loading && typeof weather.temp === 'number') {
-      bits.push((weather.cityName || '우리 동네') + ' ' + weather.temp + '°');
+  /* v1.7.43 — ☀️ 오늘 날씨 알림은 '날씨만' 말해요.
+     예전에는 날씨가 아직 안 왔거나(loading) 기온이 없으면 아래 일정(evs)만 남아
+     본문이 '일정 솜이 피아노'처럼 일정으로만 채워졌어요. 이제 일정은 빼고,
+     ds 날짜의 예보(weather.days) → 현재 기온 → 안내 문구 순서로 채워요.
+     (일정은 🎒 오늘 일정 알림이 따로 맡아요) */
+  function notifWeather() {
+    if (weather && !weather.loading) {
+      if ((weather.days && weather.days.length) || typeof weather.temp === 'number') return weather;
     }
+    /* 아직 API 응답 전이거나 홈 탭을 안 열어서 weather 가 비어 있으면
+       이 폰에 저장해 둔 마지막 날씨로 알림을 만들어요 */
+    var cached = readWeatherCache(state.settings.city);
+    if (cached && ((cached.days && cached.days.length) || typeof cached.temp === 'number')) return cached;
+    return null;
+  }
+  function weatherDayFor(w, ds) {
+    var days = (w && w.days) || [];
+    for (var i = 0; i < days.length; i++) {
+      if (days[i] && days[i].date === ds) return days[i];
+    }
+    return null;
+  }
+  function precipWord(code) {
+    var c = Number(code);
+    if ((c >= 71 && c <= 77) || c === 85 || c === 86) return '눈';
+    if ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) return '비';
+    return '강수';
+  }
+  function weatherLine(ds) {
+    var w = notifWeather();
+    var fallbackCity = (CITIES.filter(function (x) { return x.id === state.settings.city; })[0] || CITIES[0]).name || '우리 동네';
+    var city = (w && w.cityName) || fallbackCity;
+    var isToday = ds === todayISO();
+    var d = weatherDayFor(w, ds);
+    var curT = (w && typeof w.temp === 'number' && isFinite(w.temp)) ? Math.round(w.temp) : null;
+    var hi = (d && typeof d.hi === 'number' && isFinite(d.hi)) ? Math.round(d.hi) : null;
+    var lo = (d && typeof d.lo === 'number' && isFinite(d.lo)) ? Math.round(d.lo) : null;
+    if (!d && isToday && w) {   /* 7일 예보에 오늘 칸이 없을 때는 현재 날씨의 최고/최저 */
+      hi = (typeof w.high === 'number' && isFinite(w.high)) ? Math.round(w.high) : null;
+      lo = (typeof w.low === 'number' && isFinite(w.low)) ? Math.round(w.low) : null;
+    }
+    var code = d ? d.code : (isToday && w ? w.code : null);
+    var pop = d ? Number(d.pop) : (isToday && w ? Number(w.pop) : NaN);
+    var range = (hi !== null && lo !== null) ? (lo + '°~' + hi + '°')
+      : (hi !== null ? hi + '°' : (lo !== null ? lo + '°' : ''));
+    /* 오늘은 현재 기온을 앞에, 그 밖의 날은 그 날의 최저~최고만 */
+    var tail = '';
+    if (isToday && curT !== null) tail = curT + '°' + (range ? ' (' + range + ')' : '');
+    else if (range) tail = range;
+    if (!tail) return city + (isToday ? ' 오늘' : '') + ' 날씨를 앱에서 확인해 보세요!';
+    var pc = precipWord(code);
+    var label = (code !== null && code !== undefined && isFinite(Number(code))) ? weatherInfo(Number(code), true).label : '';
+    if (isFinite(pop) && pop >= 20 && (pc === '비' || pc === '눈')) label = '';   /* '약한 비 … 비 91%' 처럼 겹치지 않게 */
+    var out = city + (label ? ' ' + label : '') + ' ' + tail;
+    if (isFinite(pop) && pop >= 20) out += ' · ' + pc + ' ' + Math.round(pop) + '%';
+    return out;
+  }
+  function morningBody(ds) {
+    var bits = [weatherLine(ds)];
     var prep = prepForDate(ds);
     if (prep.length) {
       bits.push('준비물 ' + prep.length + '개 · ' + prep.slice(0, 2).map(function (p) { return memberById(p.kid).name + ' ' + p.text; }).join(', ') + (prep.length > 2 ? ' 외' : ''));
     }
-    var evs = (state.events || []).filter(function (e) { return e.date === ds; });
-    if (evs.length) bits.push('일정 ' + (evs[0].title) + (evs.length > 1 ? ' 외 ' + (evs.length - 1) + '개' : ''));
-    if (!bits.length) bits.push('오늘도 좋은 하루 보내요! 미리 준비물을 챙겨 볼까요?');
     return bits.join(' · ');
   }
   function planBody(ds) {
@@ -4435,6 +4486,7 @@ body.game-on{overflow:hidden}
     if (cached) {
       weather = cached;
       repaintWeather();
+      scheduleReschedNotifs();   /* v1.7.43 — 저장된 예보로도 아침 알림 본문을 다시 맞춰요 (캐시로 바로 끝나는 경우 포함) */
       if (!force && cached.days && cached.days.length && (Date.now() - cached.at < 15 * 60000)) return;
     } else {
       weather = { city: city, loading: true };
@@ -4498,6 +4550,7 @@ body.game-on{overflow:hidden}
       weather = w;
       try { localStorage.setItem(WKEY + w.city, JSON.stringify(w)); } catch (e) { }
       repaintWeather();
+      scheduleReschedNotifs();   /* v1.7.43 — 새로 받은 7일 예보로 ☀️ 오늘 날씨 알림(2001~2004)을 다시 예약 */
     }).catch(function () {
       if (tok !== weatherToken) return;
       if (cached) {
@@ -4506,6 +4559,7 @@ body.game-on{overflow:hidden}
         weather = fallbackWeather(c);
       }
       repaintWeather();
+      scheduleReschedNotifs();   /* v1.7.43 — 실패해 저장된/예시 날씨로 보여줄 때도 알림을 그 날씨로 맞춰요 */
     });
   }
 

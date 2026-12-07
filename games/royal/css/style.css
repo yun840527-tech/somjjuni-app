@@ -439,7 +439,7 @@ b { font-family: var(--font-cute); font-weight: 400; }
   100% { opacity: 0; transform: scale(.5) rotate(-14deg) translateY(10px); }
 }
 
-.ry-gems { position: absolute; inset: 3px; }
+.ry-gems { position: absolute; inset: 3px; touch-action: none; -ms-touch-action: none; }
 .ry-fx { position: absolute; inset: 3px; pointer-events: none; overflow: hidden; }
 
 .gem {
@@ -472,6 +472,9 @@ b { font-family: var(--font-cute); font-weight: 400; }
   transform: scale(1.14);
   filter: drop-shadow(0 0 0 rgba(0,0,0,0)) drop-shadow(0 0 10px rgba(120, 200, 255, .95));
 }
+/* v1.7.45 — 끌고 있는 보석은 다른 보석 위로 떠 보이게 */
+.gem.is-dragging { z-index: 6; }
+.gem.is-dragging .gem-svg { transform: scale(1.06); filter: drop-shadow(0 3px 8px rgba(140, 100, 80, .34)); }
 .gem.is-hint .gem-svg { animation: gemHint 1.05s ease-in-out infinite; }
 /* ❄️ 얼음에 갇힌 보석 — 서리 테두리로 '움직이지 않아요'를 보여 준다 (v1.7.30) */
 .gem.is-iced::after {

@@ -166,11 +166,11 @@
     { name: '하트 모으기', moves: 25, score: 1100, goals: [{ k: 'gem', t: 0, n: 14 }] },
     { name: '별과 물방울', moves: 24, score: 1400, goals: [{ k: 'gem', t: 2, n: 10 }, { k: 'gem', t: 1, n: 10 }] },
     { name: '나무 상자 부수기', moves: 24, score: 1400, goals: [{ k: 'crate' }, { k: 'gem', t: 3, n: 10 }], crates: pat('bottom', 5, 0) },
-    { name: '얼음 판 깨기', moves: 23, score: 1500, goals: [{ k: 'ice' }, { k: 'gem', t: 4, n: 10 }], ice: pat('checker', 12, 0) },
+    { name: '얼음 판 깨기', moves: 23, score: 1500, goals: [{ k: 'ice' }, { k: 'gem', t: 4, n: 10 }], ice: pat('checker', 6, 0) },
     {
       name: '얼음과 상자', moves: 23, score: 1600,
       goals: [{ k: 'crate' }, { k: 'ice' }, { k: 'gem', t: 5, n: 10 }],
-      crates: pat('corners', 6, 1), ice: pat('cross', 8, 3)
+      crates: pat('corners', 6, 1), ice: pat('cross', 6, 3)
     },
     {
       name: '세 색 창고', moves: 22, score: 1700,
@@ -187,9 +187,9 @@
       goals: [{ k: 'special', s: 'propeller', n: 2 }, { k: 'gem', t: 3, n: 10 }]
     },
     {
-      name: '상자 미로', moves: 21, score: 1800,
+      name: '상자 미로', moves: 23, score: 1800,
       goals: [{ k: 'crate' }, { k: 'ice' }],
-      crates: pat('diagonal', 8, 1), ice: pat('ring', 8, 0)
+      crates: pat('diagonal', 8, 1), ice: pat('ring', 4, 0)
     },
     {
       name: '보물 두 개', moves: 24, score: 1700,
@@ -197,12 +197,13 @@
       eggs: [[4, 2], [4, 6]], crates: pat('corners', 4, 6)
     },
     {
-      name: '얼음 폭풍 · 폭탄', moves: 22, score: 1900,
-      goals: [{ k: 'ice' }, { k: 'special', s: 'bomb', n: 2 }],
-      ice: pat('checker', 12, 1)
+      /* v1.7.45 — L·T 폭탄 '만들기' 미션을 없애고, 로열킹덤식 '특수 블록 발동' 미션으로 */
+      name: '얼음 폭풍', moves: 24, score: 1900,
+      goals: [{ k: 'ice' }, { k: 'specialUse', n: 2 }],
+      ice: pat('checker', 7, 1)
     },
     {
-      name: '로켓 세 발', moves: 22, score: 1900,
+      name: '로켓 두 발', moves: 22, score: 1900,
       goals: [{ k: 'special', s: 'rocket', n: 2 }, { k: 'gem', t: 2, n: 8 }],
       crates: pat('stripes', 5, 2)
     },
@@ -214,18 +215,18 @@
     {
       name: '얼음 성벽', moves: 19, score: 2100,
       goals: [{ k: 'ice' }, { k: 'crate' }, { k: 'gem', t: 1, n: 8 }],
-      ice: pat('hourglass', 10, 0), crates: pat('corners', 4, 3)
+      ice: pat('hourglass', 7, 0), crates: pat('corners', 4, 3)
     },
     {
-      name: '왕관 보물 찾기', moves: 22, score: 2100,
-      goals: [{ k: 'egg', n: 2 }, { k: 'special', s: 'propeller', n: 2 }, { k: 'gem', t: 5, n: 8 }],
-      eggs: [[4, 3], [5, 5]], ice: pat('diagonal', 8, 2)
+      name: '왕관 보물 찾기', moves: 24, score: 2100,
+      goals: [{ k: 'egg', n: 2 }, { k: 'specialUse', n: 2 }, { k: 'gem', t: 5, n: 8 }],
+      eggs: [[4, 3], [5, 5]], ice: pat('diagonal', 4, 2)
     }
     ];
   }
 
   var GEN_PATS = ['cross', 'corners', 'diagonal', 'bottom', 'checker', 'ring', 'stripes', 'hourglass', 'lowcorners'];
-  var GEN_NAMES = ['얼음 창고', '상자 마을', '황금알 여행', '로켓 공방', '왕관 광산'];
+  var GEN_NAMES = ['얼음 창고', '상자 마을', '황금알 여행', '특수 공방', '왕관 광산'];
   var PAT_LABEL = {
     cross: '십자', corners: '네 모서리', diagonal: '대각선', bottom: '아래줄', checker: '체크',
     ring: '고리', stripes: '줄무늬', hourglass: '모래시계', lowcorners: '모서리'
@@ -238,7 +239,7 @@
     var p1 = GEN_PATS[(k * 2) % GEN_PATS.length];
     var p2 = GEN_PATS[(k * 2 + 3) % GEN_PATS.length];
     var c1 = (k * 2) % 6, c2 = (c1 + 2) % 6, c3 = (c1 + 4) % 6;
-    var moves = Math.max(17, 20 - Math.floor(k / 5));
+    var moves = Math.max(18, 22 - Math.floor(k / 5));
     var score = 1900 + k * 90;
     var extra = Math.floor(k / 5);
     var suffix = ' · ' + (PAT_LABEL[p1] || '무늬');
@@ -246,13 +247,13 @@
       return {
         name: GEN_NAMES[0] + suffix, moves: moves, score: score,
         goals: [{ k: 'ice' }, { k: 'gem', t: c1, n: 9 }, { k: 'gem', t: c2, n: 8 }],
-        ice: pat(p1, 11 + Math.min(6, extra * 2), k)
+        ice: pat(p1, 4 + Math.min(3, extra * 2), k)
       };
     }
     if (kind === 1) {
       return {
         name: GEN_NAMES[1] + ' · ' + (PAT_LABEL[p2] || '무늬'), moves: moves, score: score,
-        goals: [{ k: 'crate' }, { k: 'gem', t: c2, n: 9 }, { k: 'special', s: 'propeller', n: 2 }],
+        goals: [{ k: 'crate' }, { k: 'gem', t: c2, n: 9 }, { k: 'specialUse', n: 2 }],
         crates: pat(p2, 6 + Math.min(4, extra), k)
       };
     }
@@ -261,13 +262,14 @@
         name: GEN_NAMES[2] + suffix, moves: moves + 3, score: score,
         goals: [{ k: 'egg', n: 2 }, { k: 'ice' }, { k: 'gem', t: c3, n: 8 }],
         eggs: [[4, 2 + (k % 4)], [5, 4 + (k % 3)]],
-        ice: pat(p1, 8 + Math.min(4, extra), k + 1)
+        ice: pat(p1, 4 + Math.min(3, extra), k + 1)
       };
     }
     if (kind === 3) {
+      /* v1.7.45 — 폭탄(L·T) '만들기' 대신 특수 블록 '발동' 미션 */
       return {
         name: GEN_NAMES[3] + ' · ' + (PAT_LABEL[p2] || '무늬'), moves: moves, score: score,
-        goals: [{ k: 'special', s: (k % 2 ? 'bomb' : 'rocket'), n: 2 }, { k: 'gem', t: c1, n: 8 }, { k: 'gem', t: c2, n: 8 }],
+        goals: [{ k: 'specialUse', n: 2 + (extra > 1 ? 1 : 0) }, { k: 'gem', t: c1, n: 8 }, { k: 'gem', t: c2, n: 8 }],
         crates: pat(p2, 5, k)
       };
     }
@@ -276,7 +278,7 @@
       goals: [{ k: 'egg', n: 2 }, { k: 'crate' }, { k: 'ice' }, { k: 'gem', t: c1, n: 8 }],
       eggs: [[4, 3], [5, 5]],
       crates: pat(p2, 5, k + 2),
-      ice: pat(p1, 8, k + 3)
+      ice: pat(p1, 4, k + 3)
     };
   }
 
@@ -287,24 +289,26 @@
   }
 
   /**
-   * 얼음이 갇혀서 깰 수 없게 되는 자리를 바로잡는다.
-   * · 2×2 로 꽉 찬 얼음 덩어리 — 안쪽 얼음은 옆 칸 매치도, 3개 매치도 닿지 않는다
-   * · 상하좌우가 모두 얼음인 칸 — 부술 수 있는 이웃이 하나도 없다
+   * 얼음이 갇혀서 깰 수 없게 되는 자리를 바로잡는다 (v1.7.45 규칙 기준).
+   * 이제 얼음은 '그 칸의 보석이 줄 매치나 특수 효과로 직접 지워질 때'만 깨진다.
+   * 그런데 얼음 칸의 보석은 스와이프로 움직이지 않으므로, 그 보석이 낄 수 있는
+   * 줄 매치는 옆 칸 두 개가 보석을 가진 빈 칸(상자·알·얼음이 아님)이어야만 만들 수 있다.
+   * → 가로 한 방향 또는 세로 한 방향이라도 그런 짝이 있어야 '깰 수 있는 얼음'이다.
    * 나쁜 칸은 버리는 대신 '다른 빈칸'으로 옮기고, 그래도 안 되면 뺀다(개수 유지).
    */
-  function iceBad(set, r, c) {
-    var up = !!set[keyOf(r - 1, c)], dn = !!set[keyOf(r + 1, c)];
-    var lf = !!set[keyOf(r, c - 1)], rt = !!set[keyOf(r, c + 1)];
-    if (up && dn && lf && rt) return true;
-    if (up && lf && set[keyOf(r - 1, c - 1)]) return true;
-    if (up && rt && set[keyOf(r - 1, c + 1)]) return true;
-    if (dn && lf && set[keyOf(r + 1, c - 1)]) return true;
-    if (dn && rt && set[keyOf(r + 1, c + 1)]) return true;
-    return false;
+  function iceBad(set, r, c, blocked) {
+    blocked = blocked || {};
+    function open(rr, cc) {
+      return inB(rr, cc) && !set[keyOf(rr, cc)] && !blocked[keyOf(rr, cc)];
+    }
+    var h = open(r, c - 1) && open(r, c + 1);
+    var v = open(r - 1, c) && open(r + 1, c);
+    return !(h || v);
   }
 
-  function sanitizeIce(list, avoid) {
+  function sanitizeIce(list, avoid, avoidCols) {
     avoid = avoid || {};
+    avoidCols = avoidCols || {};
     var cur = uniqCells(list);
     var guard = 0;
     while (guard++ < 120) {
@@ -312,25 +316,55 @@
       cur.forEach(function (p) { set[keyOf(p[0], p[1])] = true; });
       var bad = -1;
       for (var i = 0; i < cur.length; i++) {
-        if (iceBad(set, cur[i][0], cur[i][1])) { bad = i; break; }
+        if (iceBad(set, cur[i][0], cur[i][1], avoid)) { bad = i; break; }
       }
       if (bad < 0) break;
       var placed = false;
       for (var t = 0; t < 60 && !placed; t++) {
         var nr = rnd(ROWS), nc = rnd(COLS), k = keyOf(nr, nc);
-        if (set[k] || avoid[k]) continue;
+        if (set[k] || avoid[k] || avoidCols[nc]) continue;
         cur[bad] = [nr, nc];
         var set2 = {};
         cur.forEach(function (p) { set2[keyOf(p[0], p[1])] = true; });
         var ok = true;
         for (var j = 0; j < cur.length; j++) {
-          if (iceBad(set2, cur[j][0], cur[j][1])) { ok = false; break; }
+          if (iceBad(set2, cur[j][0], cur[j][1], avoid)) { ok = false; break; }
         }
         if (ok) placed = true;
       }
       if (!placed) cur.splice(bad, 1);        /* 옮길 곳이 없으면 한 칸 뺀다 */
     }
     return uniqCells(cur);
+  }
+
+  /**
+   * 얼음을 원하는 개수까지 '깰 수 있는 자리'에만 채운다 (v1.7.45).
+   * 옛 규칙에서는 옆 칸 매치로도 깨져서 얼음이 촘촘해도 됐지만, 이제는 그 칸의 보석이
+   * 직접 지워져야 하므로 줄 매치가 가능한 자리만 골라 놓는다.
+   */
+  function growIce(list, want, blocked, avoidCols) {
+    blocked = blocked || {};
+    avoidCols = avoidCols || {};
+    var out = uniqCells(list);
+    var guard = 0;
+    while (out.length < want && guard++ < 500) {
+      var r = rnd(ROWS), c = rnd(COLS), k = keyOf(r, c);
+      if (blocked[k] || avoidCols[c]) continue;
+      var dup = false;
+      for (var i = 0; i < out.length; i++) if (out[i][0] === r && out[i][1] === c) { dup = true; break; }
+      if (dup) continue;
+      var set = {};
+      out.forEach(function (p) { set[keyOf(p[0], p[1])] = true; });
+      set[k] = true;
+      if (iceBad(set, r, c, blocked)) continue;
+      var ok = true;
+      for (var j = 0; j < out.length; j++) {
+        if (iceBad(set, out[j][0], out[j][1], blocked)) { ok = false; break; }
+      }
+      if (!ok) continue;
+      out.push([r, c]);
+    }
+    return out;
   }
 
   /** 황금알 자리 — 매 판 좌우로 조금씩 흔들어 다른 자리에 나오게 한다 */
@@ -382,15 +416,21 @@
     eggList = eggList.filter(function (p) { return !crateSet[keyOf(p[0], p[1])]; });
     var eggSet = {};
     eggList.forEach(function (p) { eggSet[keyOf(p[0], p[1])] = true; });
+    /* v1.7.45 — 황금알은 이제 얼음을 밀지 못한다. 알이 내려오는 세로줄에는 얼음을 놓지 않는다 */
+    var finalEggCols = {};
+    eggList.forEach(function (p) { finalEggCols[p[1]] = true; });
 
     var iceList = uniqCells(raw.ice).filter(function (p) {
-      return !crateSet[keyOf(p[0], p[1])] && !eggSet[keyOf(p[0], p[1])];
+      return !crateSet[keyOf(p[0], p[1])] && !eggSet[keyOf(p[0], p[1])] && !finalEggCols[p[1]];
     });
     var taken = {};
     crateList.forEach(function (p2) { taken[keyOf(p2[0], p2[1])] = true; });
     eggList.forEach(function (p2) { taken[keyOf(p2[0], p2[1])] = true; });
-    iceList = fillCells(iceList, wantIce, function (r, c) { return !taken[keyOf(r, c)]; });
-    iceList = sanitizeIce(iceList, taken);
+    iceList = fillCells(iceList, wantIce, function (r, c) {
+      return !taken[keyOf(r, c)] && !finalEggCols[c];
+    });
+    iceList = sanitizeIce(iceList, taken, finalEggCols);
+    if (iceList.length < wantIce) iceList = growIce(iceList, wantIce, taken, finalEggCols);
 
     cfg.crates = crateList;
     cfg.eggs = eggList;
@@ -421,9 +461,12 @@
     }
     if (wants('ice') && !cfg.ice.length) {
       var blocked = {};
+      var eggCols3 = {};
       cfg.crates.forEach(function (p) { blocked[keyOf(p[0], p[1])] = true; });
-      cfg.eggs.forEach(function (p) { blocked[keyOf(p[0], p[1])] = true; });
-      cfg.ice = sanitizeIce(fillCells([], 8, function (r, c) { return !blocked[keyOf(r, c)]; }), blocked);
+      cfg.eggs.forEach(function (p) { blocked[keyOf(p[0], p[1])] = true; eggCols3[p[1]] = true; });
+      cfg.ice = sanitizeIce(fillCells([], 8, function (r, c) {
+        return !blocked[keyOf(r, c)] && !eggCols3[c];
+      }), blocked, eggCols3);
     }
     if (wants('egg') && !cfg.eggs.length) {
       cfg.eggs = [[4, 3]];
@@ -436,6 +479,7 @@
         else if (g.k === 'crate') g.need = cfg.crates.length;
         else if (g.k === 'egg') g.need = cfg.eggs.length;
         else if (g.k === 'special') g.need = 2;
+        else if (g.k === 'specialUse') g.need = 3;
       }
     });
     return cfg;
@@ -470,6 +514,7 @@
   var crate = [];      // crate[r][c] = true | null
   var ice = [];        // ice[r][c] = true | false
   var fxFast = false;
+  var SPEED = 1;                  // QA용 시간 배율 (_speed) — 실제 플레이에서는 1
   var FLY_MS = 440;      // 프로펠러 비행 시간 (검증용으로 늘릴 수 있다)
   var gen = 0;
   function bumpGen() { return ++gen; }
@@ -504,7 +549,7 @@
   var SPECIAL_POP = { rainbow: '무지개!', bomb: '폭탄!', propeller: '프로펠러!', rocketH: '로켓!', rocketV: '로켓!' };
 
   function $(id) { return document.getElementById(id); }
-  function wait(ms) { return new Promise(function (res) { setTimeout(res, ms); }); }
+  function wait(ms) { return new Promise(function (res) { setTimeout(res, Math.max(0, ms * SPEED)); }); }
   function rnd(n) { return Math.floor(Math.random() * n); }
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function inB(r, c) { return r >= 0 && r < ROWS && c >= 0 && c < COLS; }
@@ -668,7 +713,7 @@
   }
 
   function pushMotion(node, dur, step, done) {
-    motions.push({ node: node, t: 0, dur: dur, step: step, done: done });
+    motions.push({ node: node, t: 0, dur: Math.max(0, dur * SPEED), step: step, done: done });
     motionKick();
   }
 
@@ -699,8 +744,8 @@
   }
 
   function cellPx() {
-    var rect = el.board.getBoundingClientRect();
-    return rect.width / COLS;
+    var m = boardMetrics();
+    return m ? m.cw : 0;
   }
 
   /** 보드를 화면에 맞는 정사각형으로 (가로·세로 중 짧은 쪽) */
@@ -1369,6 +1414,7 @@
       var map = { propeller: '🚁', rocket: '🚀', bomb: '💣', rainbow: '🌈' };
       return '<span class="m-ico" aria-hidden="true">' + (map[g.s] || '✨') + '</span>';
     }
+    if (g.k === 'specialUse') return '<span class="m-ico" aria-hidden="true">✨</span>';
     return '<span class="m-ico" aria-hidden="true">✨</span>';
   }
 
@@ -1380,6 +1426,7 @@
     if (g.k === 'special') {
       return { propeller: '프로펠러 발동', rocket: '로켓 발동', bomb: '폭탄 발동', rainbow: '무지개 발동' }[g.s] || '특수 발동';
     }
+    if (g.k === 'specialUse') return '특수 블록 발동';
     return '목표';
   }
 
@@ -1392,6 +1439,7 @@
     if (g.k === 'special') {
       return { propeller: '프로펠러', rocket: '로켓', bomb: '폭탄', rainbow: '무지개' }[g.s] || '특수';
     }
+    if (g.k === 'specialUse') return '특수 발동';
     return '목표';
   }
 
@@ -1406,6 +1454,7 @@
       var nm = { propeller: '프로펠러', rocket: '로켓', bomb: '폭탄', rainbow: '무지개' }[g.s] || '특수 블록';
       return nm + ' ' + n + '번 터뜨리기';
     }
+    if (g.k === 'specialUse') return '특수 블록 ' + n + '번 터뜨리기';
     return '목표 ' + n + '개';
   }
 
@@ -1468,6 +1517,8 @@
     for (var i = 0; i < G.goals.length; i++) {
       var g = G.goals[i];
       if (g.k === 'special' && g.s === key && g.got < g.need) { g.got++; hit = true; }
+      /* v1.7.45 — 어떤 특수 블록이든 '발동'하면 세는 미션 */
+      else if (g.k === 'specialUse' && g.got < g.need) { g.got++; hit = true; }
     }
     if (hit) {
       updateGoals();
@@ -1541,7 +1592,8 @@
           /* 알이 내려올 세로줄에 상자가 있으면 고르지 않는다 (알이 갇히는 자리 방지) */
           for (var c = 1; c < COLS - 1 && !spot; c++) {
             var colBlocked = false;
-            for (var rr2 = 0; rr2 < ROWS; rr2++) if (crate[rr2][c]) { colBlocked = true; break; }
+            /* 얼음도 알을 막는다(밀지 않으므로) — 얼음·상자가 있는 세로줄은 피한다 */
+            for (var rr2 = 0; rr2 < ROWS; rr2++) if (crate[rr2][c] || ice[rr2][c]) { colBlocked = true; break; }
             if (colBlocked) continue;
             for (var r = 1; r <= 2 && !spot; r++) {
               if (grid[r] && grid[r][c] && !crate[r][c] && !ice[r][c] && grid[r][c].type !== 'egg') spot = { r: r, c: c };
@@ -1555,14 +1607,23 @@
       } else if (g.k === 'ice') {
         var have = countGrid(ice);
         var add = left - have;
-        for (var guard = 0; guard < 40 && add > 0; guard++) {
+        var blockedIce = {};
+        var eggColsT = {};
+        for (var br = 0; br < ROWS; br++) {
+          for (var bc = 0; bc < COLS; bc++) {
+            if (crate[br][bc]) blockedIce[keyOf(br, bc)] = true;
+            if (grid[br][bc] && grid[br][bc].type === 'egg') { blockedIce[keyOf(br, bc)] = true; eggColsT[bc] = true; }
+          }
+        }
+        for (var guard = 0; guard < 60 && add > 0; guard++) {
           var rr = 2 + rnd(ROWS - 2), cc = rnd(COLS);
           if (ice[rr][cc] || crate[rr][cc] || !grid[rr][cc]) continue;
-          /* 새로 넣는 얼음이 2×2 덩어리·사방 막힘을 만들면 넣지 않는다 (못 깨는 얼음 방지) */
+          if (eggColsT[cc]) continue;                      /* 알이 내려올 세로줄에는 얼음을 놓지 않는다 */
+          /* 새로 넣는 얼음이 '깰 수 없는 자리'를 만들면 넣지 않는다 */
           var tmp = {};
           for (var ir = 0; ir < ROWS; ir++) for (var ic = 0; ic < COLS; ic++) if (ice[ir][ic]) tmp[keyOf(ir, ic)] = true;
           tmp[keyOf(rr, cc)] = true;
-          if (iceBad(tmp, rr, cc)) continue;
+          if (iceBad(tmp, rr, cc, blockedIce)) continue;
           ice[rr][cc] = true;
           add--;
         }
@@ -1623,8 +1684,10 @@
   /**
    * 🥚 황금알은 한 수마다 한 칸씩 내려온다 (v1.7.30)
    * · 아래가 비면 중력으로 그냥 내려간다 (refill)
-   * · 두 수 동안 못 내려오면(아래가 보석·상자·얼음) 그 칸을 밀어내고 한 칸 내려온다
+   * · 두 수 동안 못 내려오면(아래가 보석·상자) 그 칸을 밀어내고 한 칸 내려온다
    *   → 바닥 3칸이 상자로 막혀 알을 영영 못 꺼내는 판(=클리어 불가)이 생기지 않는다
+   * · ❄️ v1.7.45 — 얼음은 밀지 않는다. "얼음은 그 칸 보석을 맞춰야 깨진다"는 규칙에 맞춰
+   *   알은 얼음 앞에서 기다리고, 대신 판을 깔 때 알 세로줄에는 얼음을 놓지 않는다.
    * 반환값: 이번 수에 길을 열어 내려온 알 수
    */
   async function descendEggs() {
@@ -1639,11 +1702,11 @@
         var below = grid[r + 1][c];
         if (!belowCrate && !below) { g.stuck = 0; continue; }   /* 아래가 비면 refill 이 내려 준다 */
         if (below && below.type === 'egg') continue;             /* 아래 알이 먼저 */
+        if (iceOn(r + 1, c)) { g.stuck = 0; continue; }          /* 얼음은 밀지 않는다 — 얼음 속 보석을 맞춰 길을 낸다 */
         g.stuck = (g.stuck || 0) + 1;
         if (g.stuck < 2) continue;
         g.stuck = 0;
         if (belowCrate) { if (damageCrate(r + 1, c)) moved++; continue; }
-        if (iceOn(r + 1, c)) breakIce(r + 1, c);
         collect(below);
         addScore(BASE * 0.5);
         popText(r + 1, c, '⬇', 'is-special');
@@ -1712,12 +1775,9 @@
         }
       });
 
-      // ❄️ 옆 칸 얼음도 함께 깨진다 — 얼음에 갇힌 보석은 '옆에서 맞추면' 녹는다 (v1.7.30)
-      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) {
-        if (inB(p.r + d[0], p.c + d[1]) && ice[p.r + d[0]][p.c + d[1]]) {
-          if (breakIce(p.r + d[0], p.c + d[1])) iceHits++;
-        }
-      });
+      // ❄️ (v1.7.45) 옆 칸 얼음은 더 이상 함께 깨지지 않는다 —
+      //    얼음은 '그 칸의 보석'이 줄 매치·특수 효과로 직접 지워질 때만 깨진다.
+      //    (바로 옆 칸에서 터뜨려도 얼음 속 보석이 지워지지 않았으면 그대로 남는다)
 
       var sp = specOf(g);
       if (sp === 'rainbow') audioKind = 'rainbow';
@@ -1905,27 +1965,32 @@
   }
 
   /** 두 칸을 맞바꾼 뒤 벌어지는 일 (콤보 포함) */
+  /**
+   * 두 칸을 맞바꾼다.
+   * 반환값: true = 이 수를 처리했다(스왑·되돌리기 애니메이션까지 맡음)
+   *          false = 아무것도 하지 않았다(잠금·빈 칸·알·얼음) → 드래그 쪽이 제자리로 돌린다
+   */
   async function attemptSwap(r1, c1, r2, c2) {
-    if (G.busy || G.phase !== 'playing') return;
-    if (!inB(r1, c1) || !inB(r2, c2)) return;
-    if (Math.abs(r1 - r2) + Math.abs(c1 - c2) !== 1) return;
+    if (G.busy || G.phase !== 'playing') return false;
+    if (!inB(r1, c1) || !inB(r2, c2)) return false;
+    if (Math.abs(r1 - r2) + Math.abs(c1 - c2) !== 1) return false;
 
     var a0 = grid[r1][c1];
     var b0 = grid[r2][c2];
-    if (!a0 || !b0) return;
+    if (!a0 || !b0) return false;
     if (a0.type === 'egg' || b0.type === 'egg') {
       // 황금알은 직접 옮길 수 없어요 — 살짝 흔들어 알려 준다
       shakeSwap(r1, c1, r2, c2);
       if (window.Sfx) Sfx.block();
       setCheer('🥚 황금알은 옮길 수 없어요 · 아래를 비우면 스스로 내려와요');
-      return;
+      return false;
     }
-    /* ❄️ 얼음에 갇힌 보석은 스와이프로 움직이지 않는다 — 주변 매치·특수블록으로 얼음을 깨야 한다 */
+    /* ❄️ 얼음에 갇힌 보석은 스와이프로 움직이지 않는다 — 얼음 속 보석을 맞춰야 깨진다 */
     if (iceOn(r1, c1) || iceOn(r2, c2)) {
       shakeSwap(r1, c1, r2, c2);
       if (window.Sfx) Sfx.block();
-      setCheer('❄️ 얼음에 갇힌 보석은 움직이지 않아요 · 옆에서 맞추면 얼음이 깨져요');
-      return;
+      setCheer('❄️ 얼음에 갇힌 보석은 움직이지 않아요 · 얼음 속 보석을 맞추면 깨져요');
+      return false;
     }
 
     G.busy = true;
@@ -1951,7 +2016,7 @@
       place(a, r2, c2, SWAP_MS, EASE_SWAP),
       place(b, r1, c1, SWAP_MS, EASE_SWAP)
     ]);
-    if (myGen !== gen) return;
+    if (myGen !== gen) return true;
     G.stage = 'swap-done';
 
     var sa = specOf(a), sb = specOf(b);
@@ -1975,19 +2040,19 @@
           expandSpecials(comboSet.set, trig);
         }
         await clearCells(comboSet.set, { mult: 1, bonus: comboSet.bonus || 0 });
-        if (myGen !== gen) return;
+        if (myGen !== gen) return true;
         G.stage = 'combo-cleared';
         await wait(90);
         await refill();
         await settleEggs();
-        if (myGen !== gen) return;
+        if (myGen !== gen) return true;
         G.stage = 'combo-refilled';
         await resolveCascades(2);
-        if (myGen !== gen) return;
+        if (myGen !== gen) return true;
         G.stage = 'combo-cascaded';
         await afterMove();
         G.stage = 'combo-after';
-        return;
+        return true;
       }
     }
 
@@ -1998,10 +2063,10 @@
       var spot = sa ? aPos : bPos;
       G.stage = 'swap-fire';
       await dischargeSpecial(spot.r, spot.c, { bonus: 90 });
-      if (myGen !== gen) return;
+      if (myGen !== gen) return true;
       G.stage = 'swap-fired';
       await afterMove();
-      return;
+      return true;
     }
 
     // ---- 일반 매치 ----
@@ -2018,14 +2083,15 @@
       G.lastSwap = null;
       G.busy = false;
       scheduleHint();
-      return;
+      return true;                  // 되돌리기 애니메이션까지 처리했으니 드래그는 손대지 않는다
     }
 
     G.movesLeft--;
     updateHud();
     await resolveCascades(1);
-    if (myGen !== gen) return;
+    if (myGen !== gen) return true;
     await afterMove();
+    return true;
   }
 
   function shakeSwap(r1, c1, r2, c2) {
@@ -2525,6 +2591,7 @@
         writeT(g.el, c, r, 1, 1);
         g.el.classList.remove('is-clearing', 'is-swapping');
         g.el.classList.remove('is-selected');
+        g.el.classList.remove('is-dragging');
       }
     }
     if (el.fx) el.fx.innerHTML = '';
@@ -2554,32 +2621,46 @@
      ============================================================ */
   var pointerTouchSeen = false;   // 이 브라우저의 포인터 이벤트가 터치까지 처리한다
 
-  /** 보드 사각형 — 레이아웃이 아직 0 이어도 쓸 수 있게 한 번 더 시도한다 */
-  function boardRect() {
-    var rect = el.board.getBoundingClientRect();
-    if (rect && rect.width > 0 && rect.height > 0) return rect;
-    var w = el.board.offsetWidth || el.board.clientWidth || 0;
-    var h = el.board.offsetHeight || el.board.clientHeight || 0;
-    if (!w || !h) { fitBoard(); w = el.board.offsetWidth || 0; h = el.board.offsetHeight || 0; }
-    return { left: rect ? rect.left : 0, top: rect ? rect.top : 0, width: w || rect.width || 0, height: h || rect.height || 0 };
+  /* ---- 보드 좌표 ----
+     v1.7.45: 좌표는 '보석 레이어(#ryGems)' 기준으로 잰다.
+     보석은 inset:3px 레이어 안에서 12.5% 칸으로 그려지므로, 테두리를 포함한 보드
+     사각형으로 계산하면 가장자리에서 최대 3px(한 칸의 약 7%)씩 어긋나 다른 칸을
+     집을 수 있었다. 레이어가 아직 0 크기면 fitBoard() 로 한 번 더 시도한다. */
+  function boardMetrics() {
+    var node = el.gems || el.board;
+    var rect = node ? node.getBoundingClientRect() : null;
+    if (!rect || !rect.width || !rect.height) {
+      fitBoard();
+      node = el.gems || el.board;
+      rect = node ? node.getBoundingClientRect() : null;
+    }
+    if (!rect || !rect.width || !rect.height) {
+      var w = (el.board && (el.board.offsetWidth || el.board.clientWidth)) || 0;
+      var h = (el.board && (el.board.offsetHeight || el.board.clientHeight)) || 0;
+      if (!w || !h) return null;
+      rect = { left: 0, top: 0, width: w, height: h };
+    }
+    return {
+      left: rect.left, top: rect.top, width: rect.width, height: rect.height,
+      cw: rect.width / COLS, ch: rect.height / ROWS
+    };
   }
 
-  function cellFromPoint(clientX, clientY) {
-    var rect = boardRect();
-    if (!rect || !rect.width || !rect.height) return null;
-    var x = (clientX - rect.left) / rect.width;
-    var y = (clientY - rect.top) / rect.height;
-    if (x < 0 || x > 1 || y < 0 || y > 1) return null;
-    var c = Math.min(COLS - 1, Math.floor(x * COLS));
-    var r = Math.min(ROWS - 1, Math.floor(y * ROWS));
+  function cellFromPoint(clientX, clientY, m) {
+    m = m || boardMetrics();
+    if (!m || !m.width || !m.height) return null;
+    if (clientX < m.left || clientY < m.top || clientX > m.left + m.width || clientY > m.top + m.height) return null;
+    var c = Math.min(COLS - 1, Math.floor((clientX - m.left) / m.width * COLS));
+    var r = Math.min(ROWS - 1, Math.floor((clientY - m.top) / m.height * ROWS));
     return { r: r, c: c };
   }
 
   function select(r, c) {
     deselect();
+    var g = grid[r] && grid[r][c];
+    if (!g) return;
     selected = { r: r, c: c };
-    var g = grid[r][c];
-    if (g) g.el.classList.add('is-selected');
+    g.el.classList.add('is-selected');
   }
 
   function deselect() {
@@ -2589,99 +2670,174 @@
     selected = null;
   }
 
-  /* ---- 드래그 상태 기계 (포인터·터치·마우스가 함께 쓴다) ---- */
+  /* ---- 드래그 상태 기계 (포인터·터치·마우스가 함께 쓴다) ----
+     v1.7.45 '부드러움' 개선
+     · 방향 판정 문턱 3px (예전 max(4px, 한 칸의 14%)) → 손가락이 거의 바로 따라온다
+     · 방향을 정하는 순간 두 보석의 진행 중 모션을 취소해 낙하·복귀 애니메이션과 싸우지 않는다
+     · 한 칸의 32% 이상 끌면 교환, 16% 이상 + 빠른 플릭(0.55px/ms)도 교환
+     · 0.42칸 미만이면 더 우세한 축으로 바꿀 수 있다 (축 재선택)
+     · 칸 크기·보드 위치는 드래그 시작 때 한 번만 읽는다 (프레임마다 레이아웃 계산 X)
+     · 교환이 거절되면(알·얼음·빈 칸·잠금) 반드시 제자리로 되돌린다
+   */
+  var DRAG_DIR_PX = 3;
+  var DRAG_STEAL = 0.42;
+  var COMMIT_RATIO = 0.32;
+  var FLICK_RATIO = 0.16;
+  var FLICK_SPEED = 0.55;
+
+  function nowMs() {
+    return (window.performance && window.performance.now) ? window.performance.now() : Date.now();
+  }
+
   function dragStart(x, y, id) {
     if (drag) return false;                       // 두 번째 손가락은 무시
     if (G.phase !== 'playing' || G.busy) return false;
-    var p = cellFromPoint(x, y);
+    var m = boardMetrics();
+    var p = cellFromPoint(x, y, m);
     if (!p) return false;
+    var g = grid[p.r] && grid[p.r][p.c];
+    if (!g) return false;                         // 빈 칸(상자·알이 빠진 칸)에서는 시작하지 않는다
+    var t = nowMs();
     drag = {
-      id: id, r: p.r, c: p.c,
-      x0: x, y0: y, dir: null,
-      dx: 0, dy: 0, nr: p.r, nc: p.c
+      id: id, r: p.r, c: p.c, m: m,
+      x0: x, y0: y, dir: null, dx: 0, dy: 0, nr: p.r, nc: p.c,
+      lx: x, ly: y, lt: t, vx: 0, vy: 0, warned: false,
+      a: null, b: null, br: p.r, bc: p.c
     };
     stopHint();
     hideMission();                               // 미션 배너는 첫 터치에 바로 닫힌다 (게임은 계속)
     return true;
   }
 
+  function dragWarn(d, nr, nc, msg) {
+    shakeSwap(d.r, d.c, nr, nc);
+    if (window.Sfx) Sfx.block();
+    setCheer(msg);
+    d.warned = true;
+  }
+
+  /** 지금 움직일 방향축을 고른다 — 옮길 수 없는 대상(알·얼음·빈 칸)이면 null */
+  function dragAxis(d, dx, dy) {
+    var dir = Math.abs(dx) >= Math.abs(dy) ? 'h' : 'v';
+    var nr = d.r + (dir === 'v' ? (dy > 0 ? 1 : -1) : 0);
+    var nc = d.c + (dir === 'h' ? (dx > 0 ? 1 : -1) : 0);
+    if (!inB(nr, nc)) return null;
+    var a = grid[d.r] && grid[d.r][d.c];
+    var b = grid[nr] && grid[nr][nc];
+    if (!a || !b) return null;
+    if (a.type === 'egg' || b.type === 'egg') {
+      if (!d.warned) dragWarn(d, nr, nc, '🥚 황금알은 옮길 수 없어요 · 아래를 비우면 스스로 내려와요');
+      return null;
+    }
+    if (iceOn(d.r, d.c) || iceOn(nr, nc)) {
+      if (!d.warned) dragWarn(d, nr, nc, '❄️ 얼음에 갇힌 보석은 움직이지 않아요 · 얼음 속 보석을 맞추면 깨져요');
+      return null;
+    }
+    return { dir: dir, nr: nr, nc: nc, a: a, b: b };
+  }
+
+  /** 고른 축에 두 보석을 붙인다 (축을 바꾸면 예전 상대는 제자리로) */
+  function dragAttach(d, ax) {
+    if (d.b && d.b !== ax.b) place(d.b, d.br, d.bc, 0);
+    d.dir = ax.dir; d.nr = ax.nr; d.nc = ax.nc;
+    d.a = ax.a; d.b = ax.b; d.br = ax.nr; d.bc = ax.nc;
+    cancelMotion(d.a.el);                        // 진행 중이던 낙하·복귀와 싸우지 않게
+    cancelMotion(d.b.el);
+    d.a.el.classList.remove('is-selected');
+    d.a.el.classList.add('is-dragging');
+    deselect();
+  }
+
+  function dragDetach(d) {
+    if (d && d.a && d.a.el) d.a.el.classList.remove('is-dragging');
+  }
+
   function dragMove(x, y) {
     if (!drag) return false;
-    var px = cellPx();
-    if (!px) return false;
-    var dx = x - drag.x0;
-    var dy = y - drag.y0;
+    var d = drag;
+    var m = d.m || boardMetrics();
+    if (!m || !m.cw) return false;
+    var px = m.cw;
+    var dx = x - d.x0, dy = y - d.y0;
 
-    if (!drag.dir) {
-      var threshold = Math.max(4, px * 0.14);
-      if (Math.abs(dx) < threshold && Math.abs(dy) < threshold) return false;
-      drag.dir = Math.abs(dx) >= Math.abs(dy) ? 'h' : 'v';
-      drag.nr = drag.r + (drag.dir === 'v' ? (dy > 0 ? 1 : -1) : 0);
-      drag.nc = drag.c + (drag.dir === 'h' ? (dx > 0 ? 1 : -1) : 0);
-      if (!inB(drag.nr, drag.nc)) { drag.dir = null; return false; }
-      drag.a = grid[drag.r] && grid[drag.r][drag.c];
-      drag.b = grid[drag.nr] && grid[drag.nr][drag.nc];
-      if (!drag.a || !drag.b) { drag.dir = null; return false; }
-      /* ❄️ 얼음에 갇힌 보석은 끌어도 움직이지 않는다 (v1.7.30) */
-      if (iceOn(drag.r, drag.c) || iceOn(drag.nr, drag.nc)) {
-        shakeSwap(drag.r, drag.c, drag.nr, drag.nc);
-        if (window.Sfx) Sfx.block();
-        setCheer('❄️ 얼음에 갇힌 보석은 움직이지 않아요 · 옆에서 맞추면 얼음이 깨져요');
-        drag.dir = null;
-        return false;
+    var t = nowMs();
+    var dt = Math.max(1, t - d.lt);
+    d.vx = (x - d.lx) / dt;                      // px/ms — 손을 뗄 때 플릭 판정에 쓴다
+    d.vy = (y - d.ly) / dt;
+    d.lx = x; d.ly = y; d.lt = t;
+
+    if (!d.dir) {
+      if (Math.abs(dx) < DRAG_DIR_PX && Math.abs(dy) < DRAG_DIR_PX) return false;
+      var ax = dragAxis(d, dx, dy);
+      if (!ax) return false;
+      dragAttach(d, ax);
+    } else if (Math.abs(d.dx) < px * DRAG_STEAL && Math.abs(d.dy) < px * DRAG_STEAL) {
+      /* 아직 많이 끌지 않았으면 더 우세한 축으로 바꿀 수 있다 */
+      var along0 = d.dir === 'h' ? dx : dy;
+      var cross = d.dir === 'h' ? dy : dx;
+      if (Math.abs(cross) > Math.abs(along0) + 3) {
+        var ax2 = dragAxis(d, dx, dy);
+        if (ax2 && (ax2.dir !== d.dir || ax2.nr !== d.nr || ax2.nc !== d.nc)) dragAttach(d, ax2);
       }
-      drag.a.el.style.transition = 'none';
-      drag.b.el.style.transition = 'none';
-      deselect();
     }
-    if (!drag.dir) return false;
+    if (!d.dir) return false;
 
-    var along = drag.dir === 'h' ? dx : dy;
+    var along = d.dir === 'h' ? dx : dy;
     along = clamp(along, -px, px);
-    drag.dx = drag.dir === 'h' ? along : 0;
-    drag.dy = drag.dir === 'v' ? along : 0;
+    d.dx = d.dir === 'h' ? along : 0;
+    d.dy = d.dir === 'v' ? along : 0;
 
-    var ax = (drag.dx / px) * 100;
-    var ay = (drag.dy / px) * 100;
-    drag.a.el.style.transform = 'translate3d(' + (drag.c * 100 + ax) + '%,' + (drag.r * 100 + ay) + '%,0)';
-    drag.b.el.style.transform = 'translate3d(' + (drag.nc * 100 - ax) + '%,' + (drag.nr * 100 - ay) + '%,0)';
+    var ax3 = (d.dx / px) * 100;
+    var ay3 = (d.dy / px) * 100;
+    d.a.el.style.transform = 'translate3d(' + (d.c * 100 + ax3) + '%,' + (d.r * 100 + ay3) + '%,0)';
+    d.b.el.style.transform = 'translate3d(' + (d.nc * 100 - ax3) + '%,' + (d.nr * 100 - ay3) + '%,0)';
     return true;
+  }
+
+  function dragSnapBack(d) {
+    if (!d) return;
+    if (d.a) place(d.a, d.r, d.c, 170, EASE_OUT);
+    if (d.b) place(d.b, d.br, d.bc, 170, EASE_OUT);
+  }
+
+  /** 드래그로 고른 두 칸을 교환한다 — 거절되면 반드시 제자리로 */
+  function dragCommit(d, r2, c2) {
+    var done = attemptSwap(d.r, d.c, r2, c2);
+    if (done && typeof done.then === 'function') {
+      runGuarded(done.then(function (ok) { if (!ok) dragSnapBack(d); }));
+      return;
+    }
+    if (!done) dragSnapBack(d);
   }
 
   function dragEnd(x, y, cancelled) {
     if (!drag) return;
     var d = drag;
     drag = null;
-    if (cancelled || !d) {
-      if (d && d.dir && d.a && d.b) {
-        place(d.a, d.r, d.c, 190, EASE_OUT);
-        place(d.b, d.nr, d.nc, 190, EASE_OUT);
-      }
+    dragDetach(d);
+    if (cancelled) {
+      dragSnapBack(d);
       scheduleHint();
       return;
     }
 
     if (!d.dir) {
       // 움직임 이벤트가 한 번도 없었어도, 손을 뗀 칸이 이웃이면 스와이프로 인정
-      var up = (typeof x === 'number') ? cellFromPoint(x, y) : null;
+      var up = (typeof x === 'number') ? cellFromPoint(x, y, d.m) : null;
       if (up && (up.r !== d.r || up.c !== d.c) && Math.abs(up.r - d.r) + Math.abs(up.c - d.c) === 1) {
-        runGuarded(attemptSwap(d.r, d.c, up.r, up.c));
+        dragCommit(d, up.r, up.c);
         return;
       }
       handleTap(d.r, d.c);
       return;
     }
-    var px = cellPx();
+    var px = (d.m && d.m.cw) || cellPx();
     var along = d.dir === 'h' ? d.dx : d.dy;
-    var a = d.a, b = d.b;
-    if (!a || !b) return;
-
-    if (Math.abs(along) > px * 0.42) {
-      runGuarded(attemptSwap(d.r, d.c, d.nr, d.nc));
-    } else {
-      place(a, d.r, d.c, 190, EASE_OUT);
-      place(b, d.nr, d.nc, 190, EASE_OUT);
-    }
+    var speed = Math.abs(d.dir === 'h' ? d.vx : d.vy);
+    var far = Math.abs(along) > px * COMMIT_RATIO;
+    var flick = Math.abs(along) > px * FLICK_RATIO && speed > FLICK_SPEED;
+    if (far || flick) dragCommit(d, d.nr, d.nc);
+    else dragSnapBack(d);
   }
 
   /* ---- Pointer Events ---- */
@@ -2763,6 +2919,21 @@
   /** 탭 — 특수 블록은 한 번만 눌러도 바로 발동, 일반 보석은 두 번 눌러 교환 */
   function handleTap(r, c) {
     var g = grid[r] && grid[r][c];
+    if (!g) { deselect(); return; }               /* 빈 칸(상자·알이 빠진 칸)은 아무 일도 하지 않는다 */
+    if (g.type === 'egg') {                       /* 황금알은 옮길 수 없다 */
+      deselect();
+      shakeSwap(r, c, r, c);
+      if (window.Sfx) Sfx.block();
+      setCheer('🥚 황금알은 옮길 수 없어요 · 아래를 비우면 스스로 내려와요');
+      return;
+    }
+    if (iceOn(r, c)) {                            /* 얼음 속 보석은 움직이지 않는다 */
+      deselect();
+      shakeSwap(r, c, r, c);
+      if (window.Sfx) Sfx.block();
+      setCheer('❄️ 얼음에 갇힌 보석은 움직이지 않아요 · 얼음 속 보석을 맞추면 깨져요');
+      return;
+    }
     var sp = specOf(g);
     if (selected) {
       if (selected.r === r && selected.c === c) {
@@ -3251,6 +3422,12 @@
     /** QA용: 얼음·상자 상태를 직접 넣는다 */
     _setIceLock: function (r, c, on) { if (inB(r, c)) { ice[r][c] = !!on; syncLayers(); syncIceGems(); } },
     _flyMs: function (ms) { if (ms) FLY_MS = ms; return FLY_MS; },
+    /** QA용: 애니메이션·대기 시간 배율 (0.15~1). 실제 플레이에서는 1 */
+    _speed: function (v) { if (v) SPEED = clamp(v, 0.12, 1); return SPEED; },
+    /** QA용: 화면 좌표 → 칸 (보석 레이어 기준) */
+    _cellAt: function (x, y) { return cellFromPoint(x, y); },
+    /** QA용: 보석 레이어의 위치·칸 크기 */
+    _metrics: function () { return boardMetrics(); },
     _phase: function () { return G.phase; }
   };
 })();

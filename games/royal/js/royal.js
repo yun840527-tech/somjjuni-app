@@ -14,7 +14,7 @@
   var CASCADE_MAX = 5;         // 콤보 배수 상한
   var HINT_DELAY = 3600;       // 힌트까지 조용한 시간
   var SWAP_MS = 195;           // 스왑 애니메이션 (부드러운 easeInOutCubic)
-  var HINT_TEXT = '보석을 밀거나 두 번 눌러 바꿔요 · 특수 블록은 한 번 누르면 발동!';
+  var HINT_TEXT = '보석·황금알을 밀거나 두 번 눌러 바꿔요 · 특수 블록은 한 번 누르면 발동!';
   var EASE_SWAP = 'cubic-bezier(0.645, 0.045, 0.355, 1)';   // easeInOutCubic
   var EASE_OUT = 'cubic-bezier(0.215, 0.61, 0.355, 1)';     // easeOutCubic
   var EASE_SOFT = EASE_OUT;
@@ -163,64 +163,69 @@
   var LEVEL_COUNT = 15;
   function levelTable() {
     return [
-    { name: '하트 모으기', moves: 25, score: 1100, goals: [{ k: 'gem', t: 0, n: 14 }] },
-    { name: '별과 물방울', moves: 24, score: 1400, goals: [{ k: 'gem', t: 2, n: 10 }, { k: 'gem', t: 1, n: 10 }] },
-    { name: '나무 상자 부수기', moves: 24, score: 1400, goals: [{ k: 'crate' }, { k: 'gem', t: 3, n: 10 }], crates: pat('bottom', 5, 0) },
-    { name: '얼음 판 깨기', moves: 23, score: 1500, goals: [{ k: 'ice' }, { k: 'gem', t: 4, n: 10 }], ice: pat('checker', 6, 0) },
+    /* v1.7.46 — 얼음 고정·알 5수 규칙으로 판이 굳는 느낌이 없게 목표를 조금 낮췄다(이동 수는 그대로) */
+    { name: '하트 모으기', moves: 25, score: 1100, goals: [{ k: 'gem', t: 0, n: 12 }] },
+    { name: '별과 물방울', moves: 24, score: 1400, goals: [{ k: 'gem', t: 2, n: 8 }, { k: 'gem', t: 1, n: 8 }] },
+    { name: '나무 상자 부수기', moves: 24, score: 1400, goals: [{ k: 'crate' }, { k: 'gem', t: 3, n: 8 }], crates: pat('bottom', 4, 0) },
+    { name: '얼음 판 깨기', moves: 23, score: 1500, goals: [{ k: 'ice' }, { k: 'gem', t: 4, n: 8 }], ice: pat('checker', 3, 0) },
     {
+      /* v1.7.46 — 23수에 상자·얼음·보석 셋은 빡빡해 상자 6→4 · 얼음 6→4 · 보석 10→8 */
       name: '얼음과 상자', moves: 23, score: 1600,
-      goals: [{ k: 'crate' }, { k: 'ice' }, { k: 'gem', t: 5, n: 10 }],
-      crates: pat('corners', 6, 1), ice: pat('cross', 6, 3)
+      goals: [{ k: 'crate' }, { k: 'ice' }, { k: 'gem', t: 5, n: 6 }],
+      crates: pat('corners', 4, 1), ice: pat('cross', 3, 3)
     },
     {
       name: '세 색 창고', moves: 22, score: 1700,
-      goals: [{ k: 'gem', t: 0, n: 9 }, { k: 'gem', t: 2, n: 9 }, { k: 'gem', t: 4, n: 9 }],
+      goals: [{ k: 'gem', t: 0, n: 7 }, { k: 'gem', t: 2, n: 7 }, { k: 'gem', t: 4, n: 7 }],
       ice: pat('stripes', 8, 2)
     },
     {
       name: '황금알을 내려요', moves: 24, score: 1600,
-      goals: [{ k: 'egg', n: 1 }, { k: 'gem', t: 1, n: 10 }],
+      goals: [{ k: 'egg', n: 1 }, { k: 'gem', t: 1, n: 8 }],   /* v1.7.46 — 보석 10→8 */
       eggs: [[5, 3]], crates: pat('bottom', 4, 4)
     },
     {
       name: '프로펠러 학교', moves: 24, score: 1700,
-      goals: [{ k: 'special', s: 'propeller', n: 2 }, { k: 'gem', t: 3, n: 10 }]
+      goals: [{ k: 'special', s: 'propeller', n: 2 }, { k: 'gem', t: 3, n: 6 }]
     },
     {
+      /* v1.7.46 — 얼음 고정·알 5수 규칙 뒤에도 아이들이 3수 이상 남기고 깨도록 상자 8→6 */
       name: '상자 미로', moves: 23, score: 1800,
       goals: [{ k: 'crate' }, { k: 'ice' }],
-      crates: pat('diagonal', 8, 1), ice: pat('ring', 4, 0)
+      crates: pat('diagonal', 5, 1), ice: pat('ring', 2, 0)
     },
     {
       name: '보물 두 개', moves: 24, score: 1700,
-      goals: [{ k: 'egg', n: 2 }, { k: 'gem', t: 0, n: 8 }],
-      eggs: [[4, 2], [4, 6]], crates: pat('corners', 4, 6)
+      goals: [{ k: 'egg', n: 2 }, { k: 'gem', t: 0, n: 6 }],   /* v1.7.46 — 8→6 (아이들 난이도) */
+      eggs: [[5, 2], [5, 6]], crates: pat('corners', 4, 6)      /* v1.7.46 — 알을 바닥 쪽으로 4→5행 */
     },
     {
       /* v1.7.45 — L·T 폭탄 '만들기' 미션을 없애고, 로열킹덤식 '특수 블록 발동' 미션으로 */
       name: '얼음 폭풍', moves: 24, score: 1900,
       goals: [{ k: 'ice' }, { k: 'specialUse', n: 2 }],
-      ice: pat('checker', 7, 1)
+      ice: pat('checker', 2, 1)                                  /* v1.7.46 — 7→2 */
     },
     {
       name: '로켓 두 발', moves: 22, score: 1900,
-      goals: [{ k: 'special', s: 'rocket', n: 2 }, { k: 'gem', t: 2, n: 8 }],
+      goals: [{ k: 'special', s: 'rocket', n: 2 }, { k: 'gem', t: 2, n: 6 }],
       crates: pat('stripes', 5, 2)
     },
     {
+      /* v1.7.46 — 알이 스스로 아래를 비키는 데 5수가 걸려 상자 6→4 · 보석 8→6 */
       name: '황금알과 상자', moves: 22, score: 2000,
-      goals: [{ k: 'egg', n: 2 }, { k: 'crate' }, { k: 'gem', t: 4, n: 8 }],
-      eggs: [[4, 4], [5, 2]], crates: pat('bottom', 6, 2)
+      goals: [{ k: 'egg', n: 2 }, { k: 'crate' }, { k: 'gem', t: 4, n: 4 }],
+      eggs: [[5, 4], [5, 2]], crates: pat('bottom', 2, 2)       /* v1.7.46 — 4→5행, 상자 4→2 */
     },
     {
+      /* v1.7.46 — 19수에 세 가지 목표는 아이들에게 빡빡해 보석 목표를 빼고 얼음 2 · 상자 2로 */
       name: '얼음 성벽', moves: 19, score: 2100,
-      goals: [{ k: 'ice' }, { k: 'crate' }, { k: 'gem', t: 1, n: 8 }],
-      ice: pat('hourglass', 7, 0), crates: pat('corners', 4, 3)
+      goals: [{ k: 'ice' }, { k: 'crate' }],
+      ice: [[4, 4]], crates: pat('bottom', 2, 3)                  /* 19수 — 얼음은 가운데 1칸 · 상자는 바닥 */
     },
     {
       name: '왕관 보물 찾기', moves: 24, score: 2100,
-      goals: [{ k: 'egg', n: 2 }, { k: 'specialUse', n: 2 }, { k: 'gem', t: 5, n: 8 }],
-      eggs: [[4, 3], [5, 5]], ice: pat('diagonal', 4, 2)
+      goals: [{ k: 'egg', n: 2 }, { k: 'specialUse', n: 2 }, { k: 'gem', t: 5, n: 5 }],
+      eggs: [[5, 3], [5, 5]], ice: pat('diagonal', 3, 2)       /* v1.7.46 — 4→5행, 얼음 4→3 */
     }
     ];
   }
@@ -247,7 +252,7 @@
       return {
         name: GEN_NAMES[0] + suffix, moves: moves, score: score,
         goals: [{ k: 'ice' }, { k: 'gem', t: c1, n: 9 }, { k: 'gem', t: c2, n: 8 }],
-        ice: pat(p1, 4 + Math.min(3, extra * 2), k)
+        ice: pat(p1, 3 + Math.min(2, extra * 2), k)
       };
     }
     if (kind === 1) {
@@ -261,8 +266,12 @@
       return {
         name: GEN_NAMES[2] + suffix, moves: moves + 3, score: score,
         goals: [{ k: 'egg', n: 2 }, { k: 'ice' }, { k: 'gem', t: c3, n: 8 }],
-        eggs: [[4, 2 + (k % 4)], [5, 4 + (k % 3)]],
-        ice: pat(p1, 4 + Math.min(3, extra), k + 1)
+        eggs: (function () {                         /* v1.7.46 — 알 시작을 5행으로, 두 알이 같은 칸이 되지 않게 */
+          var e1 = 2 + (k % 4), e2 = 4 + (k % 3);
+          if (e2 === e1) e2 = Math.min(COLS - 2, e1 + 1);
+          return [[5, e1], [5, e2]];
+        })(),
+        ice: pat(p1, 3 + Math.min(2, extra), k + 1)
       };
     }
     if (kind === 3) {
@@ -276,9 +285,9 @@
     return {
       name: GEN_NAMES[4] + suffix, moves: moves + 2, score: score,
       goals: [{ k: 'egg', n: 2 }, { k: 'crate' }, { k: 'ice' }, { k: 'gem', t: c1, n: 8 }],
-      eggs: [[4, 3], [5, 5]],
+      eggs: [[5, 3], [5, 5]],                               /* v1.7.46 — 알 시작을 5행으로 */
       crates: pat(p2, 5, k + 2),
-      ice: pat(p1, 4, k + 3)
+      ice: pat(p1, 3, k + 3)
     };
   }
 
@@ -306,9 +315,8 @@
     return !(h || v);
   }
 
-  function sanitizeIce(list, avoid, avoidCols) {
+  function sanitizeIce(list, avoid) {
     avoid = avoid || {};
-    avoidCols = avoidCols || {};
     var cur = uniqCells(list);
     var guard = 0;
     while (guard++ < 120) {
@@ -322,7 +330,7 @@
       var placed = false;
       for (var t = 0; t < 60 && !placed; t++) {
         var nr = rnd(ROWS), nc = rnd(COLS), k = keyOf(nr, nc);
-        if (set[k] || avoid[k] || avoidCols[nc]) continue;
+        if (set[k] || avoid[k]) continue;
         cur[bad] = [nr, nc];
         var set2 = {};
         cur.forEach(function (p) { set2[keyOf(p[0], p[1])] = true; });
@@ -342,14 +350,13 @@
    * 옛 규칙에서는 옆 칸 매치로도 깨져서 얼음이 촘촘해도 됐지만, 이제는 그 칸의 보석이
    * 직접 지워져야 하므로 줄 매치가 가능한 자리만 골라 놓는다.
    */
-  function growIce(list, want, blocked, avoidCols) {
+  function growIce(list, want, blocked) {
     blocked = blocked || {};
-    avoidCols = avoidCols || {};
     var out = uniqCells(list);
     var guard = 0;
     while (out.length < want && guard++ < 500) {
       var r = rnd(ROWS), c = rnd(COLS), k = keyOf(r, c);
-      if (blocked[k] || avoidCols[c]) continue;
+      if (blocked[k]) continue;
       var dup = false;
       for (var i = 0; i < out.length; i++) if (out[i][0] === r && out[i][1] === c) { dup = true; break; }
       if (dup) continue;
@@ -397,6 +404,8 @@
    *  · 황금알이 있는 세로줄에는 상자를 놓지 않는다 (알이 바닥까지 내려갈 길)
    *  · 상자·황금알과 얼음은 같은 칸에 겹치지 않는다
    *  · 얼음은 2×2 덩어리·사방이 막힌 칸을 만들지 않는다
+   *  · ❄️ v1.7.46 — 얼음은 행·열 어디에나 놓인다(알 세로줄 포함).
+   *    얼음은 그 칸 보석을 맞추면 항상 깰 수 있으므로, 알 길을 막으면 플레이어가 얼음을 깬다.
    */
   function rollLayout(raw, cfg) {
     var wantCrate = uniqCells(raw.crates).length;
@@ -416,21 +425,17 @@
     eggList = eggList.filter(function (p) { return !crateSet[keyOf(p[0], p[1])]; });
     var eggSet = {};
     eggList.forEach(function (p) { eggSet[keyOf(p[0], p[1])] = true; });
-    /* v1.7.45 — 황금알은 이제 얼음을 밀지 못한다. 알이 내려오는 세로줄에는 얼음을 놓지 않는다 */
-    var finalEggCols = {};
-    eggList.forEach(function (p) { finalEggCols[p[1]] = true; });
-
+    /* ❄️ v1.7.46 — 얼음은 알 세로줄에도 놓는다. 알은 얼음 앞에서 기다리고,
+       플레이어가 그 칸 보석을 맞춰 얼음을 깨면 길이 열린다 (배치 제약 없음) */
     var iceList = uniqCells(raw.ice).filter(function (p) {
-      return !crateSet[keyOf(p[0], p[1])] && !eggSet[keyOf(p[0], p[1])] && !finalEggCols[p[1]];
+      return !crateSet[keyOf(p[0], p[1])] && !eggSet[keyOf(p[0], p[1])];
     });
     var taken = {};
     crateList.forEach(function (p2) { taken[keyOf(p2[0], p2[1])] = true; });
     eggList.forEach(function (p2) { taken[keyOf(p2[0], p2[1])] = true; });
-    iceList = fillCells(iceList, wantIce, function (r, c) {
-      return !taken[keyOf(r, c)] && !finalEggCols[c];
-    });
-    iceList = sanitizeIce(iceList, taken, finalEggCols);
-    if (iceList.length < wantIce) iceList = growIce(iceList, wantIce, taken, finalEggCols);
+    iceList = fillCells(iceList, wantIce, function (r, c) { return !taken[keyOf(r, c)]; });
+    iceList = sanitizeIce(iceList, taken);
+    if (iceList.length < wantIce) iceList = growIce(iceList, wantIce, taken);
 
     cfg.crates = crateList;
     cfg.eggs = eggList;
@@ -461,12 +466,12 @@
     }
     if (wants('ice') && !cfg.ice.length) {
       var blocked = {};
-      var eggCols3 = {};
       cfg.crates.forEach(function (p) { blocked[keyOf(p[0], p[1])] = true; });
-      cfg.eggs.forEach(function (p) { blocked[keyOf(p[0], p[1])] = true; eggCols3[p[1]] = true; });
+      cfg.eggs.forEach(function (p) { blocked[keyOf(p[0], p[1])] = true; });
+      /* v1.7.46 — 얼음은 알 세로줄에 놓아도 된다 (알은 얼음 앞에서 기다린다) */
       cfg.ice = sanitizeIce(fillCells([], 8, function (r, c) {
-        return !blocked[keyOf(r, c)] && !eggCols3[c];
-      }), blocked, eggCols3);
+        return !blocked[keyOf(r, c)];
+      }), blocked);
     }
     if (wants('egg') && !cfg.eggs.length) {
       cfg.eggs = [[4, 3]];
@@ -1608,17 +1613,16 @@
         var have = countGrid(ice);
         var add = left - have;
         var blockedIce = {};
-        var eggColsT = {};
         for (var br = 0; br < ROWS; br++) {
           for (var bc = 0; bc < COLS; bc++) {
             if (crate[br][bc]) blockedIce[keyOf(br, bc)] = true;
-            if (grid[br][bc] && grid[br][bc].type === 'egg') { blockedIce[keyOf(br, bc)] = true; eggColsT[bc] = true; }
+            if (grid[br][bc] && grid[br][bc].type === 'egg') blockedIce[keyOf(br, bc)] = true;
           }
         }
         for (var guard = 0; guard < 60 && add > 0; guard++) {
           var rr = 2 + rnd(ROWS - 2), cc = rnd(COLS);
           if (ice[rr][cc] || crate[rr][cc] || !grid[rr][cc]) continue;
-          if (eggColsT[cc]) continue;                      /* 알이 내려올 세로줄에는 얼음을 놓지 않는다 */
+          /* v1.7.46 — 알 세로줄에도 얼음을 놓을 수 있다 (알은 얼음 앞에서 기다린다) */
           /* 새로 넣는 얼음이 '깰 수 없는 자리'를 만들면 넣지 않는다 */
           var tmp = {};
           for (var ir = 0; ir < ROWS; ir++) for (var ic = 0; ic < COLS; ic++) if (ice[ir][ic]) tmp[keyOf(ir, ic)] = true;
@@ -1681,13 +1685,17 @@
     }
   }
 
+  /** 🥚 알이 아래 칸을 비키고 내려오기까지 기다리는 수 (v1.7.46 — 3수 체감 → 5수) */
+  var EGG_PUSH_TURNS = 5;
+
   /**
-   * 🥚 황금알은 한 수마다 한 칸씩 내려온다 (v1.7.30)
-   * · 아래가 비면 중력으로 그냥 내려간다 (refill)
-   * · 두 수 동안 못 내려오면(아래가 보석·상자) 그 칸을 밀어내고 한 칸 내려온다
-   *   → 바닥 3칸이 상자로 막혀 알을 영영 못 꺼내는 판(=클리어 불가)이 생기지 않는다
-   * · ❄️ v1.7.45 — 얼음은 밀지 않는다. "얼음은 그 칸 보석을 맞춰야 깨진다"는 규칙에 맞춰
-   *   알은 얼음 앞에서 기다리고, 대신 판을 깔 때 알 세로줄에는 얼음을 놓지 않는다.
+   * 🥚 황금알이 움직이는 네 가지 길 (v1.7.46)
+   * · 아래가 비면 중력으로 내려온다 (refill)
+   * · 플레이어가 매치가 되는 스왑을 하면 그 방향으로 한 칸 움직인다 (attemptSwap)
+   * · 바닥(맨 아랫줄)에 닿으면 거둔다 (settleEggs)
+   * · EGG_PUSH_TURNS(5)수 연속으로 못 내려오면 아래 칸을 한 칸만 비키고 내려온다 (여기)
+   *   → 알이 움직이면(스왑·중력·발동) 카운터는 0으로 돌아간다. 한 번에 한 칸만 움직인다.
+   *   → ❄️ 얼음은 밀지 않는다(발동을 건너뛰고 다음 5수 뒤 다시 시도). 얼음 속 보석을 맞춰 깨면 길이 열린다.
    * 반환값: 이번 수에 길을 열어 내려온 알 수
    */
   async function descendEggs() {
@@ -1704,7 +1712,7 @@
         if (below && below.type === 'egg') continue;             /* 아래 알이 먼저 */
         if (iceOn(r + 1, c)) { g.stuck = 0; continue; }          /* 얼음은 밀지 않는다 — 얼음 속 보석을 맞춰 길을 낸다 */
         g.stuck = (g.stuck || 0) + 1;
-        if (g.stuck < 2) continue;
+        if (g.stuck < EGG_PUSH_TURNS) continue;
         g.stuck = 0;
         if (belowCrate) { if (damageCrate(r + 1, c)) moved++; continue; }
         collect(below);
@@ -1721,7 +1729,7 @@
     }
     if (!moved) return 0;
     if (window.Sfx) { Sfx.pop(); setTimeout(function () { if (window.Sfx) Sfx.ice(); }, 120); }
-    setCheer('🥚 황금알이 길을 열고 내려왔어요! 바닥에 닿으면 보물이에요');
+    setCheer('🥚 5수 동안 못 내려와서 아래를 비키고 내려왔어요! 바닥에 닿으면 보물이에요');
     await wait(fxFast ? 120 : 240);
     await refill();
     await settleEggs();
@@ -1824,15 +1832,20 @@
     return gems;
   }
 
-  /** 빈 칸 채우기 — 중력 + 새 보석 (상자는 낙하를 막는다) */
+  /**
+   * 빈 칸 채우기 — 중력 + 새 보석 (상자·얼음은 낙하를 막는다)
+   * ❄️ v1.7.46 — 얼음 칸도 상자처럼 '낙하 장벽'이다. 얼음 속 보석은 스와이프뿐 아니라
+   *   중력으로도 움직이지 않는다(고정). 그래서 얼음 아래가 비면 그 구간만 따로 채워지고,
+   *   얼음 위쪽 보석은 얼음 바로 위 칸에서 멈춘다.
+   */
   function refill() {
-    var jobs = [];
+    var jobs = [], pops = [];
     for (var c = 0; c < COLS; c++) {
       var r = ROWS - 1;
       while (r >= 0) {
-        if (crate[r][c]) { r--; continue; }
+        if (crate[r][c] || iceOn(r, c)) { r--; continue; }        /* 상자·얼음 칸은 통과하지 않는다 */
         var bottom = r, top = r;
-        while (top - 1 >= 0 && !crate[top - 1][c]) top--;
+        while (top - 1 >= 0 && !crate[top - 1][c] && !iceOn(top - 1, c)) top--;
 
         var write = bottom;
         for (var rr = bottom; rr >= top; rr--) {
@@ -1841,29 +1854,55 @@
           if (write !== rr) {
             grid[write][c] = g;
             grid[rr][c] = null;
+            if (g.type === 'egg') { g.stuck = 0; g.lastRow = write; }
             jobs.push({ g: g, from: rr, to: write, c: c });
           }
           write--;
         }
         var missing = write - top + 1;
+        /* 구간 위가 얼음이면 새 보석이 얼음 칸을 통과해 떨어질 수 없다 → 그 자리에서 나타난다 */
+        var cappedByIce = top > 0 && iceOn(top - 1, c);
         for (var i = 0; i < missing; i++) {
           var nr = write - i;
           var ng = makeGem(rnd(6), '');
           el.gems.appendChild(ng.el);
-          place(ng, nr - missing - 1, c, 0);
-          grid[nr][c] = ng;
-          jobs.push({ g: ng, from: nr - missing, to: nr, c: c });
+          if (cappedByIce) {
+            place(ng, nr, c, 0);
+            grid[nr][c] = ng;
+            pops.push(ng);
+          } else {
+            place(ng, nr - missing - 1, c, 0);
+            grid[nr][c] = ng;
+            jobs.push({ g: ng, from: nr - missing, to: nr, c: c });
+          }
         }
         r = top - 1;
       }
     }
-    if (!jobs.length) return Promise.resolve();
+    if (!jobs.length && !pops.length) return Promise.resolve();
 
     // 모든 낙하를 하나의 모션 루프에서 처리 (CSS 전환·강제 리플로우 없음)
     var anims = jobs.map(function (j) {
       var dist = Math.abs(j.to - j.from);
       var dur = fallDur(dist) * (j.g.type === 'egg' ? 0.9 : 1);
       return animateFall(j.g, j.c, j.from, j.to, dur);
+    });
+    // 얼음 밑에서 새로 생긴 보석은 얼음 칸을 지나지 않고 그 자리에서 살짝 커지며 나타난다
+    pops.forEach(function (g) {
+      var node = g.el;
+      var v = visualOf(node);
+      node.style.opacity = '0';
+      anims.push(new Promise(function (res) {
+        pushMotion(node, 170, function (p) {
+          var e = Math.min(1, p * 1.5), sc = 0.84 + 0.16 * e;
+          node.style.opacity = String(e);
+          writeT(node, v.x, v.y, sc, sc);
+        }, function () {
+          node.style.opacity = '';
+          writeT(node, v.x, v.y, 1, 1);
+          res();
+        });
+      }));
     });
     return Promise.all(anims).then(function () { syncIceGems(); });
   }
@@ -1968,7 +2007,9 @@
   /**
    * 두 칸을 맞바꾼다.
    * 반환값: true = 이 수를 처리했다(스왑·되돌리기 애니메이션까지 맡음)
-   *          false = 아무것도 하지 않았다(잠금·빈 칸·알·얼음) → 드래그 쪽이 제자리로 돌린다
+   *          false = 아무것도 하지 않았다(잠금·빈 칸·얼음) → 드래그 쪽이 제자리로 돌린다
+   * 🥚 v1.7.46 — 황금알도 스와이프 방향대로 움직인다. 단 매치가 생겨야만 성립하고(일반 보석과 같은 규칙),
+   *   매치가 없으면 제자리로 돌아오며 이동 수를 쓰지 않는다.
    */
   async function attemptSwap(r1, c1, r2, c2) {
     if (G.busy || G.phase !== 'playing') return false;
@@ -1978,20 +2019,14 @@
     var a0 = grid[r1][c1];
     var b0 = grid[r2][c2];
     if (!a0 || !b0) return false;
-    if (a0.type === 'egg' || b0.type === 'egg') {
-      // 황금알은 직접 옮길 수 없어요 — 살짝 흔들어 알려 준다
-      shakeSwap(r1, c1, r2, c2);
-      if (window.Sfx) Sfx.block();
-      setCheer('🥚 황금알은 옮길 수 없어요 · 아래를 비우면 스스로 내려와요');
-      return false;
-    }
-    /* ❄️ 얼음에 갇힌 보석은 스와이프로 움직이지 않는다 — 얼음 속 보석을 맞춰야 깨진다 */
+    /* ❄️ 얼음에 갇힌 보석은 스와이프로 움직이지 않는다(알 포함) — 얼음 속 보석을 맞춰야 깨진다 */
     if (iceOn(r1, c1) || iceOn(r2, c2)) {
       shakeSwap(r1, c1, r2, c2);
       if (window.Sfx) Sfx.block();
       setCheer('❄️ 얼음에 갇힌 보석은 움직이지 않아요 · 얼음 속 보석을 맞추면 깨져요');
       return false;
     }
+    var eggSwap = (a0.type === 'egg' || b0.type === 'egg');
 
     G.busy = true;
     var myGen = gen;
@@ -2018,6 +2053,12 @@
     ]);
     if (myGen !== gen) return true;
     G.stage = 'swap-done';
+    /* 🥚 스왑으로 알이 실제로 움직였으면 '못 내려온 수' 카운터를 0으로 */
+    if (eggSwap) {
+      [a, b].forEach(function (g) {
+        if (g && g.type === 'egg') { g.stuck = 0; g.lastRow = (g === a ? r2 : r1); }
+      });
+    }
 
     var sa = specOf(a), sb = specOf(b);
     var aPos = { r: r2, c: c2 };          // 스왑 뒤 a 가 도착한 칸
@@ -2057,7 +2098,7 @@
     }
 
     // ---- 특수 블록을 다른 블록 쪽으로 스와이프: 매치가 안 생겨도 '도착한 칸'에서 발동 ----
-    if ((sa || sb) && !findGroups().length) {
+    if ((sa || sb) && !eggSwap && !findGroups().length) {
       G.movesLeft--;
       updateHud();
       var spot = sa ? aPos : bPos;
@@ -2076,6 +2117,7 @@
       grid[r2][c2] = b;
       if (window.Sfx) Sfx.wrong();
       shakeSwap(r1, c1, r2, c2);
+      if (eggSwap) setCheer('🥚 알과 바꿔 줄 매치가 없어요 · 세 개가 나란히 맞아야 알이 움직여요');
       await Promise.all([
         place(a, r1, c1, 215, EASE_BACK),
         place(b, r2, c2, 215, EASE_BACK)
@@ -2243,7 +2285,7 @@
     var myGen = gen;
     await wait(100);
     if (myGen !== gen) return;
-    /* 🥚 바닥에 닿은 알을 먼저 거두고, 막힌 알은 한 칸 내려 보낸다 (v1.7.30) */
+    /* 🥚 바닥에 닿은 알을 거두고, 5수 동안 못 내려온 알은 아래를 한 칸 비키고 내려온다 (v1.7.46) */
     await settleEggs();
     if (myGen !== gen) return;
     await descendEggs();
@@ -2414,10 +2456,16 @@
   function swapCreatesMatch(r1, c1, r2, c2) {
     var a = grid[r1][c1], b = grid[r2][c2];
     if (!a || !b) return false;
-    if (a.type === 'egg' || b.type === 'egg') return false;
     if (iceOn(r1, c1) || iceOn(r2, c2)) return false;   /* 얼음에 갇힌 보석은 교환 불가 */
+    /* 🥚 v1.7.46 — 황금알도 보석과 맞바꿀 수 있다. 알은 색이 없으니
+       '알 칸으로 들어간 보석'이 줄·네모 매치를 만들 때만 성립한다 */
+    var aEgg = a.type === 'egg', bEgg = b.type === 'egg';
+    if (aEgg && bEgg) return false;
     grid[r1][c1] = b; grid[r2][c2] = a;
-    var ok = matchAround(r1, c1) || matchAround(r2, c2) || squareAround(r1, c1) || squareAround(r2, c2);
+    var ok;
+    if (aEgg) ok = matchAround(r1, c1) || squareAround(r1, c1);
+    else if (bEgg) ok = matchAround(r2, c2) || squareAround(r2, c2);
+    else ok = matchAround(r1, c1) || matchAround(r2, c2) || squareAround(r1, c1) || squareAround(r2, c2);
     grid[r1][c1] = a; grid[r2][c2] = b;
     return ok;
   }
@@ -2512,7 +2560,7 @@
         (function (node) { setTimeout(function () { node.classList.remove('is-spin'); }, 500); })(gem.el);
       });
       guard++;
-    } while (guard < 40 && (runsOf().length || squaresOf().length || !hasMove()));
+    } while (guard < 80 && (runsOf().length || squaresOf().length || !hasMove()));
     /* 얼음 때문에 아무 수도 둘 수 없는 판이면 — 얼음 한 칸을 살짝 깨서 길을 낸다 */
     if (!hasMove() && countGrid(ice) > 0) {
       for (var rr = 0; rr < ROWS && !hasMove(); rr++) {
@@ -2523,6 +2571,19 @@
             noteGoal('ice');
             if (window.Toast) Toast('❄️ 얼음 한 칸이 녹아 길이 열렸어요');
           }
+        }
+      }
+    }
+    /* v1.7.46 — 그래도 둘 수 있는 수가 없으면(얼음 고정으로 판이 굳는 경우) 로켓 하나를 놓아 길을 낸다 */
+    if (!hasMove()) {
+      for (var r3 = ROWS - 1; r3 >= 0 && !hasMove(); r3--) {
+        for (var c3 = 0; c3 < COLS && !hasMove(); c3++) {
+          var g3 = grid[r3][c3];
+          if (!g3 || typeof g3.type !== 'number' || specOf(g3)) continue;
+          if (iceOn(r3, c3) || crate[r3][c3]) continue;
+          g3.special = 'rocketH';
+          paint(g3);
+          if (window.Toast) Toast('🚀 길이 막혀 로켓 하나를 드렸어요 · 눌러서 길을 열어요');
         }
       }
     }
@@ -2716,7 +2777,8 @@
     d.warned = true;
   }
 
-  /** 지금 움직일 방향축을 고른다 — 옮길 수 없는 대상(알·얼음·빈 칸)이면 null */
+  /** 지금 움직일 방향축을 고른다 — 옮길 수 없는 대상(얼음·빈 칸)이면 null
+   *  🥚 v1.7.46 — 황금알도 일반 보석처럼 끌어 볼 수 있다(매치가 생겨야 교환 성립) */
   function dragAxis(d, dx, dy) {
     var dir = Math.abs(dx) >= Math.abs(dy) ? 'h' : 'v';
     var nr = d.r + (dir === 'v' ? (dy > 0 ? 1 : -1) : 0);
@@ -2725,10 +2787,6 @@
     var a = grid[d.r] && grid[d.r][d.c];
     var b = grid[nr] && grid[nr][nc];
     if (!a || !b) return null;
-    if (a.type === 'egg' || b.type === 'egg') {
-      if (!d.warned) dragWarn(d, nr, nc, '🥚 황금알은 옮길 수 없어요 · 아래를 비우면 스스로 내려와요');
-      return null;
-    }
     if (iceOn(d.r, d.c) || iceOn(nr, nc)) {
       if (!d.warned) dragWarn(d, nr, nc, '❄️ 얼음에 갇힌 보석은 움직이지 않아요 · 얼음 속 보석을 맞추면 깨져요');
       return null;
@@ -2916,17 +2974,10 @@
     dragEnd(e.clientX, e.clientY, false);
   }
 
-  /** 탭 — 특수 블록은 한 번만 눌러도 바로 발동, 일반 보석은 두 번 눌러 교환 */
+  /** 탭 — 특수 블록은 한 번만 눌러도 바로 발동, 일반 보석·황금알은 두 번 눌러 교환 */
   function handleTap(r, c) {
     var g = grid[r] && grid[r][c];
     if (!g) { deselect(); return; }               /* 빈 칸(상자·알이 빠진 칸)은 아무 일도 하지 않는다 */
-    if (g.type === 'egg') {                       /* 황금알은 옮길 수 없다 */
-      deselect();
-      shakeSwap(r, c, r, c);
-      if (window.Sfx) Sfx.block();
-      setCheer('🥚 황금알은 옮길 수 없어요 · 아래를 비우면 스스로 내려와요');
-      return;
-    }
     if (iceOn(r, c)) {                            /* 얼음 속 보석은 움직이지 않는다 */
       deselect();
       shakeSwap(r, c, r, c);
@@ -3418,6 +3469,7 @@
     _fever: function () { return fever(); },
     _topUp: function () { topUpMission(); return { eggs: countEggs(), ice: countGrid(ice), crates: countGrid(crate) }; },
     /** QA용: 알 내려오기 보조를 한 번 돌린다 */
+    _settleEggs: function () { return settleEggs(); },
     _descendEggs: function () { return descendEggs(); },
     /** QA용: 얼음·상자 상태를 직접 넣는다 */
     _setIceLock: function (r, c, on) { if (inB(r, c)) { ice[r][c] = !!on; syncLayers(); syncIceGems(); } },

@@ -3163,7 +3163,7 @@
       (cfg.ice.length ? '❄️ 얼음 ' + cfg.ice.length + '칸 ' : '') +
       (cfg.crates.length ? '📦 상자 ' + cfg.crates.length + '개 ' : '') +
       (cfg.eggs.length ? '🥚 보물 ' + cfg.eggs.length + '개 ' : '') +
-      (cfg.eggs.length ? '· 알은 두 수마다 한 칸 내려와요' : ''));
+      (cfg.eggs.length ? '· 알은 5수 동안 못 내려오면 아래를 비켜요' : ''));
     showMission(cfg);
     if (window.Sfx) Sfx.start();
   }

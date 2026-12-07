@@ -220,11 +220,11 @@
       /* v1.7.46 — 19수에 세 가지 목표는 아이들에게 빡빡해 보석 목표를 빼고 얼음 2 · 상자 2로 */
       name: '얼음 성벽', moves: 19, score: 2100,
       goals: [{ k: 'ice' }, { k: 'crate' }],
-      ice: [[4, 4]], crates: pat('bottom', 2, 3)                  /* 19수 — 얼음은 가운데 1칸 · 상자는 바닥 */
+      ice: [[4, 4]], crates: pat('bottom', 1, 3)                  /* 19수 — 얼음 가운데 1칸 · 상자 1개 */
     },
     {
       name: '왕관 보물 찾기', moves: 24, score: 2100,
-      goals: [{ k: 'egg', n: 2 }, { k: 'specialUse', n: 2 }, { k: 'gem', t: 5, n: 5 }],
+      goals: [{ k: 'egg', n: 2 }, { k: 'specialUse', n: 2 }, { k: 'gem', t: 5, n: 3 }],
       eggs: [[5, 3], [5, 5]], ice: pat('diagonal', 3, 2)       /* v1.7.46 — 4→5행, 얼음 4→3 */
     }
     ];

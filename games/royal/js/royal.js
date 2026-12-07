@@ -171,7 +171,7 @@
     {
       /* v1.7.46 — 23수에 상자·얼음·보석 셋은 빡빡해 상자 6→4 · 얼음 6→4 · 보석 10→8 */
       name: '얼음과 상자', moves: 23, score: 1600,
-      goals: [{ k: 'crate' }, { k: 'ice' }, { k: 'gem', t: 5, n: 6 }],
+      goals: [{ k: 'crate' }, { k: 'ice' }],              /* 이름 그대로 '얼음과 상자' 두 목표로 */
       crates: pat('corners', 4, 1), ice: pat('cross', 2, 3)
     },
     {

@@ -202,7 +202,7 @@
     {
       /* v1.7.45 — L·T 폭탄 '만들기' 미션을 없애고, 로열킹덤식 '특수 블록 발동' 미션으로 */
       name: '얼음 폭풍', moves: 24, score: 1900,
-      goals: [{ k: 'ice' }, { k: 'specialUse', n: 2 }],
+      goals: [{ k: 'ice' }, { k: 'specialUse', n: 1 }],     /* v1.7.46 — 특수 발동 2→1 */
       ice: pat('checker', 2, 1)                                  /* v1.7.46 — 7→2 */
     },
     {
@@ -224,7 +224,7 @@
     },
     {
       name: '왕관 보물 찾기', moves: 24, score: 2100,
-      goals: [{ k: 'egg', n: 2 }, { k: 'specialUse', n: 2 }, { k: 'gem', t: 5, n: 3 }],
+      goals: [{ k: 'egg', n: 2 }, { k: 'specialUse', n: 1 }, { k: 'gem', t: 5, n: 3 }],
       eggs: [[5, 3], [5, 5]], ice: pat('diagonal', 3, 2)       /* v1.7.46 — 4→5행, 얼음 4→3 */
     }
     ];

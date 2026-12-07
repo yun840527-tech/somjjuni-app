@@ -167,12 +167,12 @@
     { name: '하트 모으기', moves: 25, score: 1100, goals: [{ k: 'gem', t: 0, n: 12 }] },
     { name: '별과 물방울', moves: 24, score: 1400, goals: [{ k: 'gem', t: 2, n: 8 }, { k: 'gem', t: 1, n: 8 }] },
     { name: '나무 상자 부수기', moves: 24, score: 1400, goals: [{ k: 'crate' }, { k: 'gem', t: 3, n: 8 }], crates: pat('bottom', 4, 0) },
-    { name: '얼음 판 깨기', moves: 23, score: 1500, goals: [{ k: 'ice' }, { k: 'gem', t: 4, n: 8 }], ice: pat('checker', 3, 0) },
+    { name: '얼음 판 깨기', moves: 23, score: 1500, goals: [{ k: 'ice' }, { k: 'gem', t: 4, n: 8 }], ice: pat('checker', 1, 0) },
     {
       /* v1.7.46 — 23수에 상자·얼음·보석 셋은 빡빡해 상자 6→4 · 얼음 6→4 · 보석 10→8 */
       name: '얼음과 상자', moves: 23, score: 1600,
       goals: [{ k: 'crate' }, { k: 'ice' }, { k: 'gem', t: 5, n: 6 }],
-      crates: pat('corners', 4, 1), ice: pat('cross', 3, 3)
+      crates: pat('corners', 4, 1), ice: pat('cross', 2, 3)
     },
     {
       name: '세 색 창고', moves: 22, score: 1700,

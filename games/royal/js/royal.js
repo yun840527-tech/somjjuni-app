@@ -192,7 +192,7 @@
       /* v1.7.46 — 얼음 고정·알 5수 규칙 뒤에도 아이들이 3수 이상 남기고 깨도록 상자 8→6 */
       name: '상자 미로', moves: 23, score: 1800,
       goals: [{ k: 'crate' }, { k: 'ice' }],
-      crates: pat('diagonal', 5, 1), ice: pat('ring', 2, 0)
+      crates: pat('diagonal', 4, 1), ice: pat('ring', 2, 0)
     },
     {
       name: '보물 두 개', moves: 24, score: 1700,

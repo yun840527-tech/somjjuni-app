@@ -13,6 +13,7 @@
   var toastTimer = null;
   var lastEntry = null;
   var runSaved = false;
+  var runRankId = '';        /* 이번 판의 랭킹 기록 id — 한 판 = 한 행 (v1.7.47) */
 
   function $(id) { return document.getElementById(id); }
   function clamp(n, a, b) { return Math.max(a, Math.min(b, n)); }
@@ -154,16 +155,39 @@
     });
   }
 
+  /** 판을 새로 시작할 때 만드는 기록 id (같은 판은 끝까지 이 id 하나를 쓴다) */
+  function newRankId() {
+    return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+  function ensureRankId() {
+    if (!runRankId) runRankId = newRankId();
+    return runRankId;
+  }
+
+  /**
+   * 이번 판의 지금 점수로 랭킹 기록을 갱신한다 (v1.7.47)
+   * · 레벨을 깰 때마다 불러도 같은 id 라서 행이 늘지 않고 점수만 올라가요.
+   * · opts.keepalive 로 닫히는 중에도 보낼 수 있다.
+   */
+  function pushRun(G, opts) {
+    if (!window.Ranking || !window.Store) return null;
+    var score = (G && G.score) || 0;
+    if (!(score > 0)) return null;
+    var id = ensureRankId();
+    if (window.Royal && window.Royal.setRankId) window.Royal.setRankId(id);
+    var e = Ranking.upsert(GAME, id, Store.player(), score, opts);
+    if (e) lastEntry = e;
+    return e;
+  }
+  App.pushRun = pushRun;
+
   /** 한 판이 끝났을 때 랭킹에 등록 (게임 모듈에서 호출) */
   function finishRun(G) {
     if (!window.Ranking || !window.Store) return;
     if (runSaved) return;
     runSaved = true;
     var score = (G && G.score) || 0;
-    if (score > 0) {
-      var e = Ranking.add(GAME, Store.player(), score);
-      if (e) lastEntry = e;
-    }
+    if (score > 0) pushRun(G);   /* 판이 끝나면 같은 id 로 최종 점수를 확정 */
     Store.setBest(GAME, score);
     refresh();
   }
@@ -171,6 +195,7 @@
 
   function onLevelClear(G) {
     if (window.Store && G) Store.setBest(GAME, G.score);
+    pushRun(G, { quiet: true });   /* 레벨을 깰 때마다 그 판 점수를 가족 랭킹에 올린다 */
     refresh();
   }
   App.onLevelClear = onLevelClear;
@@ -257,10 +282,14 @@
     hideSheet('rankSheet');
     runSaved = false;
     lastEntry = null;
+    runRankId = newRankId();   /* 새 판 = 새 기록 id (이전 판과 섞이지 않게) */
     if (window.Sfx) Sfx.unlock();
     if (window.Bgm && Store.bgmOn()) Bgm.setEnabled(true);
     if (window.GameStats) GameStats.recordPlay(GAME);
-    if (window.Royal) Royal.start();
+    if (window.Royal) {
+      Royal.start();
+      if (Royal.setRankId) Royal.setRankId(runRankId);
+    }
     refresh();
     return true;
   }
@@ -590,12 +619,32 @@
     });
 
     document.addEventListener('visibilitychange', function () {
-      if (!document.hidden && window.Store) {
+      /* 📴 판이 진행 중인데 앱/탭을 가리면 그때까지의 점수를 한 번 더 올린다 (v1.7.47) */
+      if (document.hidden) { flushRun(); return; }
+      if (window.Store) {
         if (Store.checkDate()) Toast('새로운 하루! 놀이 횟수가 채워졌어요');
         refresh();
       }
     });
+    /* 탭/앱을 닫을 때도 같은 기록을 keepalive 로 밀어 넣는다 (실패해도 게임에는 영향 없음) */
+    window.addEventListener('pagehide', flushRun);
   }
+
+  /**
+   * 진행 중인 판의 현재 점수를 가족 랭킹에 한 번 더 올린다 (v1.7.47)
+   * · 탭/앱이 숨겨지거나 닫힐 때 불려요 (keepalive). 판이 끝난 뒤(runSaved)에는 하지 않고,
+   *   실패해도 게임 진행에 영향이 없도록 예외를 조용히 삼킵니다.
+   */
+  function flushRun() {
+    try {
+      if (runSaved || !runRankId || !window.Royal || !window.Ranking || !window.Store) return;
+      var st = window.Royal.currentRun ? window.Royal.currentRun() : null;
+      if (!st || (st.phase !== 'playing' && st.phase !== 'clear')) return;
+      if (!(st.score > 0)) return;
+      pushRun({ score: st.score }, { keepalive: true });
+    } catch (e) { /* 닫히는 중 — 조용히 */ }
+  }
+  App.flushRun = flushRun;
 
   /* ---------------- 부트 ---------------- */
   function safe(label, fn) {

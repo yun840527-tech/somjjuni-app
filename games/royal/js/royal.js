@@ -509,6 +509,7 @@
     runLevels: 0,
     bestCombo: 1,
     runSaved: false,
+    rankId: '',        /* 이번 판의 가족 랭킹 기록 id (v1.7.47 — 한 판 = 한 행) */
     lastSwap: null,
     paused: false,
     stage: 'idle',
@@ -3176,6 +3177,7 @@
     G.runLevels = 0;
     G.bestCombo = 1;
     G.runSaved = false;
+    G.rankId = '';
     G.lastSwap = null;
     startLevel(1);
   }
@@ -3305,6 +3307,12 @@
     resume: resume,
     updateIdleNote: updateIdleNote,
     refresh: updateHud,
+    /** 이번 판의 랭킹 기록 id — 앱(app.js)이 판을 시작할 때 넣어 준다 (v1.7.47) */
+    setRankId: function (id) { G.rankId = String(id || ''); return G.rankId; },
+    /** 앱이 닫히기 전에 진행 중인 판의 점수를 한 번 더 올릴 때 쓴다 */
+    currentRun: function () {
+      return { phase: G.phase, score: G.score, level: G.level, rankId: G.rankId || '' };
+    },
     /* ---- 검증·디버그용 ---- */
     _state: function () {
       return {

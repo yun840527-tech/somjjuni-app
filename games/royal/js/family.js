@@ -21,8 +21,11 @@
   var TTL_MS = 25000;          /* 같은 화면에서 너무 자주 부르지 않게 */
   var MAX_KEEP = 40;           /* /hub/royalRank 에 남겨 둘 최대 기록 수 (앱이 시작할 때 받는 양을 가볍게) */
   var PRUNE_BATCH = 8;
+  var PENDING_KEY = 'coa-royal-pending-v1';   /* 인터넷이 끊겨 못 올린 판 기록 (v1.7.47) */
 
   var entries = {};            /* id -> { id, name, score, date, ts, at, mid } */
+  var pending = {};            /* id -> 못 올린 기록 body (같은 id 는 점수가 큰 쪽만) */
+  var flushing = false;
   var state = 'idle';          /* idle | loading | ok | off | local */
   var lastAt = 0;
   var inflight = null;
@@ -100,6 +103,28 @@
     } catch (e) { /* noop */ }
   }
 
+  function loadPending() {
+    try {
+      var raw = JSON.parse(localStorage.getItem(PENDING_KEY) || 'null');
+      if (raw && typeof raw === 'object') {
+        Object.keys(raw).forEach(function (id) {
+          var e = raw[id];
+          if (e && typeof e === 'object' && e.id === id) pending[id] = e;
+        });
+      }
+    } catch (e) { /* noop */ }
+  }
+  function savePending() {
+    try { localStorage.setItem(PENDING_KEY, JSON.stringify(pending)); } catch (e) { /* noop */ }
+  }
+  function queuePending(body) {
+    if (!body || !body.id) return;
+    var cur = pending[body.id];
+    /* 같은 판을 다시 올리면 점수가 큰 쪽을 남긴다 (닫을 때 점수가 더 높을 수 있어요) */
+    if (!cur || num(body.score) >= num(cur.score)) pending[body.id] = body;
+    savePending();
+  }
+
   function notify() {
     for (var i = 0; i < listeners.length; i++) {
       try { listeners[i](api.top(10), state); } catch (e) { /* noop */ }
@@ -166,6 +191,8 @@
       if (changed) {
         try { window.dispatchEvent(new CustomEvent('coa:ranking-updated')); } catch (e) { /* noop */ }
       }
+      /* 인터넷이 돌아왔을 때: 못 올렸던 판 기록을 다시 올린다 (v1.7.47) */
+      flushPending();
       return api.top(10);
     }).catch(function () {
       state = lastAt ? 'ok' : 'off';
@@ -179,12 +206,9 @@
   }
 
   /** 이번 기록을 가족 서버에 올린다 (실패해도 이 폰 랭킹은 그대로) */
-  function push(entry) {
-    if (!entry || !entry.id) return Promise.resolve(false);
-    var url = entryUrl(entry.id);
-    if (!url) return Promise.resolve(false);
-    var body = {
-      id: entry.id,
+  function payload(entry) {
+    return {
+      id: String(entry.id).slice(0, 40),
       name: clean(entry.name),
       score: Math.max(0, Math.round(num(entry.score))),
       date: entry.date || todayKey(),
@@ -192,21 +216,64 @@
       at: Date.now(),
       mid: (api.memberOf(entry.name) || '')
     };
-    entries[entry.id] = {
-      id: entry.id, name: body.name || '이름없음', score: body.score,
-      date: body.date, ts: body.ts, at: body.at, mid: body.mid
-    };
-    saveCache();
+  }
+
+  /**
+   * 한 기록 body 를 `/hub/royalRank/{id}` 에 그대로 덮어쓴다 (같은 id → 같은 행)
+   * · opts.keepalive 면 닫히는 중에도 요청이 살아남도록 keepalive 로 보낸다.
+   */
+  function putBody(body, opts) {
+    var url = entryUrl(body.id);
+    if (!url) return Promise.resolve(false);
+    var live = !!(opts && opts.keepalive);
     return fetchJson(url, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body)
+      body: JSON.stringify(body),
+      keepalive: live
     }).then(function () {
       state = 'ok';
-      return sync(true).then(function () { return true; });
+      if (pending[body.id]) { delete pending[body.id]; savePending(); }
+      return true;
     }).catch(function () {
+      /* 못 올렸으면 다음 기회(인터넷 복구·다음 판)에 다시 올린다 */
+      if (!live) queuePending(body);
       if (state !== 'ok') state = state === 'loading' ? 'off' : state;
       return false;
+    });
+  }
+
+  /** 못 올렸던 기록을 다시 올린다 (성공한 것만 지움) */
+  function flushPending() {
+    if (flushing) return Promise.resolve();
+    var ids = Object.keys(pending);
+    if (!ids.length) return Promise.resolve();
+    flushing = true;
+    var chain = Promise.resolve();
+    ids.forEach(function (id) {
+      chain = chain.then(function () {
+        var body = pending[id];
+        if (!body) return null;
+        return putBody(body, null);
+      });
+    });
+    return chain.then(function () { flushing = false; }, function () { flushing = false; });
+  }
+
+  /** 이번 기록을 가족 서버에 올린다 (실패해도 이 폰 랭킹은 그대로) */
+  function push(entry, opts) {
+    if (!entry || !entry.id) return Promise.resolve(false);
+    var body = payload(entry);
+    entries[body.id] = {
+      id: body.id, name: body.name || '이름없음', score: body.score,
+      date: body.date, ts: body.ts, at: body.at, mid: body.mid
+    };
+    saveCache();
+    return putBody(body, opts).then(function (ok) {
+      if (!ok) return false;
+      /* 닫히는 중(keepalive)·조용한 갱신(quiet)에는 다시 받아 오지 않는다 */
+      if (opts && (opts.keepalive || opts.quiet)) return true;
+      return sync(true).then(function () { return true; });
     });
   }
 
@@ -225,8 +292,10 @@
   var api = {
     /** sync(force?) — 가족 기록 받아 오기 */
     sync: sync,
-    /** push(entry) — 한 판 기록 올리기 */
+    /** push(entry, opts) — 한 판 기록 올리기 (opts.keepalive: 닫히는 중에도 전송) */
     push: push,
+    /** 못 올린 기록 다시 올리기 */
+    flush: flushPending,
     /** top(n) — 이 폰 + 가족 서버 기록을 합친 Top n */
     top: function (n) {
       var list = Object.keys(entries).map(function (k) { return entries[k]; });
@@ -250,5 +319,10 @@
   };
 
   loadCache();
+  loadPending();
+  /* 인터넷이 돌아오면 못 올린 판 기록을 다시 올린다 */
+  try {
+    window.addEventListener('online', function () { flushPending(); });
+  } catch (e) { /* noop */ }
   window.FamilyRank = api;
 })();

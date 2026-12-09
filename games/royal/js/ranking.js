@@ -78,6 +78,40 @@
     return entry;
   }
 
+  /**
+   * 한 판을 같은 id 로 계속 갱신(upsert)한다 (v1.7.47)
+   * · 레벨을 깰 때마다, 판을 닫을 때마다 같은 id 로 올려도 랭킹에는 행이 하나만 남아요.
+   * · 처음 만든 날짜·시각은 그대로 두고 점수만 올라갑니다 (한 판 = 한 기록).
+   * @param {string} game
+   * @param {string} id    판을 시작할 때 만든 기록 id (G.rankId)
+   * @param {string} name
+   * @param {number} score 이 판의 현재 누적 점수
+   * @param {object} [opts] FamilyRank.push 로 넘길 옵션 ({ keepalive: true })
+   */
+  function upsert(game, id, name, score, opts) {
+    if (GAMES.indexOf(game) < 0) return null;
+    var key = String(id || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
+    if (!key) return null;
+    var s = Math.max(0, Math.round(score || 0));
+    if (s <= 0) return null;
+    var list = data[game];
+    var e = null;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === key) { e = list[i]; break; }
+    }
+    if (!e) {
+      e = { id: key, name: clean(name) || '이름없음', score: s, date: todayKey(), ts: Date.now() };
+      list.push(e);
+    } else {
+      if (s > e.score) e.score = s;
+      if (name) e.name = clean(name) || e.name;
+    }
+    save();
+    /* ☁️ 같은 id 로 올리므로 가족 서버에도 행이 하나만 생겨요 */
+    try { if (window.FamilyRank) window.FamilyRank.push(e, opts); } catch (err) { /* noop */ }
+    return e;
+  }
+
   function rename(game, id, name) {
     if (!data[game]) return false;
     var e = data[game].filter(function (x) { return x.id === id; })[0];
@@ -123,6 +157,7 @@
     players: DEFAULT_PLAYERS,
     games: GAMES.slice(),
     add: add,
+    upsert: upsert,
     rename: rename,
     top: top,
     hasAny: hasAny,

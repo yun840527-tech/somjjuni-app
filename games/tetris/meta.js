@@ -546,6 +546,14 @@
    * 한 난이도(level)의 문제 목록. 항목마다 고유 id가 있어 '한 바퀴' 중복을 셀 수 있다.
    * 각 항목: { id, type, q, ans, speak, pool }  ← pool은 오답 후보들
    */
+  /** 받침에 맞는 목적격 조사 — ‘쟁반’을 / ‘사과’를 */
+  function josaRo(word) {
+    const t = String(word || '').trim();
+    const c = t.charCodeAt(t.length - 1);
+    if (c >= 0xAC00 && c <= 0xD7A3) return ((c - 0xAC00) % 28) ? '을' : '를';
+    return '를';
+  }
+
   function enPool(level) {
     const key = String(level);
     if (enPoolCache[key]) return enPoolCache[key];
@@ -566,7 +574,7 @@
     const out = [];
 
     words.forEach(([en, ko]) => {
-      out.push({ id: `w${key}:${en}:e`, type: 'word', q: `‘${ko}’를 영어로 하면?`, ans: en, speak: en, pool: enAll });
+      out.push({ id: `w${key}:${en}:e`, type: 'word', q: `‘${ko}’${josaRo(ko)} 영어로 하면?`, ans: en, speak: en, pool: enAll });
       out.push({ id: `w${key}:${en}:k`, type: 'word', q: `‘${en}’의 뜻은?`, ans: ko, speak: en, pool: koAll });
     });
     plurals.forEach(([one, many]) => {
@@ -582,7 +590,7 @@
       out.push({ id: `r${key}:${i}`, type: 'prep', q: g.s, ans: g.a, speak: g.s.replace('___', g.a), pool: [g.a].concat(g.w || []) });
     });
     sentences.forEach(([ko, en], i) => {
-      out.push({ id: `s${key}:${i}`, type: 'sentence', q: `‘${ko}’를 영어로 하면?`, ans: en, speak: en, pool: enSentences });
+      out.push({ id: `s${key}:${i}`, type: 'sentence', q: `‘${ko}’${josaRo(ko)} 영어로 하면?`, ans: en, speak: en, pool: enSentences });
     });
     tenses.forEach(([base, form]) => {
       out.push({ id: `t${key}:${base}`, type: 'tense', q: `동사 ‘${base}’의 ${tenseLabel}은?`, ans: form, speak: form, pool: pastForms });
@@ -638,8 +646,8 @@
     let d = store.decks[key];
     if (!d || d.sig !== sig || !Array.isArray(d.queue)) d = { sig, queue: [], last: null, cycle: 0 };
     if (!d.queue.length) {
-      const ids = pool.map((p) => p.id);
-      shuffle(ids);
+      // 섞은 결과를 반드시 큐에 넣는다(예전에는 반환값을 버려 은행 순서 그대로 출제됐다)
+      const ids = shuffle(pool.map((p) => p.id));
       // 바퀴 경계에서 직전 문제가 곧바로 다시 나오지 않게
       if (d.last && ids.length > 1 && ids[0] === d.last) {
         const t = ids[0]; ids[0] = ids[1]; ids[1] = t;

@@ -2,7 +2,7 @@
    - 네트워크 우선(pass-through): 항상 최신 index.html을 받아오고,
      인터넷이 끊겼을 때만 마지막으로 받아 둔 사본을 보여줘요.
    - Chrome의 "설치" 버튼은 fetch 핸들러가 있는 서비스 워커가 있어야 떠요. */
-const CACHE = 'somjjuni-v45';  /* 1.7.48 — 📚 코아월드 3주차(2026-12-14) 영어 퀴즈 반영 (블럭 1,237 · 스터디 1,049 · 킹덤 903) */
+const CACHE = 'somjjuni-v46';  /* 1.7.49 — 🎯 주식 탭에 종목필터(뉴스+수급) 화면 · stock-filter-data.json 은 항상 네트워크에서 새로 */
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -21,6 +21,26 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return; /* 가족 공유(GitHub)·날씨 같은 외부 요청은 그대로 */
+
+  /* 🎯 종목필터 데이터 — 이 파일만은 캐시를 절대 먼저 보지 않아요(항상 최신 JSON).
+     네트워크가 끊겼을 때만 마지막으로 받아 둔 사본을 보여 줍니다. */
+  if (url.pathname.endsWith('/stock-filter-data.json') || url.pathname.endsWith('stock-filter-data.json')) {
+    event.respondWith((async () => {
+      try {
+        const fresh = await fetch(req, { cache: 'no-store' });
+        if (fresh && fresh.ok) {
+          const copy = fresh.clone();
+          caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => { });
+        }
+        return fresh;
+      } catch (e) {
+        const hit = await caches.match(req);
+        if (hit) return hit;
+        return new Response('{"error":"offline"}', { status: 503, headers: { 'Content-Type': 'application/json; charset=utf-8' } });
+      }
+    })());
+    return;
+  }
 
   event.respondWith((async () => {
     try {

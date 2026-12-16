@@ -9716,7 +9716,8 @@ body.stock-big .sf{padding-left:12px;padding-right:12px}
       + '<div class="sf-top"><span class="sf-eyebrow">🎯 종목필터 · 뉴스 + 수급</span>'
       + '<button class="sf-reload" type="button" data-act="stock:sfReload">🔄 새로고침</button></div>'
       + '<div class="sf-when"><b>' + esc(d.label || '') + '</b>'
-      + '<span class="sf-sess' + (sess === '장마감' ? ' closed' : '') + '">' + esc(sess) + '</span></div>'
+      + '<span class="sf-sess' + (sess === '장마감' ? ' closed' : '') + '">' + esc(sess) + '</span>'
+      + (sf.err ? '<span class="sf-sess closed">지난 리포트</span>' : '') + '</div>'
       + sfIdxHtml(d)
       + '</div>';
   }
@@ -9903,6 +9904,11 @@ body.stock-big .sf{padding-left:12px;padding-right:12px}
       sf.loading = false;
       sf.err = err || '';
       sfPaint();
+      /* 이미 보던 리포트가 있으면 화면은 그대로 두고 토스트로만 알려요 */
+      if (err && sf.data) {
+        toast(err === 'off' ? '인터넷이 없어 지난 리포트를 보여 드려요 📡'
+                            : '최신 정보를 못 받았어요 · 지난 리포트예요');
+      }
     }
     if (navigator.onLine === false) { finish('off'); return; }
     try {

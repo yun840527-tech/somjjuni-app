@@ -57,6 +57,13 @@ DISCLAIMER = ("이 리포트는 뉴스와 수급 데이터를 정리한 참고 �
               "투자 권유가 아닙니다. 투자 판단과 책임은 투자자 본인에게 있습니다.")
 
 # 통과시키지 않는 '나쁜 재료' — 재료는 있지만 사는 근거가 되지 않아요
+# 그 종목의 '재료'로 볼 만한 말 — 제목에 이런 말이 있어야 재료로 인정해요
+MATERIAL_KW = re.compile(
+    r"(특징주|급등|급락|상한가|하한가|신고가|최고가|수주|계약|공급|실적|영업이익|매출|흑자|적자|"
+    r"목표가|목표주가|매수|상향|하향|투자의견|배당|자사주|소각|합병|인수|제휴|협력|출시|개발|"
+    r"투자|증설|확대|수혜|기대|전망|돌파|반등|강세|약세|상승|하락|공개매수|유상증자|무상증자|"
+    r"선정|수주잔고|판매|호조|부진|타결|승인|허가|임상|특허|MOU|공시)")
+
 BAD_NEWS = re.compile(r"(관리종목|상장폐지|투자경고|투자주의|거래정지|횡령|배임|불성실|유상증자|감자|"
                       r"하한가|급락|폭락|소송|압수수색|리콜|파산|부도|최대주주 변경)")
 SKIP_NAME = re.compile(r"(KODEX|TIGER|KBSTAR|ARIRANG|HANARO|ACE|SOL|ETN|레버리지|인버스|선물|합성)", re.I)
@@ -352,7 +359,10 @@ def fetch_detail(c, cutoff):
     if not recent and own:
         recent = [a for a in own if a["dt"] >= cutoff - timedelta(hours=15)]
     # 제목에 종목 이름이 있거나 '특징주' 기사여야 '그 종목의 재료'로 봐요
-    strong = [a for a in recent if a["title_hit"] or "특징주" in a["title"]]
+    strong = [a for a in recent if a["title_hit"] and MATERIAL_KW.search(a["title"])]
+    if not strong:
+        strong = [a for a in recent if "특징주" in a["title"]]
+
 
     peers = []
     for p in integ.get("industryCompareInfo") or []:
@@ -389,6 +399,7 @@ def fetch_detail(c, cutoff):
         "streak_o": streak_of([d["o"] for d in days]),
         "news": strong or recent,
         "has_strong": bool(strong),
+        "weak_news": recent,
         "peers": peers,
         "industry": str(integ.get("industryCode") or ""),
     })
@@ -447,7 +458,7 @@ def classify(c):
 
 def pick_stocks(cands):
     ok = [c for c in cands
-          if c["news"] and supply_pass(c) and not bad_material(c)
+          if c.get("has_strong") and c["news"] and supply_pass(c) and not bad_material(c)
           and not (c["pct"] <= -7.0 and c["streak_f"] < 4 and c["streak_o"] < 4)]
     for c in ok:
         c["type"] = classify(c)
@@ -513,15 +524,18 @@ def article_meta(a):
 
 
 def pick_lead(arts):
-    """제목에 종목 이름이 있는 기사 → 특징주 기사 → 최신 순"""
+    """종목 이름 + 재료 말이 함께 있는 기사 → 특징주 → 제목에 이름이 있는 기사 순"""
     for a in arts:
         if a["title_hit"] and "특징주" in a["title"]:
             return a
     for a in arts:
-        if a["title_hit"]:
+        if a["title_hit"] and MATERIAL_KW.search(a["title"]):
             return a
     for a in arts:
         if "특징주" in a["title"]:
+            return a
+    for a in arts:
+        if a["title_hit"]:
             return a
     return arts[0]
 

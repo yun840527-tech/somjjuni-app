@@ -1,0 +1,93 @@
+# ⚠️ 이 파일은 '보관용 사본'입니다 — 실제로 돌게 하려면 .github/workflows/update-stock-filter.yml 로 복사하세요.
+#
+# 왜 여기 있나: 2026-12-16에 워크플로우를 저장소에 올리려 했지만 Pickle의 GitHub 연결에
+# 'workflows' 쓰기 권한이 없어 push가 거부됐습니다(refusing to allow a GitHub App to create or
+# update workflow ... without 'workflows' permission). 그때까지는 같은 일을 워크스페이스 예약 작업
+# (scheduled-actions/🎯-종목필터-데이터-갱신)이 대신 합니다. 권한이 켜지면 아래처럼 옮기면 됩니다.
+#
+#   mkdir -p .github/workflows && cp docs/update-stock-filter-workflow.yml .github/workflows/update-stock-filter.yml
+#   git add .github/workflows/update-stock-filter.yml && git commit -m "ci: 종목필터 자동 갱신" && git push
+#
+name: 🎯 종목필터 자동 갱신
+
+# 솜이쭈니 주식 탭의 '🎯 종목필터' 데이터(stock-filter-data.json)를 평일마다 네이버 금융에서
+# 새로 만들어 main 과 gh-pages 두 브랜치에 함께 올립니다.
+#   · 장 시작 전·장중·장마감 뒤 5번 (한국 시간 09:15 · 11:30 · 14:00 · 16:30 · 18:30)
+#   · 손으로 한 번 돌리고 싶을 때는 Actions 탭에서 Run workflow
+on:
+  schedule:
+    - cron: '15 0 * * 1-5'   # 09:15 KST — 장 시작 전
+    - cron: '30 2 * * 1-5'   # 11:30 KST — 오전장 마무리
+    - cron: '0 5 * * 1-5'    # 14:00 KST — 오후장
+    - cron: '30 7 * * 1-5'   # 16:30 KST — 장마감 직후
+    - cron: '30 9 * * 1-5'   # 18:30 KST — 저녁 정리
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: '파일을 저장하지 않고 결과만 확인'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: stock-filter-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: 저장소 받기 (main)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: 파이썬 준비
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 종목필터 데이터 만들기
+        run: |
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            python3 scripts/update_stock_filter.py --dry-run
+          else
+            python3 scripts/update_stock_filter.py
+          fi
+
+      - name: main 에 올리기
+        if: ${{ inputs.dry_run != true }}
+        run: |
+          git config user.name  "somjjuni-stock-bot"
+          git config user.email "somjjuni-stock-bot@users.noreply.github.com"
+          if git diff --quiet -- stock-filter-data.json; then
+            echo "바뀐 내용이 없어요 — 커밋하지 않습니다."
+            exit 0
+          fi
+          git add stock-filter-data.json
+          git commit -m "chore(stock-filter): $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M KST') 자동 갱신"
+          git push origin HEAD:main
+
+      - name: gh-pages 에도 같은 파일만 올리기
+        if: ${{ inputs.dry_run != true }}
+        run: |
+          set -e
+          git fetch --depth=1 origin gh-pages
+          rm -rf /tmp/ghp
+          git worktree add /tmp/ghp origin/gh-pages
+          cp -f stock-filter-data.json /tmp/ghp/stock-filter-data.json
+          cd /tmp/ghp
+          git config user.name  "somjjuni-stock-bot"
+          git config user.email "somjjuni-stock-bot@users.noreply.github.com"
+          git add stock-filter-data.json
+          if git diff --quiet --cached; then
+            echo "gh-pages 에도 바뀐 내용이 없어요."
+            exit 0
+          fi
+          # gh-pages 의 다른 파일은 건드리지 않고 stock-filter-data.json 하나만 올립니다.
+          git commit -m "deploy(stock-filter): $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M KST') 자동 갱신"
+          git push origin HEAD:gh-pages

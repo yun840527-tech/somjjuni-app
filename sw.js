@@ -2,7 +2,7 @@
    - 네트워크 우선(pass-through): 항상 최신 index.html을 받아오고,
      인터넷이 끊겼을 때만 마지막으로 받아 둔 사본을 보여줘요.
    - Chrome의 "설치" 버튼은 fetch 핸들러가 있는 서비스 워커가 있어야 떠요. */
-const CACHE = 'somjjuni-v46';  /* 1.7.49 — 🎯 주식 탭에 종목필터(뉴스+수급) 화면 · stock-filter-data.json 은 항상 네트워크에서 새로 */
+const CACHE = 'somjjuni-v47';  /* 1.7.50 — 📚 코아월드 4주차(2026-12-21) 영어 퀴즈 반영 (블럭 1,445 · 스터디 1,217 · 킹덤 1,031) */
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

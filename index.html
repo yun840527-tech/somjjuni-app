@@ -2565,10 +2565,193 @@ body.stock-big .sf{padding-left:12px;padding-right:12px}
   var APP_KEY = 'familyApp.v2';
   var WKEY = 'familyApp.weather.v2.';
   var GH_API = 'https://api.github.com';
-  var APP_VERSION = '1.7.50';
+  var APP_VERSION = '1.7.51';
   var ADMIN_KEY = 'somjjuni_admin';            /* 관리자 모드 표시 (탭 단위) */
   var LOCK_KEY = 'somjjuni_profile_locked';    /* 이 기기의 주인 (한 명) */
   var ADMIN_TAPS = 0;                          /* 앱(웹뷰)에서 숨은 관리자 입구 */
+
+  /* ===================== 🔐 Firebase 익명 인증 (v1.7.51) =====================
+     Realtime Database 보안 규칙이 강화돼도 가족 폰이 계속 연결되도록,
+     앱이 Firebase 익명 계정으로 로그인해 idToken 을 받아요.
+     · 무거운 SDK 없이 Firebase Auth REST API 만 씁니다.
+     · localStorage 'somjjuni_fb_auth' 에 { idToken, refreshToken, expiresAt } 를 저장해
+       코아 킹덤(games/royal/js/family.js)과도 같은 토큰을 나눠 써요.
+     · 만료 5분 전이면 자동 갱신하고, 갱신이 실패하면 새 익명 계정으로 다시 가입해요.
+     · 모든 RTDB fetch·EventSource 주소에 auth=<idToken> 을 붙이고,
+       401/403 이 오면 토큰을 강제로 갱신해 한 번 다시 시도해요. */
+  var FB_API_KEY = 'AIzaSyA58mgGKJS6EFwRUYCmaW_4SLj_UQz7-dM';
+  var FB_AUTH_KEY = 'somjjuni_fb_auth';
+  var FB_AUTH_MARGIN_MS = 5 * 60 * 1000;
+  var fbAuthState = { inflight: null, refreshToken: '' };
+
+  function fbIsRtdbUrl(url) {
+    var s = String(url || '');
+    var host = '';
+    try { host = new URL(s, location.href).hostname; }
+    catch (e) {
+      var m = s.match(/^https?:\/\/([^\/?#]+)/i);
+      host = m ? String(m[1]).split(':')[0] : '';
+    }
+    return /(^|\.)firebasedatabase\.app$/i.test(host) || /\.firebaseio\.com$/i.test(host);
+  }
+  function fbAuthRead() {
+    try {
+      var j = JSON.parse(localStorage.getItem(FB_AUTH_KEY) || 'null');
+      if (j && typeof j.idToken === 'string' && j.idToken) {
+        return {
+          idToken: j.idToken,
+          refreshToken: String(j.refreshToken || ''),
+          expiresAt: Number(j.expiresAt) || 0
+        };
+      }
+    } catch (e) { }
+    return null;
+  }
+  function fbAuthSave(idToken, refreshToken, expiresIn) {
+    var sec = Number(expiresIn) || 3600;
+    var expiresAt = Date.now() + sec * 1000;
+    if (refreshToken) fbAuthState.refreshToken = String(refreshToken);
+    try {
+      localStorage.setItem(FB_AUTH_KEY, JSON.stringify({
+        idToken: String(idToken),
+        refreshToken: String(refreshToken || fbAuthState.refreshToken || ''),
+        expiresAt: expiresAt
+      }));
+    } catch (e) { }
+    return String(idToken);
+  }
+  function fbAuthSignUp() {
+    return fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=' + encodeURIComponent(FB_API_KEY), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ returnSecureToken: true })
+    }).then(function (r) {
+      return r.json().then(function (j) {
+        if (!r.ok || !j || !j.idToken) throw new Error('signUp HTTP ' + r.status);
+        return { idToken: j.idToken, refreshToken: j.refreshToken || '', expiresIn: j.expiresIn };
+      });
+    });
+  }
+  function fbAuthRefresh(rt) {
+    return fetch('https://securetoken.googleapis.com/v1/token?key=' + encodeURIComponent(FB_API_KEY), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(rt)
+    }).then(function (r) {
+      return r.json().then(function (j) {
+        if (!r.ok || !j || !j.id_token) throw new Error('refresh HTTP ' + r.status);
+        return { idToken: j.id_token, refreshToken: j.refresh_token || rt, expiresIn: j.expires_in };
+      });
+    });
+  }
+  /* 유효한 idToken 을 돌려줘요. force=true 면 만료 전이어도 새로 받아요. */
+  function fbToken(force) {
+    var saved = fbAuthRead();
+    var now = Date.now();
+    if (!force && saved && saved.idToken && saved.expiresAt - now > FB_AUTH_MARGIN_MS) {
+      fbAuthState.refreshToken = saved.refreshToken || '';
+      return Promise.resolve(saved.idToken);
+    }
+    if (fbAuthState.inflight) return fbAuthState.inflight;
+    var rt = (saved && saved.refreshToken) || fbAuthState.refreshToken || '';
+    var p = rt ? fbAuthRefresh(rt).catch(function () { return fbAuthSignUp(); }) : fbAuthSignUp();
+    fbAuthState.inflight = p.then(function (res) {
+      fbAuthState.inflight = null;
+      return fbAuthSave(res.idToken, res.refreshToken, res.expiresIn);
+    }, function (err) {
+      fbAuthState.inflight = null;
+      throw err;
+    });
+    return fbAuthState.inflight;
+  }
+  /* 401/403 뒤: 다른 요청이 이미 새 토큰을 받아 두었으면 그 토큰을, 아니면 강제 갱신 */
+  function fbTokenAfterFail(failedToken) {
+    var saved = fbAuthRead();
+    if (saved && saved.idToken && saved.idToken !== failedToken && saved.expiresAt - Date.now() > FB_AUTH_MARGIN_MS) {
+      return Promise.resolve(saved.idToken);
+    }
+    return fbToken(true);
+  }
+  function fbAuthedUrl(url, token) {
+    var u = String(url || '');
+    if (!fbIsRtdbUrl(u)) return u;
+    var tk = token || '';
+    if (!tk) { var saved = fbAuthRead(); tk = (saved && saved.idToken) || ''; }
+    if (!tk) return u;
+    var hash = '';
+    var hi = u.indexOf('#');
+    if (hi >= 0) { hash = u.slice(hi); u = u.slice(0, hi); }
+    return u + (u.indexOf('?') >= 0 ? '&' : '?') + 'auth=' + encodeURIComponent(tk) + hash;
+  }
+  /* RTDB 요청: 토큰을 붙이고 401/403 이면 토큰을 갱신해 한 번 다시 보내요. */
+  function fbFetch(url, opts) {
+    var o = opts || {};
+    if (!fbIsRtdbUrl(url)) return fetch(url, o);
+    var saved = fbAuthRead();
+    var ready = (saved && saved.idToken && saved.expiresAt - Date.now() > FB_AUTH_MARGIN_MS) ? saved.idToken : '';
+    function once(tk) {
+      return fetch(fbAuthedUrl(url, tk), o).then(function (r) {
+        if (!r || (r.status !== 401 && r.status !== 403)) return r;
+        return fbTokenAfterFail(tk).then(function (tk2) {
+          return fetch(fbAuthedUrl(url, tk2), o);
+        }).catch(function () { return r; });
+      });
+    }
+    if (ready) {
+      fbAuthState.refreshToken = saved.refreshToken || '';
+      return once(ready);
+    }
+    return fbToken(false).catch(function () { return ''; }).then(once);
+  }
+  /* RTDB EventSource: auth 토큰을 붙이고, 401/403 등으로 닫히면 토큰을 새로 받아
+     한 번 다시 열어요. 앱이 쓰는 addEventListener / close / readyState 를 그대로 제공해요. */
+  function fbEventSource(url) {
+    var bus = {};
+    var inner = null;
+    var usedToken = '';
+    var closed = false;
+    var retried = false;
+    var wrap = {
+      get readyState() { return inner ? inner.readyState : 0; },
+      close: function () {
+        closed = true;
+        if (inner) { try { inner.close(); } catch (e) { } }
+        inner = null;
+      },
+      addEventListener: function (type, fn) {
+        (bus[type] = bus[type] || []).push(fn);
+        if (inner) { try { inner.addEventListener(type, fn); } catch (e) { } }
+      }
+    };
+    function bind(es) {
+      inner = es;
+      Object.keys(bus).forEach(function (type) {
+        bus[type].forEach(function (fn) { try { es.addEventListener(type, fn); } catch (e) { } });
+      });
+      es.addEventListener('open', function () { if (inner === es) retried = false; });
+      es.addEventListener('error', function () {
+        if (closed || inner !== es || es.readyState !== 2 || retried || !fbIsRtdbUrl(url)) return;
+        retried = true;
+        var failed = usedToken;
+        fbTokenAfterFail(failed).catch(function () { return ''; }).then(function (tk2) {
+          if (!closed) open(tk2);
+        });
+      });
+    }
+    function open(tk) {
+      if (closed) return;
+      usedToken = tk || '';
+      try { bind(new EventSource(fbAuthedUrl(url, tk))); } catch (e) { }
+    }
+    var saved = fbAuthRead();
+    if (saved && saved.idToken && saved.expiresAt - Date.now() > FB_AUTH_MARGIN_MS) {
+      fbAuthState.refreshToken = saved.refreshToken || '';
+      open(saved.idToken);
+    } else {
+      fbToken(false).then(function (tk) { open(tk); }, function () { open(''); });
+    }
+    return wrap;
+  }
 
   var MEMBERS = [
     { id: 'mom', name: '엄마', role: '엄마', emoji: '👩🏻' },
@@ -5387,7 +5570,7 @@ body.stock-big .sf{padding-left:12px;padding-right:12px}
     var base = moodBase();
     if (!base) return;
     var md = moodOf(id);
-    fetch(base + '/' + encodeURIComponent(id) + '.json', {
+    fbFetch(base + '/' + encodeURIComponent(id) + '.json', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(md || null)
@@ -5403,11 +5586,11 @@ body.stock-big .sf{padding-left:12px;padding-right:12px}
     if (moodEs) { try { moodEs.close(); } catch (e) { } moodEs = null; }
     var base = moodBase();
     if (!base) return;
-    fetch(base + '.json').then(function (r) { return r.ok ? r.json() : null; })
+    fbFetch(base + '.json').then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) { if (j) moodApplyRemote(j); }).catch(function () { });
     if (typeof EventSource === 'undefined') return;
     try {
-      var es = new EventSource(base + '.json');
+      var es = fbEventSource(base + '.json');
       moodEs = es;
       es.addEventListener('put', function (ev) {
         var d;
@@ -5726,7 +5909,7 @@ body.stock-big .sf{padding-left:12px;padding-right:12px}
     if (hubEs) { try { hubEs.close(); } catch (e) { } hubEs = null; }
     if (typeof EventSource === 'undefined') return;
     try {
-      var es = new EventSource(hubEndpoint(db));
+      var es = fbEventSource(hubEndpoint(db));
       hubEs = es;
       es.addEventListener('open', function () { paintHubPill(); });
       es.addEventListener('error', function () { paintHubPill(); });
@@ -5741,7 +5924,7 @@ body.stock-big .sf{padding-left:12px;padding-right:12px}
     if (!db) { hubSent = null; paintHubPill(); return; }
     hubSent = null;
     hubLoading = true;
-    fetch(hubEndpoint(db)).then(function (r) { return r.ok ? r.json() : null; })
+    fbFetch(hubEndpoint(db)).then(function (r) { return r.ok ? r.json() : null; })
       .then(function (doc) {
         hubLoading = false;
         hubSent = hubSentFrom(doc);
@@ -5836,7 +6019,7 @@ body.stock-big .sf{padding-left:12px;padding-right:12px}
     });
     if (!Object.keys(patch).length) return;
     hubPushing = true;
-    fetch(hubEndpoint(db), {
+    fbFetch(hubEndpoint(db), {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(patch)
@@ -6149,7 +6332,7 @@ body.stock-big .sf{padding-left:12px;padding-right:12px}
     var rec = roomLocMap()[id] || null;
     var body = { room: roomLocOf(id), at: (rec && Number(rec.at)) || Date.now() };
     try {
-      fetch(base + '/' + encodeURIComponent(id) + '.json', {
+      fbFetch(base + '/' + encodeURIComponent(id) + '.json', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body)
@@ -6177,11 +6360,11 @@ body.stock-big .sf{padding-left:12px;padding-right:12px}
     if (roomEs) { try { roomEs.close(); } catch (e) { } roomEs = null; }
     var base = roomBase();
     if (!base) return;
-    fetch(base + '.json').then(function (r) { return r.ok ? r.json() : null; })
+    fbFetch(base + '.json').then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) { if (j) roomApplyRemote(j); }).catch(function () { });
     if (typeof EventSource === 'undefined') return;
     try {
-      var es = new EventSource(base + '.json');
+      var es = fbEventSource(base + '.json');
       roomEs = es;
       var onEv = function (ev) {
         var d;
@@ -9074,7 +9257,7 @@ body.stock-big .sf{padding-left:12px;padding-right:12px}
     chat.status = 'connecting';
     paintChatPill();
     try {
-      var es = new EventSource(chatEndpoint(db));
+      var es = fbEventSource(chatEndpoint(db));
       chat.es = es;
       es.addEventListener('open', function () { chat.status = 'live'; paintChatPill(); });
       es.addEventListener('error', function () {
@@ -9194,7 +9377,7 @@ body.stock-big .sf{padding-left:12px;padding-right:12px}
       chatRebuild(true);
       return;
     }
-    fetch(chatEndpoint(db), {
+    fbFetch(chatEndpoint(db), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id: msg.id, by: msg.by, text: msg.text, sticker: msg.sticker, at: msg.at, replyTo: msg.replyTo || null })
@@ -10040,7 +10223,7 @@ body.stock-big .sf{padding-left:12px;padding-right:12px}
   function stockFetchRanks() {
     var p = stockHubPath();
     if (!p) return Promise.resolve(stockRanksNow());
-    return fetch(p.base + '.json' + (p.query ? '?' + p.query : ''))
+    return fbFetch(p.base + '.json' + (p.query ? '?' + p.query : ''))
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (doc) {
         if (doc && typeof doc === 'object') stockRanksMerge(doc);
@@ -10093,7 +10276,7 @@ body.stock-big .sf{padding-left:12px;padding-right:12px}
     stockSendRanks();                          /* 이 폰에서는 바로 보여 줘요 */
     var p = stockHubPath();
     if (!p) return;
-    fetch(p.base + '/' + encodeURIComponent(mid) + '.json' + (p.query ? '?' + p.query : ''), {
+    fbFetch(p.base + '/' + encodeURIComponent(mid) + '.json' + (p.query ? '?' + p.query : ''), {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(rec)

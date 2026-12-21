@@ -23,6 +23,131 @@
   var PRUNE_BATCH = 8;
   var PENDING_KEY = 'coa-royal-pending-v1';   /* 인터넷이 끊겨 못 올린 판 기록 (v1.7.47) */
 
+  /* 🔐 Firebase 익명 인증 (v1.7.51)
+     부모 앱(솜이쭈니)과 같은 localStorage 키 'somjjuni_fb_auth' 를 나눠 써요.
+     부모 앱이 이미 받아 둔 idToken 이 유효하면 그대로 쓰고, 없거나 만료 5분 전이면
+     Auth REST API 로 갱신하거나 새로 가입해 같은 키에 저장해요. */
+  var FB_API_KEY = 'AIzaSyA58mgGKJS6EFwRUYCmaW_4SLj_UQz7-dM';
+  var FB_AUTH_KEY = 'somjjuni_fb_auth';
+  var FB_AUTH_MARGIN_MS = 5 * 60 * 1000;
+  var authInflight = null;
+  var authRefreshToken = '';
+
+  function isRtdbUrl(url) {
+    var s = String(url || '');
+    var host = '';
+    try { host = new URL(s, location.href).hostname; }
+    catch (e) {
+      var m = s.match(/^https?:\/\/([^\/?#]+)/i);
+      host = m ? String(m[1]).split(':')[0] : '';
+    }
+    return /(^|\.)firebasedatabase\.app$/i.test(host) || /\.firebaseio\.com$/i.test(host);
+  }
+  function authRead() {
+    try {
+      var j = JSON.parse(localStorage.getItem(FB_AUTH_KEY) || 'null');
+      if (j && typeof j.idToken === 'string' && j.idToken) {
+        return {
+          idToken: j.idToken,
+          refreshToken: String(j.refreshToken || ''),
+          expiresAt: Number(j.expiresAt) || 0
+        };
+      }
+    } catch (e) { /* noop */ }
+    return null;
+  }
+  function authSave(idToken, refreshToken, expiresIn) {
+    var sec = Number(expiresIn) || 3600;
+    var expiresAt = Date.now() + sec * 1000;
+    if (refreshToken) authRefreshToken = String(refreshToken);
+    try {
+      localStorage.setItem(FB_AUTH_KEY, JSON.stringify({
+        idToken: String(idToken),
+        refreshToken: String(refreshToken || authRefreshToken || ''),
+        expiresAt: expiresAt
+      }));
+    } catch (e) { /* noop */ }
+    return String(idToken);
+  }
+  function authSignUp() {
+    return fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=' + encodeURIComponent(FB_API_KEY), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ returnSecureToken: true })
+    }).then(function (r) {
+      return r.json().then(function (j) {
+        if (!r.ok || !j || !j.idToken) throw new Error('signUp HTTP ' + r.status);
+        return { idToken: j.idToken, refreshToken: j.refreshToken || '', expiresIn: j.expiresIn };
+      });
+    });
+  }
+  function authRefresh(rt) {
+    return fetch('https://securetoken.googleapis.com/v1/token?key=' + encodeURIComponent(FB_API_KEY), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(rt)
+    }).then(function (r) {
+      return r.json().then(function (j) {
+        if (!r.ok || !j || !j.id_token) throw new Error('refresh HTTP ' + r.status);
+        return { idToken: j.id_token, refreshToken: j.refresh_token || rt, expiresIn: j.expires_in };
+      });
+    });
+  }
+  function fbToken(force) {
+    var saved = authRead();
+    var now = Date.now();
+    if (!force && saved && saved.idToken && saved.expiresAt - now > FB_AUTH_MARGIN_MS) {
+      authRefreshToken = saved.refreshToken || '';
+      return Promise.resolve(saved.idToken);
+    }
+    if (authInflight) return authInflight;
+    var rt = (saved && saved.refreshToken) || authRefreshToken || '';
+    var p = rt ? authRefresh(rt).catch(function () { return authSignUp(); }) : authSignUp();
+    authInflight = p.then(function (res) {
+      authInflight = null;
+      return authSave(res.idToken, res.refreshToken, res.expiresIn);
+    }, function (err) {
+      authInflight = null;
+      throw err;
+    });
+    return authInflight;
+  }
+  function fbTokenAfterFail(failedToken) {
+    var saved = authRead();
+    if (saved && saved.idToken && saved.idToken !== failedToken && saved.expiresAt - Date.now() > FB_AUTH_MARGIN_MS) {
+      return Promise.resolve(saved.idToken);
+    }
+    return fbToken(true);
+  }
+  function authUrl(url, token) {
+    var u = String(url || '');
+    if (!isRtdbUrl(u)) return u;
+    var tk = token || '';
+    if (!tk) { var saved = authRead(); tk = (saved && saved.idToken) || ''; }
+    if (!tk) return u;
+    return u + (u.indexOf('?') >= 0 ? '&' : '?') + 'auth=' + encodeURIComponent(tk);
+  }
+  function authFetch(url, opts) {
+    var o = opts || {};
+    if (typeof fetch !== 'function') return Promise.reject(new Error('no fetch'));
+    if (!isRtdbUrl(url)) return fetch(url, o);
+    var saved = authRead();
+    var ready = (saved && saved.idToken && saved.expiresAt - Date.now() > FB_AUTH_MARGIN_MS) ? saved.idToken : '';
+    function once(tk) {
+      return fetch(authUrl(url, tk), o).then(function (r) {
+        if (!r || (r.status !== 401 && r.status !== 403)) return r;
+        return fbTokenAfterFail(tk).then(function (tk2) {
+          return fetch(authUrl(url, tk2), o);
+        }).catch(function () { return r; });
+      });
+    }
+    if (ready) {
+      authRefreshToken = saved.refreshToken || '';
+      return once(ready);
+    }
+    return fbToken(false).catch(function () { return ''; }).then(once);
+  }
+
   var entries = {};            /* id -> { id, name, score, date, ts, at, mid } */
   var pending = {};            /* id -> 못 올린 기록 body (같은 id 는 점수가 큰 쪽만) */
   var flushing = false;
@@ -146,7 +271,7 @@
 
   function fetchJson(url, opts) {
     if (typeof fetch !== 'function') return Promise.reject(new Error('no fetch'));
-    return fetch(url, opts || {}).then(function (r) {
+    return authFetch(url, opts).then(function (r) {
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r.json();
     });

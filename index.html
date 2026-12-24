@@ -462,25 +462,27 @@ select.input{appearance:none;background-image:url("data:image/svg+xml;charset=ut
 .shop-progress .top{display:flex;align-items:baseline;justify-content:space-between;font-size:13px;color:var(--ink-3);font-weight:700}
 .shop-progress .top b{font-size:15px;color:var(--ink);font-weight:800}
 .shop-row{
-  padding:12px 2px;border-top:1px dashed var(--line);
+  padding:10px 2px;border-top:1px dashed var(--line);
 }
 .shop-row:first-of-type{border-top:0}
-.shop-main{display:flex;align-items:center;gap:12px}
-/* v1.7.52 — 품목별 가격·메모 줄 (왼쪽 체크박스 너비만큼 들여쓰기) */
-.shop-sub{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:8px;padding-left:42px}
-.shop-price-box{display:inline-flex;align-items:center;gap:3px;padding:6px 9px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface,#FFFDFA);min-width:0;max-width:152px}
+/* v1.7.53 — 한 줄 영수증 정렬: [체크] [제품 이름·수량] ............. [가격 입력] [✕] */
+.shop-main{display:flex;align-items:center;gap:9px}
+.shop-info{flex:1 1 auto;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+.shop-price-box{flex:0 0 auto;display:inline-flex;align-items:center;gap:2px;padding:5px 7px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface,#FFFDFA);min-width:0;margin-left:auto}
 .shop-price-box:focus-within{border-color:var(--accent,#F5BFA3);box-shadow:0 0 0 3px var(--accent-soft,rgba(255,190,156,.22))}
-.shop-price-input{width:88px;min-width:0;border:0;outline:0;background:transparent;text-align:right;font-size:15px;font-weight:800;letter-spacing:-.2px;padding:0;color:var(--ink)}
+.shop-price-input{width:58px;min-width:0;border:0;outline:0;background:transparent;text-align:right;font-size:15px;font-weight:800;letter-spacing:-.2px;padding:0;color:var(--ink)}
 .shop-price-input::placeholder{color:var(--ink-3);font-weight:700;font-size:13px}
 .shop-price-box .sp-unit{font-size:12.5px;font-weight:800;color:var(--ink-3);flex:0 0 auto}
-.shop-imemo-input{flex:1 1 110px;min-width:0;border:1.5px dashed var(--line);border-radius:12px;background:var(--surface,#FFFDFA);padding:6px 10px;font-size:13px;font-weight:700;outline:0;color:var(--ink)}
+/* v1.7.53 — 가격은 첫 줄 오른쪽 끝, 품목 메모는 이름 아래 슬림한 둘째 줄 */
+.shop-sub{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:5px;padding-left:39px}
+.shop-imemo-input{flex:1 1 110px;min-width:0;border:1.5px dashed var(--line);border-radius:12px;background:var(--surface,#FFFDFA);padding:4px 10px;font-size:13px;font-weight:700;outline:0;color:var(--ink)}
 .shop-imemo-input:focus{border-style:solid;border-color:var(--accent,#F5BFA3);box-shadow:0 0 0 3px var(--accent-soft,rgba(255,190,156,.22))}
 .shop-imemo-input::placeholder{color:var(--ink-3);font-weight:600}
-.shop-memo-add{border:1.5px dashed var(--line);background:transparent;color:var(--ink-3);font-size:12px;font-weight:800;padding:5px 10px;border-radius:12px}
+.shop-memo-add{border:1.5px dashed var(--line);background:transparent;color:var(--ink-3);font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:10px;line-height:1.3}
 .shop-memo-add:active{transform:scale(.96)}
-.shop-price-tag{display:inline-block;font-size:13px;font-weight:800;color:var(--mint-ink);background:var(--mint,#CFEFE0);padding:3px 9px;border-radius:10px;letter-spacing:-.1px}
+.shop-price-tag{flex:0 0 auto;margin-left:auto;display:inline-block;font-size:13px;font-weight:800;color:var(--mint-ink);background:var(--mint,#CFEFE0);padding:4px 9px;border-radius:10px;letter-spacing:-.1px;white-space:nowrap}
 .shop-price-tag.none{color:var(--ink-3);background:var(--surface,#F8F0E8);font-weight:700}
-.shop-imemo{font-size:12.5px;font-weight:700;color:var(--ink-2);background:var(--card-2,#FFFCF8);border:1px solid var(--line);padding:3px 9px;border-radius:10px;word-break:keep-all}
+.shop-imemo{font-size:12.5px;font-weight:700;color:var(--ink-2);background:var(--card-2,#FFFCF8);border:1px solid var(--line);padding:2px 9px;border-radius:10px;word-break:keep-all}
 .check{
   width:30px;height:30px;flex:0 0 auto;border-radius:11px;
   border:2px solid #E7D5C7;background:var(--surface,#FFFDFA);
@@ -488,7 +490,7 @@ select.input{appearance:none;background-image:url("data:image/svg+xml;charset=ut
   transition:all .18s ease;
 }
 .check.on{background:linear-gradient(135deg,#8FD9B8,#5FC49C);border-color:#5FC49C;transform:rotate(-4deg)}
-.shop-text{flex:1;min-width:0;font-size:16px;font-weight:700;letter-spacing:-.2px;word-break:keep-all}
+.shop-text{flex:0 1 auto;min-width:0;max-width:100%;font-size:16px;font-weight:700;letter-spacing:-.2px;line-height:1.32;word-break:keep-all;overflow-wrap:anywhere}
 .shop-row.done .shop-text{color:#B7A69B;text-decoration:line-through;text-decoration-thickness:1.5px}
 .shop-qty{font-size:12.5px;color:var(--ink-3);background:var(--surface,#F8F0E8);padding:3px 8px;border-radius:9px;flex:0 0 auto;font-weight:700}
 .from-wish{font-size:11.5px;color:var(--pink-ink);background:var(--wish-bg,#FFE7EE);padding:3px 7px;border-radius:8px;font-weight:800;flex:0 0 auto}
@@ -562,6 +564,11 @@ select.input{appearance:none;background-image:url("data:image/svg+xml;charset=ut
   .week-list .wday .d{width:32px;height:32px;font-size:12.5px}
   .cls{font-size:12.5px;padding:5px 9px;gap:5px}
   .cls .t{font-size:11px}
+  /* v1.7.53 — 좁은 폰(360px)에서도 이름 자리가 남도록 가격칸을 조금 줄여요 */
+  .shop-main{gap:7px}
+  .shop-price-box{padding:5px 6px}
+  .shop-price-input{width:50px}
+  .shop-sub{padding-left:37px}
 }
 .receipt-photo{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--line)}
 .receipt-photo img{width:100%;max-height:260px;object-fit:cover;background:var(--surface,#FAF3EA)}
@@ -2602,7 +2609,7 @@ body.stock-big .sf{padding-left:12px;padding-right:12px}
   var APP_KEY = 'familyApp.v2';
   var WKEY = 'familyApp.weather.v2.';
   var GH_API = 'https://api.github.com';
-  var APP_VERSION = '1.7.52';
+  var APP_VERSION = '1.7.53';
   var ADMIN_KEY = 'somjjuni_admin';            /* 관리자 모드 표시 (탭 단위) */
   var LOCK_KEY = 'somjjuni_profile_locked';    /* 이 기기의 주인 (한 명) */
   var ADMIN_TAPS = 0;                          /* 앱(웹뷰)에서 숨은 관리자 입구 */
@@ -8664,27 +8671,31 @@ body.stock-big .sf{padding-left:12px;padding-right:12px}
     var has = shopPriceHas(s);
     var pnum = shopPriceNum(s);
     var imemo = String(s.memo || '').trim();
-    var sub;
+    /* v1.7.53 — 왼쪽 제품 이름 ↔ 오른쪽 끝 가격: 한 줄 영수증처럼 맞춰요 */
+    var price, sub = '';
     if (mom) {
-      sub = '<label class="shop-price-box"><input class="shop-price-input" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" maxlength="11" data-change="shop:price" data-id="' + s.id + '" aria-label="' + esc(s.text) + ' 가격 입력(원)" placeholder="가격" value="' + (has ? shopPriceText(pnum) : '') + '"><span class="sp-unit">원</span></label>';
+      price = '<label class="shop-price-box"><input class="shop-price-input" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" maxlength="11" data-change="shop:price" data-id="' + s.id + '" aria-label="' + esc(s.text) + ' 가격 입력(원)" placeholder="가격" value="' + (has ? shopPriceText(pnum) : '') + '"><span class="sp-unit">원</span></label>';
       if (imemo || shopMemoOpen[s.id]) {
-        sub += '<input class="shop-imemo-input" type="text" maxlength="40" data-change="shop:imemo" data-id="' + s.id + '" aria-label="' + esc(s.text) + ' 품목 메모" placeholder="예: 1+1 행사, 카드할인" value="' + esc(imemo) + '">';
+        sub = '<input class="shop-imemo-input" type="text" maxlength="40" data-change="shop:imemo" data-id="' + s.id + '" aria-label="' + esc(s.text) + ' 품목 메모" placeholder="예: 1+1 행사, 카드할인" value="' + esc(imemo) + '">';
       } else {
-        sub += '<button type="button" class="shop-memo-add" data-act="shop:memoOpen" data-id="' + s.id + '">💬 메모</button>';
+        sub = '<button type="button" class="shop-memo-add" data-act="shop:memoOpen" data-id="' + s.id + '">💬 메모</button>';
       }
     } else {
-      sub = '<span class="shop-price-tag' + (has ? '' : ' none') + '">' + (has ? won(pnum) : '가격 미입력') + '</span>';
-      if (imemo) sub += '<span class="shop-imemo">💬 ' + esc(imemo) + '</span>';
+      price = '<span class="shop-price-tag' + (has ? '' : ' none') + '">' + (has ? won(pnum) : '가격 미입력') + '</span>';
+      if (imemo) sub = '<span class="shop-imemo">💬 ' + esc(imemo) + '</span>';
     }
     return '<div class="shop-row ' + (s.checked ? 'done' : '') + '" data-id="' + s.id + '">'
       + '<div class="shop-main">'
       + '<button class="check ' + (s.checked ? 'on' : '') + '" type="button" data-act="shop:toggle" data-id="' + s.id + '" aria-label="장 본 항목 체크">' + (s.checked ? '✓' : '') + '</button>'
+      + '<div class="shop-info">'
       + '<span class="shop-text">' + esc(s.text) + '</span>'
       + (s.qty ? '<span class="shop-qty">' + esc(s.qty) + '</span>' : '')
       + (s.from ? '<span class="from-wish">' + esc(memberById(s.from).name) + '</span>' : '')
+      + '</div>'
+      + price
       + '<button class="icon-mini del' + (mom ? '' : ' lock') + '" type="button" data-act="shop:del" data-id="' + s.id + '" aria-label="삭제" style="width:26px;height:26px">' + (mom ? '✕' : '🔒') + '</button>'
       + '</div>'
-      + '<div class="shop-sub">' + sub + '</div>'
+      + (sub ? '<div class="shop-sub">' + sub + '</div>' : '')
       + '</div>';
   }
 

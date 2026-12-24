@@ -2,7 +2,7 @@
    - 네트워크 우선(pass-through): 항상 최신 index.html을 받아오고,
      인터넷이 끊겼을 때만 마지막으로 받아 둔 사본을 보여줘요.
    - Chrome의 "설치" 버튼은 fetch 핸들러가 있는 서비스 워커가 있어야 떠요. */
-const CACHE = 'somjjuni-v48';  /* 1.7.51 — 🔐 Firebase 익명 인증(RTDB auth 토큰) 적용 */
+const CACHE = 'somjjuni-v49';  /* 1.7.52 — 🛒 장보기 가격·메모·맨 아래 합계 추가 */
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

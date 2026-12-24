@@ -462,10 +462,25 @@ select.input{appearance:none;background-image:url("data:image/svg+xml;charset=ut
 .shop-progress .top{display:flex;align-items:baseline;justify-content:space-between;font-size:13px;color:var(--ink-3);font-weight:700}
 .shop-progress .top b{font-size:15px;color:var(--ink);font-weight:800}
 .shop-row{
-  display:flex;align-items:center;gap:12px;
-  padding:13px 2px;border-top:1px dashed var(--line);
+  padding:12px 2px;border-top:1px dashed var(--line);
 }
 .shop-row:first-of-type{border-top:0}
+.shop-main{display:flex;align-items:center;gap:12px}
+/* v1.7.52 — 품목별 가격·메모 줄 (왼쪽 체크박스 너비만큼 들여쓰기) */
+.shop-sub{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:8px;padding-left:42px}
+.shop-price-box{display:inline-flex;align-items:center;gap:3px;padding:6px 9px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface,#FFFDFA);min-width:0;max-width:152px}
+.shop-price-box:focus-within{border-color:var(--accent,#F5BFA3);box-shadow:0 0 0 3px var(--accent-soft,rgba(255,190,156,.22))}
+.shop-price-input{width:88px;min-width:0;border:0;outline:0;background:transparent;text-align:right;font-size:15px;font-weight:800;letter-spacing:-.2px;padding:0;color:var(--ink)}
+.shop-price-input::placeholder{color:var(--ink-3);font-weight:700;font-size:13px}
+.shop-price-box .sp-unit{font-size:12.5px;font-weight:800;color:var(--ink-3);flex:0 0 auto}
+.shop-imemo-input{flex:1 1 110px;min-width:0;border:1.5px dashed var(--line);border-radius:12px;background:var(--surface,#FFFDFA);padding:6px 10px;font-size:13px;font-weight:700;outline:0;color:var(--ink)}
+.shop-imemo-input:focus{border-style:solid;border-color:var(--accent,#F5BFA3);box-shadow:0 0 0 3px var(--accent-soft,rgba(255,190,156,.22))}
+.shop-imemo-input::placeholder{color:var(--ink-3);font-weight:600}
+.shop-memo-add{border:1.5px dashed var(--line);background:transparent;color:var(--ink-3);font-size:12px;font-weight:800;padding:5px 10px;border-radius:12px}
+.shop-memo-add:active{transform:scale(.96)}
+.shop-price-tag{display:inline-block;font-size:13px;font-weight:800;color:var(--mint-ink);background:var(--mint,#CFEFE0);padding:3px 9px;border-radius:10px;letter-spacing:-.1px}
+.shop-price-tag.none{color:var(--ink-3);background:var(--surface,#F8F0E8);font-weight:700}
+.shop-imemo{font-size:12.5px;font-weight:700;color:var(--ink-2);background:var(--card-2,#FFFCF8);border:1px solid var(--line);padding:3px 9px;border-radius:10px;word-break:keep-all}
 .check{
   width:30px;height:30px;flex:0 0 auto;border-radius:11px;
   border:2px solid #E7D5C7;background:var(--surface,#FFFDFA);
@@ -486,6 +501,28 @@ select.input{appearance:none;background-image:url("data:image/svg+xml;charset=ut
 .quick-shop .chips{gap:7px}
 .chip.quick-q{padding:8px 11px;font-size:13px;border-radius:12px}
 .chip.quick-q.on{background:var(--mint);border-color:#BCE3D1;color:var(--mint-ink)}
+/* 장보기 전체 메모 카드 (v1.7.52) */
+.shop-memo{margin-top:14px;padding:13px 14px;border:1px solid var(--line);border-radius:18px;background:var(--card-2,#FFFCF8)}
+.shop-memo .sm-head{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.shop-memo .sm-head b{font-size:14px;font-weight:800;color:var(--ink)}
+.shop-memo .sm-head small{font-size:11.5px;font-weight:700;color:var(--ink-3)}
+.shop-memo textarea.shop-memo-input{width:100%;min-height:78px;resize:vertical;line-height:1.55;font-size:15px;font-weight:700;border-radius:14px;padding:11px 12px}
+.shop-memo .sm-view{white-space:pre-wrap;font-size:14.5px;font-weight:700;color:var(--ink-2);line-height:1.55;word-break:break-word}
+.shop-memo .sm-view.empty{color:var(--ink-3);font-weight:600}
+.shop-memo .sm-lock{margin-top:7px;font-size:11.5px;font-weight:700;color:var(--ink-3)}
+/* 맨 아래 합계 카드 (v1.7.52) */
+.shop-summary{margin-top:14px;padding:16px 16px 14px;border-radius:22px;border:1.5px solid var(--line);background:linear-gradient(145deg,var(--accent-soft,var(--peach)),var(--card-2,#FFFCF8) 72%);box-shadow:var(--shadow-soft)}
+.shop-summary .ss-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.shop-summary .ss-title{font-size:14.5px;font-weight:800;color:var(--ink-2)}
+.shop-summary .ss-priced{font-size:11.5px;font-weight:800;color:var(--ink-3)}
+.shop-summary .ss-total{font-size:32px;font-weight:900;letter-spacing:-1px;color:var(--accent-ink,var(--peach-ink));line-height:1.2;margin-top:2px}
+.shop-summary .ss-two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.shop-summary .ss-box{background:var(--card,#FFF);border:1px solid var(--line);border-radius:14px;padding:9px 11px;min-width:0}
+.shop-summary .ss-k{font-size:12px;font-weight:800;color:var(--ink-3)}
+.shop-summary .ss-k span{font-weight:800;color:var(--ink-2)}
+.shop-summary .ss-v{font-size:16.5px;font-weight:800;color:var(--ink);letter-spacing:-.3px;margin-top:2px}
+.shop-summary .ss-meta{font-size:11.5px;font-weight:700;color:var(--ink-3);margin-top:9px;line-height:1.5}
+.shop-summary .ss-meta .miss{color:var(--pink-ink,#C34C7B)}
 
 /* ---------- receipt / recipes ---------- */
 .upload{
@@ -2565,7 +2602,7 @@ body.stock-big .sf{padding-left:12px;padding-right:12px}
   var APP_KEY = 'familyApp.v2';
   var WKEY = 'familyApp.weather.v2.';
   var GH_API = 'https://api.github.com';
-  var APP_VERSION = '1.7.51';
+  var APP_VERSION = '1.7.52';
   var ADMIN_KEY = 'somjjuni_admin';            /* 관리자 모드 표시 (탭 단위) */
   var LOCK_KEY = 'somjjuni_profile_locked';    /* 이 기기의 주인 (한 명) */
   var ADMIN_TAPS = 0;                          /* 앱(웹뷰)에서 숨은 관리자 입구 */
@@ -3290,6 +3327,8 @@ body.stock-big .sf{padding-left:12px;padding-right:12px}
       chatNotice: null,
       quickGroceries: null,
       quickGroceriesAt: 0,
+      shopMemo: '',
+      shopMemoAt: 0,
       playStats: {},
       playStatsAt: 0,
       gameLimits: null,          /* 🎮 사람마다 하루 판수 — 아빠 관리자 모드에서 (0 = 무제한) */
@@ -3463,6 +3502,8 @@ body.stock-big .sf{padding-left:12px;padding-right:12px}
     if (state.chatNotice && (typeof state.chatNotice !== 'object' || Array.isArray(state.chatNotice))) state.chatNotice = null;
     if (state.quickGroceries && !Array.isArray(state.quickGroceries)) state.quickGroceries = null;
     if (typeof state.quickGroceriesAt !== 'number') state.quickGroceriesAt = 0;
+    if (typeof state.shopMemo !== 'string') state.shopMemo = '';
+    if (typeof state.shopMemoAt !== 'number') state.shopMemoAt = 0;
     if (!state.playStats || typeof state.playStats !== 'object' || Array.isArray(state.playStats)) state.playStats = {};
     if (typeof state.playStatsAt !== 'number') state.playStatsAt = 0;
     if (state.gameLimits && (typeof state.gameLimits !== 'object' || Array.isArray(state.gameLimits))) state.gameLimits = null;
@@ -4432,6 +4473,8 @@ body.stock-big .sf{padding-left:12px;padding-right:12px}
       wishlist: state.wishlist,
       ddays: state.ddays || [],
       shopping: state.shopping,
+      shopMemo: state.shopMemo || '',
+      shopMemoAt: state.shopMemoAt || 0,
       prep: state.prep,
       academy: state.academy,
       school: state.school,
@@ -4519,6 +4562,10 @@ body.stock-big .sf{padding-left:12px;padding-right:12px}
       state.quickGroceries = r.quickGroceries;
       state.quickGroceriesAt = Number(r.quickGroceriesAt) || 0;
     }
+    if (typeof r.shopMemo === 'string' && (Number(r.shopMemoAt) || 0) >= (state.shopMemoAt || 0)) {
+      state.shopMemo = r.shopMemo;
+      state.shopMemoAt = Number(r.shopMemoAt) || 0;
+    }
     if (r.playStats && typeof r.playStats === 'object') mergePlayStats(r.playStats, r.playStatsAt);
     if (r.gameLimits && typeof r.gameLimits === 'object') applyGameLimits(r.gameLimits);
     if (r.nicknames && typeof r.nicknames === 'object' && (Number(r.nicknamesAt) || 0) > (state.nicknamesAt || 0)) {
@@ -4546,6 +4593,10 @@ body.stock-big .sf{padding-left:12px;padding-right:12px}
       state[k] = sortMerged(k, list);
     });
     state.receipt = r.receipt ? Object.assign({}, r.receipt) : null;
+    if (typeof r.shopMemo === 'string') {
+      state.shopMemo = r.shopMemo;
+      state.shopMemoAt = Number(r.shopMemoAt) || 0;
+    }
     applySharedKey(r);
     applySharedKmaKey(r);
     applySharedDriveUrl(r);
@@ -5679,7 +5730,7 @@ body.stock-big .sf{padding-left:12px;padding-right:12px}
   /* 서버(/hub)에 있는 값을 '이미 이만큼은 서버에 있다'로 표시해 두고,
      이 폰에서 더 새로워진 항목만 골라 올려요. */
   function hubSentFrom(doc) {
-    var s = { deleted: {}, nicknamesAt: 0, receiptAt: 0, mediaTick: 0, driveScriptAt: 0, noticeAt: 0, quickAt: 0, games: {}, gamesAt: 0 };
+    var s = { deleted: {}, nicknamesAt: 0, receiptAt: 0, mediaTick: 0, driveScriptAt: 0, noticeAt: 0, quickAt: 0, shopMemoAt: 0, games: {}, gamesAt: 0 };
     HUB_MAP.forEach(function (m) {
       s[m.key] = {};
       var box = doc && doc[m.hub];
@@ -5698,6 +5749,7 @@ body.stock-big .sf{padding-left:12px;padding-right:12px}
     s.driveScriptAt = Number(doc && doc.driveScript && doc.driveScript.at) || 0;
     s.noticeAt = Number(doc && doc.chatNotice && doc.chatNotice.pinnedAt) || 0;
     s.quickAt = Number(doc && doc.quickGroceries && doc.quickGroceries.at) || 0;
+    s.shopMemoAt = Number(doc && doc.shopMemo && doc.shopMemo.at) || 0;
     s.limitsAt = Number(doc && doc.gameLimits && doc.gameLimits.at) || 0;
     if (doc && doc.games && typeof doc.games === 'object') {
       Object.keys(doc.games).forEach(function (mid) {
@@ -5731,6 +5783,10 @@ body.stock-big .sf{padding-left:12px;padding-right:12px}
     if (doc.quickGroceries && typeof doc.quickGroceries === 'object' && Array.isArray(doc.quickGroceries.items)) {
       r.quickGroceries = doc.quickGroceries.items;
       r.quickGroceriesAt = Number(doc.quickGroceries.at) || 0;
+    }
+    if (doc.shopMemo && typeof doc.shopMemo === 'object' && typeof doc.shopMemo.text === 'string') {
+      r.shopMemo = doc.shopMemo.text;
+      r.shopMemoAt = Number(doc.shopMemo.at) || 0;
     }
     if (doc.games && typeof doc.games === 'object') {
       var gmap = {};
@@ -5826,6 +5882,16 @@ body.stock-big .sf{padding-left:12px;padding-right:12px}
       if (hubSent) hubSent.quickAt = qat;
       if (!quiet) { persist(); if (canRepaint()) render(); }
       else if (canRepaint()) render();
+      return;
+    } else if (top === 'shopMemo') {
+      if (!data || typeof data !== 'object' || typeof data.text !== 'string') return;
+      var smat = Number(data.at) || 0;
+      if (!smat || smat < (state.shopMemoAt || 0)) return;
+      state.shopMemo = data.text;
+      state.shopMemoAt = smat;
+      if (hubSent) hubSent.shopMemoAt = smat;
+      if (!quiet) persist();
+      if (canRepaint()) render();
       return;
     } else if (top === 'chatNotice') {
       if (!data || typeof data !== 'object') return;
@@ -5945,7 +6011,7 @@ body.stock-big .sf{padding-left:12px;padding-right:12px}
     if (!db || !hubSent) return;
     if (hubPushing) { hubPending = true; return; }   /* 올리는 중이면 끝난 뒤 다시 확인해요 */
     var patch = {};
-    var next = { deleted: Object.assign({}, hubSent.deleted), nicknamesAt: hubSent.nicknamesAt, receiptAt: hubSent.receiptAt, mediaTick: hubSent.mediaTick, driveScriptAt: hubSent.driveScriptAt || 0, noticeAt: hubSent.noticeAt || 0, quickAt: hubSent.quickAt || 0, games: Object.assign({}, hubSent.games || {}) };
+    var next = { deleted: Object.assign({}, hubSent.deleted), nicknamesAt: hubSent.nicknamesAt, receiptAt: hubSent.receiptAt, mediaTick: hubSent.mediaTick, driveScriptAt: hubSent.driveScriptAt || 0, noticeAt: hubSent.noticeAt || 0, quickAt: hubSent.quickAt || 0, shopMemoAt: hubSent.shopMemoAt || 0, games: Object.assign({}, hubSent.games || {}) };
     HUB_MAP.forEach(function (m) { next[m.key] = Object.assign({}, hubSent[m.key] || {}); });
     HUB_MAP.forEach(function (m) {
       var sent = hubSent[m.key] || {};
@@ -5995,6 +6061,11 @@ body.stock-big .sf{padding-left:12px;padding-right:12px}
     if ((state.quickGroceriesAt || 0) > (hubSent.quickAt || 0)) {
       patch.quickGroceries = { items: state.quickGroceries || [], at: state.quickGroceriesAt };
       next.quickAt = state.quickGroceriesAt;
+    }
+    /* 🏷️ 장보기 전체 메모(카드 할인 등)도 가족끼리 함께 써요 (v1.7.52) */
+    if ((state.shopMemoAt || 0) > (hubSent.shopMemoAt || 0)) {
+      patch.shopMemo = { text: String(state.shopMemo || ''), at: state.shopMemoAt };
+      next.shopMemoAt = state.shopMemoAt;
     }
     /* 🎮 사람마다 정한 하루 판수도 가족 폰에 함께 보여요 */
     if ((state.gameLimitsAt || 0) > (hubSent.limitsAt || 0)) {
@@ -8461,15 +8532,159 @@ body.stock-big .sf{padding-left:12px;padding-right:12px}
       + (total ? '<div class="shop-actions">'
         + '<button class="btn ghost sm" type="button" data-act="shop:clearDone">체크한 것 지우기</button>'
         + '<button class="btn ghost sm" type="button" data-act="shop:clearAll">전체 지우기</button></div>' : '')
+      + shopMemoHtml()
+      + (total ? '<div class="shop-summary" id="shopSummary">' + shopSummaryInner(shopCompute(null)) + '</div>' : '')
       + '</section>';
   }
+  /* ===== v1.7.52 — 장보기 가격·품목 메모·전체 메모·맨 아래 합계 ===== */
+  var shopMemoOpen = {};
+  var shopMemoTimer = null;
+  function shopPriceHas(s) {
+    if (!s || s.price === null || s.price === undefined || s.price === '') return false;
+    var n = Number(s.price);
+    return isFinite(n);
+  }
+  function shopPriceNum(s) {
+    if (!shopPriceHas(s)) return 0;
+    var n = Math.round(Number(s.price));
+    return n > 0 ? n : 0;
+  }
+  function shopPriceDigits(v) {
+    return String(v == null ? '' : v).replace(/[^0-9]/g, '').slice(0, 8);
+  }
+  function shopParsePrice(v) {
+    var d = shopPriceDigits(v);
+    if (!d) return null;
+    var n = parseInt(d, 10);
+    return isFinite(n) ? n : null;
+  }
+  function shopPriceText(n) {
+    return Number(n || 0).toLocaleString('ko-KR');
+  }
+  /* 앱 기존 규칙: 장보기 담기·체크는 누구나, 지우기는 엄마만. 가격·메모 입력도 엄마만. */
+  function shopOnlyMomEdit(what) {
+    if (meId() === 'mom') return true;
+    toast(what + '은(는) 엄마만 바꿀 수 있어요 🔒');
+    return false;
+  }
+  function shopDomPrices() {
+    var map = {};
+    $$('.shop-price-input').forEach(function (inp) {
+      var id = inp.getAttribute('data-id');
+      if (id) map[id] = inp.value;
+    });
+    return map;
+  }
+  function shopCompute(priceMap) {
+    var items = state.shopping || [];
+    var r = { all: 0, left: 0, done: 0, leftN: 0, doneN: 0, priced: 0, missing: 0, total: items.length };
+    items.forEach(function (s) {
+      var has, p;
+      if (priceMap && Object.prototype.hasOwnProperty.call(priceMap, s.id)) {
+        var dg = shopPriceDigits(priceMap[s.id]);
+        has = dg !== '';
+        p = has ? (parseInt(dg, 10) || 0) : 0;
+      } else {
+        has = shopPriceHas(s);
+        p = shopPriceNum(s);
+      }
+      if (has) r.priced++; else r.missing++;
+      r.all += p;
+      if (s.checked) { r.done += p; r.doneN++; } else { r.left += p; r.leftN++; }
+    });
+    return r;
+  }
+  function shopSummaryInner(c) {
+    if (!c || !c.total) return '';
+    var meta = c.missing
+      ? '전체 ' + c.total + '개 중 가격 입력 ' + c.priced + '개 · <b class="miss">가격 미입력 ' + c.missing + '개</b>는 합계에서 빠져요'
+      : '전체 ' + c.total + '개 모두 가격이 들어 있어요 ✅';
+    return '<div class="ss-head"><span class="ss-title">💰 총 합계</span><span class="ss-priced">가격 입력 ' + c.priced + ' / ' + c.total + '개</span></div>'
+      + '<div class="ss-total">' + won(c.all) + '</div>'
+      + '<div class="ss-two">'
+      + '<div class="ss-box left"><div class="ss-k">🛒 살 것 <span>' + c.leftN + '개</span></div><div class="ss-v">' + won(c.left) + '</div></div>'
+      + '<div class="ss-box done"><div class="ss-k">✅ 산 것 <span>' + c.doneN + '개</span></div><div class="ss-v">' + won(c.done) + '</div></div>'
+      + '</div>'
+      + '<div class="ss-meta">' + meta + '</div>';
+  }
+  /* 입력 중에도 맨 아래 합계가 바로 따라오도록 (전체 다시 그리기 없이 합계 카드만 새로) */
+  function shopPaintSummary() {
+    var box = document.getElementById('shopSummary');
+    if (!box) return;
+    box.innerHTML = shopSummaryInner(shopCompute(shopDomPrices()));
+  }
+  function shopMemoHtml() {
+    var mom = meId() === 'mom';
+    var v = String(state.shopMemo || '');
+    var has = !!v.trim();
+    var body = mom
+      ? '<textarea class="input shop-memo-input" id="shopMemoInput" data-change="shop:memo" maxlength="500" rows="3" placeholder="예: 이마트 ○○카드 5% 할인 / 홈플러스 10만원 이상 1만원 할인" aria-label="장보기 메모">' + esc(v) + '</textarea>'
+      : '<div class="sm-view' + (has ? '' : ' empty') + '">' + (has ? esc(v) : '아직 적어 둔 메모가 없어요') + '</div>';
+    return '<div class="shop-memo">'
+      + '<div class="sm-head"><b>🏷️ 장보기 메모</b><small>' + (mom ? '카드 할인·행사 가격을 적어 두면 가족 모두 함께 봐요' : '엄마가 적은 메모를 가족 모두 함께 봐요') + '</small></div>'
+      + body
+      + (mom ? '<div class="sm-lock">입력하면 자동으로 저장돼요 · 가격·메모는 엄마만 바꿀 수 있어요</div>' : '<div class="sm-lock">메모는 엄마만 바꿀 수 있어요 🔒</div>')
+      + '</div>';
+  }
+  function shopSavePrice(t) {
+    if (!shopOnlyMomEdit('가격')) return;
+    var s = findById(state.shopping, t.getAttribute('data-id'));
+    if (!s) return;
+    var p = shopParsePrice(t.value);
+    t.value = p === null ? '' : shopPriceText(p);
+    var before = shopPriceHas(s) ? shopPriceNum(s) : null;
+    if (before === p) { shopPaintSummary(); return; }
+    s.price = p === null ? null : p;     /* null = 지움(다른 폰에도 지워지도록) */
+    s.updatedAt = Date.now();
+    save();
+    shopPaintSummary();
+  }
+  function shopSaveItemMemo(t) {
+    if (!shopOnlyMomEdit('품목 메모')) return;
+    var s = findById(state.shopping, t.getAttribute('data-id'));
+    if (!s) return;
+    var v = String(t.value || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+    if (t.value !== v) t.value = v;
+    if (String(s.memo || '') === v) return;
+    s.memo = v;
+    s.updatedAt = Date.now();
+    save();
+  }
+  function shopSaveMemo(t) {
+    if (shopMemoTimer) { clearTimeout(shopMemoTimer); shopMemoTimer = null; }
+    if (!shopOnlyMomEdit('장보기 메모')) return;
+    var v = String((t && t.value) || '').slice(0, 500);
+    if (v === String(state.shopMemo || '')) return;
+    state.shopMemo = v;
+    state.shopMemoAt = Date.now();
+    save();
+  }
   function shopRow(s) {
-    return '<div class="shop-row ' + (s.checked ? 'done' : '') + '">'
+    var mom = meId() === 'mom';
+    var has = shopPriceHas(s);
+    var pnum = shopPriceNum(s);
+    var imemo = String(s.memo || '').trim();
+    var sub;
+    if (mom) {
+      sub = '<label class="shop-price-box"><input class="shop-price-input" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" maxlength="11" data-change="shop:price" data-id="' + s.id + '" aria-label="' + esc(s.text) + ' 가격 입력(원)" placeholder="가격" value="' + (has ? shopPriceText(pnum) : '') + '"><span class="sp-unit">원</span></label>';
+      if (imemo || shopMemoOpen[s.id]) {
+        sub += '<input class="shop-imemo-input" type="text" maxlength="40" data-change="shop:imemo" data-id="' + s.id + '" aria-label="' + esc(s.text) + ' 품목 메모" placeholder="예: 1+1 행사, 카드할인" value="' + esc(imemo) + '">';
+      } else {
+        sub += '<button type="button" class="shop-memo-add" data-act="shop:memoOpen" data-id="' + s.id + '">💬 메모</button>';
+      }
+    } else {
+      sub = '<span class="shop-price-tag' + (has ? '' : ' none') + '">' + (has ? won(pnum) : '가격 미입력') + '</span>';
+      if (imemo) sub += '<span class="shop-imemo">💬 ' + esc(imemo) + '</span>';
+    }
+    return '<div class="shop-row ' + (s.checked ? 'done' : '') + '" data-id="' + s.id + '">'
+      + '<div class="shop-main">'
       + '<button class="check ' + (s.checked ? 'on' : '') + '" type="button" data-act="shop:toggle" data-id="' + s.id + '" aria-label="장 본 항목 체크">' + (s.checked ? '✓' : '') + '</button>'
       + '<span class="shop-text">' + esc(s.text) + '</span>'
       + (s.qty ? '<span class="shop-qty">' + esc(s.qty) + '</span>' : '')
       + (s.from ? '<span class="from-wish">' + esc(memberById(s.from).name) + '</span>' : '')
-      + '<button class="icon-mini del' + (meId() === 'mom' ? '' : ' lock') + '" type="button" data-act="shop:del" data-id="' + s.id + '" aria-label="삭제" style="width:26px;height:26px">' + (meId() === 'mom' ? '✕' : '🔒') + '</button>'
+      + '<button class="icon-mini del' + (mom ? '' : ' lock') + '" type="button" data-act="shop:del" data-id="' + s.id + '" aria-label="삭제" style="width:26px;height:26px">' + (mom ? '✕' : '🔒') + '</button>'
+      + '</div>'
+      + '<div class="shop-sub">' + sub + '</div>'
       + '</div>';
   }
 
@@ -11135,6 +11350,7 @@ body.stock-big .sf{padding-left:12px;padding-right:12px}
       + '<ul>'
       + '<li><b>먹고 싶은 거</b> — 먹고 싶은 간식·메뉴를 적어요. <b>지우기는 담은 사람만</b> 할 수 있어요.</li>'
       + '<li><b>장보기</b> — 담기·체크는 누구나, <b>지우기는 엄마만</b> 할 수 있어요 🔒</li>'
+      + '<li><b>🛒 장보기 가격·메모·합계</b> — 품목마다 <b>가격(원)</b>과 짧은 <b>품목 메모</b>(1+1 행사·카드할인 등), 아래 <b>장보기 메모</b>에 카드별 할인을 적어 둘 수 있어요. <b>가격·메모 입력은 엄마만</b>, 가족 모두 같은 금액과 메모를 보고 맨 아래 <b>총 합계·살 것/산 것 합계·가격 미입력 개수</b>를 함께 봐요.</li>'
       + '<li><b>자주 사는 식재료</b> — 칩을 누르면 장보기에 바로 담겨요. <b>모두 접기 / 펼치기</b>로 목록을 접어 둘 수 있고, 목록을 고치는 <b>편집은 엄마만</b> 할 수 있어요.</li>'
       + '<li><b>🧾 영수증</b> — <b>📷 영수증 사진 찍기</b>나 <b>🖼️ 앨범에서 고르기</b>로 올려요. 사진 속 재료가 <b>냉장고에 담기고</b>, 그 재료로 만들 수 있는 요리를 추천해요.</li>'
       + '<li><b>냉장고</b> — 지금 있는 재료와 <b>오늘 뭐 먹지?</b> 요리 목록을 봐요. 냉장고에 담아 둘수록 추천이 좋아져요.</li>'
@@ -13257,6 +13473,16 @@ body.stock-big .sf{padding-left:12px;padding-right:12px}
       save();
       render();
     },
+    'shop:memoOpen': function (el) {
+      /* 품목 메모 입력 칸 열기 — 엄마만 (v1.7.52) */
+      if (meId() !== 'mom') { toast('품목 메모는 엄마만 쓸 수 있어요 🔒'); return; }
+      var sid = el.getAttribute('data-id');
+      if (!sid) return;
+      shopMemoOpen[sid] = true;
+      render();
+      var inp = document.querySelector('.shop-imemo-input[data-id="' + sid + '"]');
+      if (inp) inp.focus();
+    },
     'quick:edit': function () { quickShopEditModal(); },
     'quick:fold': function () {
       var open = !quickFoldOpen();
@@ -14484,7 +14710,12 @@ body.stock-big .sf{padding-left:12px;padding-right:12px}
     if (ch === 'album:file') {
       onAlbumFiles(t, t.getAttribute('data-mode') || 'photo');
       t.value = '';
+      return;
     }
+    /* v1.7.52 — 장보기 가격·품목 메모·전체 메모 (값이 바뀔 때만 저장, 화면은 안 새로 그려서 탭이 끊기지 않아요) */
+    if (ch === 'shop:price') { shopSavePrice(t); return; }
+    if (ch === 'shop:imemo') { shopSaveItemMemo(t); return; }
+    if (ch === 'shop:memo') { shopSaveMemo(t); return; }
   });
 
   /* 🔗 링크 입력하는 동안 바로 미리보기 */
@@ -14495,6 +14726,29 @@ body.stock-big .sf{padding-left:12px;padding-right:12px}
     else if (t.getAttribute('data-preview') === 'dday') paintDdayPreview();
   });
 
+  /* v1.7.52 — 장보기 가격 입력: 숫자만 남기고 천 단위 쉼표를 바로 보여 주며 합계도 바로 다시 계산 */
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+    if (!t || !t.getAttribute) return;
+    var ch = t.getAttribute('data-change');
+    if (ch === 'shop:price') {
+      var dg = shopPriceDigits(t.value);
+      var fv = dg ? shopPriceText(parseInt(dg, 10)) : '';
+      if (t.value !== fv) t.value = fv;
+      shopPaintSummary();
+      return;
+    }
+    if (ch === 'shop:memo') {
+      /* 전체 메모는 입력을 멈추면 1.5초 뒤 조용히 저장 (앱을 바로 닫아도 남도록) */
+      if (shopMemoTimer) clearTimeout(shopMemoTimer);
+      shopMemoTimer = setTimeout(function () {
+        shopMemoTimer = null;
+        var ta = document.getElementById('shopMemoInput');
+        if (ta && document.activeElement === ta) shopSaveMemo(ta);
+      }, 1500);
+    }
+  });
+
   document.addEventListener('click', function (e) {
     var a = e.target && e.target.closest ? e.target.closest('a.msg-link') : null;
     if (!a) return;
@@ -14503,6 +14757,10 @@ body.stock-big .sf{padding-left:12px;padding-right:12px}
   });
 
   document.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && e.target && e.target.getAttribute) {
+      var kch = e.target.getAttribute('data-change');
+      if (kch === 'shop:price' || kch === 'shop:imemo') { e.preventDefault(); e.target.blur(); return; }
+    }
     if (e.key !== 'Escape') return;
     if (lb.open) { closeLightbox(); return; }
     closeModal();

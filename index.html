@@ -2609,7 +2609,7 @@ body.stock-big .sf{padding-left:12px;padding-right:12px}
   var APP_KEY = 'familyApp.v2';
   var WKEY = 'familyApp.weather.v2.';
   var GH_API = 'https://api.github.com';
-  var APP_VERSION = '1.7.53';
+  var APP_VERSION = '1.7.54';
   var ADMIN_KEY = 'somjjuni_admin';            /* 관리자 모드 표시 (탭 단위) */
   var LOCK_KEY = 'somjjuni_profile_locked';    /* 이 기기의 주인 (한 명) */
   var ADMIN_TAPS = 0;                          /* 앱(웹뷰)에서 숨은 관리자 입구 */
@@ -8568,10 +8568,10 @@ body.stock-big .sf{padding-left:12px;padding-right:12px}
   function shopPriceText(n) {
     return Number(n || 0).toLocaleString('ko-KR');
   }
-  /* 앱 기존 규칙: 장보기 담기·체크는 누구나, 지우기는 엄마만. 가격·메모 입력도 엄마만. */
-  function shopOnlyMomEdit(what) {
-    if (meId() === 'mom') return true;
-    toast(what + '은(는) 엄마만 바꿀 수 있어요 🔒');
+  /* 앱 기존 규칙: 장보기 담기·체크는 누구나, 지우기는 엄마만. 가격·메모 입력은 부모님(엄마·아빠)만 (v1.7.54). */
+  function shopParentOnlyEdit(what) {
+    if (isParent()) return true;
+    toast(what + '은(는) 부모님만 바꿀 수 있어요 🔒');
     return false;
   }
   function shopDomPrices() {
@@ -8621,20 +8621,20 @@ body.stock-big .sf{padding-left:12px;padding-right:12px}
     box.innerHTML = shopSummaryInner(shopCompute(shopDomPrices()));
   }
   function shopMemoHtml() {
-    var mom = meId() === 'mom';
+    var canEdit = isParent();   /* v1.7.54 — 가격·메모는 부모님(엄마·아빠)이 바꿔요 */
     var v = String(state.shopMemo || '');
     var has = !!v.trim();
-    var body = mom
+    var body = canEdit
       ? '<textarea class="input shop-memo-input" id="shopMemoInput" data-change="shop:memo" maxlength="500" rows="3" placeholder="예: 이마트 ○○카드 5% 할인 / 홈플러스 10만원 이상 1만원 할인" aria-label="장보기 메모">' + esc(v) + '</textarea>'
       : '<div class="sm-view' + (has ? '' : ' empty') + '">' + (has ? esc(v) : '아직 적어 둔 메모가 없어요') + '</div>';
     return '<div class="shop-memo">'
-      + '<div class="sm-head"><b>🏷️ 장보기 메모</b><small>' + (mom ? '카드 할인·행사 가격을 적어 두면 가족 모두 함께 봐요' : '엄마가 적은 메모를 가족 모두 함께 봐요') + '</small></div>'
+      + '<div class="sm-head"><b>🏷️ 장보기 메모</b><small>' + (canEdit ? '카드 할인·행사 가격을 적어 두면 가족 모두 함께 봐요' : '부모님이 적은 메모를 가족 모두 함께 봐요') + '</small></div>'
       + body
-      + (mom ? '<div class="sm-lock">입력하면 자동으로 저장돼요 · 가격·메모는 엄마만 바꿀 수 있어요</div>' : '<div class="sm-lock">메모는 엄마만 바꿀 수 있어요 🔒</div>')
+      + (canEdit ? '<div class="sm-lock">입력하면 자동으로 저장돼요 · 가격·메모는 부모님(엄마·아빠)만 바꿀 수 있어요</div>' : '<div class="sm-lock">가격·메모는 부모님만 바꿀 수 있어요 🔒</div>')
       + '</div>';
   }
   function shopSavePrice(t) {
-    if (!shopOnlyMomEdit('가격')) return;
+    if (!shopParentOnlyEdit('가격')) return;
     var s = findById(state.shopping, t.getAttribute('data-id'));
     if (!s) return;
     var p = shopParsePrice(t.value);
@@ -8647,7 +8647,7 @@ body.stock-big .sf{padding-left:12px;padding-right:12px}
     shopPaintSummary();
   }
   function shopSaveItemMemo(t) {
-    if (!shopOnlyMomEdit('품목 메모')) return;
+    if (!shopParentOnlyEdit('품목 메모')) return;
     var s = findById(state.shopping, t.getAttribute('data-id'));
     if (!s) return;
     var v = String(t.value || '').replace(/\s+/g, ' ').trim().slice(0, 40);
@@ -8659,7 +8659,7 @@ body.stock-big .sf{padding-left:12px;padding-right:12px}
   }
   function shopSaveMemo(t) {
     if (shopMemoTimer) { clearTimeout(shopMemoTimer); shopMemoTimer = null; }
-    if (!shopOnlyMomEdit('장보기 메모')) return;
+    if (!shopParentOnlyEdit('장보기 메모')) return;
     var v = String((t && t.value) || '').slice(0, 500);
     if (v === String(state.shopMemo || '')) return;
     state.shopMemo = v;
@@ -8667,13 +8667,14 @@ body.stock-big .sf{padding-left:12px;padding-right:12px}
     save();
   }
   function shopRow(s) {
-    var mom = meId() === 'mom';
+    var mom = meId() === 'mom';          /* 삭제(✕)·비우기는 엄마만 */
+    var canEdit = isParent();            /* v1.7.54 — 가격·품목 메모는 부모님(엄마·아빠)이 바꿔요 */
     var has = shopPriceHas(s);
     var pnum = shopPriceNum(s);
     var imemo = String(s.memo || '').trim();
     /* v1.7.53 — 왼쪽 제품 이름 ↔ 오른쪽 끝 가격: 한 줄 영수증처럼 맞춰요 */
     var price, sub = '';
-    if (mom) {
+    if (canEdit) {
       price = '<label class="shop-price-box"><input class="shop-price-input" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" maxlength="11" data-change="shop:price" data-id="' + s.id + '" aria-label="' + esc(s.text) + ' 가격 입력(원)" placeholder="가격" value="' + (has ? shopPriceText(pnum) : '') + '"><span class="sp-unit">원</span></label>';
       if (imemo || shopMemoOpen[s.id]) {
         sub = '<input class="shop-imemo-input" type="text" maxlength="40" data-change="shop:imemo" data-id="' + s.id + '" aria-label="' + esc(s.text) + ' 품목 메모" placeholder="예: 1+1 행사, 카드할인" value="' + esc(imemo) + '">';
@@ -11361,7 +11362,7 @@ body.stock-big .sf{padding-left:12px;padding-right:12px}
       + '<ul>'
       + '<li><b>먹고 싶은 거</b> — 먹고 싶은 간식·메뉴를 적어요. <b>지우기는 담은 사람만</b> 할 수 있어요.</li>'
       + '<li><b>장보기</b> — 담기·체크는 누구나, <b>지우기는 엄마만</b> 할 수 있어요 🔒</li>'
-      + '<li><b>🛒 장보기 가격·메모·합계</b> — 품목마다 <b>가격(원)</b>과 짧은 <b>품목 메모</b>(1+1 행사·카드할인 등), 아래 <b>장보기 메모</b>에 카드별 할인을 적어 둘 수 있어요. <b>가격·메모 입력은 엄마만</b>, 가족 모두 같은 금액과 메모를 보고 맨 아래 <b>총 합계·살 것/산 것 합계·가격 미입력 개수</b>를 함께 봐요.</li>'
+      + '<li><b>🛒 장보기 가격·메모·합계</b> — 품목마다 <b>가격(원)</b>과 짧은 <b>품목 메모</b>(1+1 행사·카드할인 등), 아래 <b>장보기 메모</b>에 카드별 할인을 적어 둘 수 있어요. <b>가격·메모 입력은 엄마·아빠(부모님)만</b>, 가족 모두 같은 금액과 메모를 보고 맨 아래 <b>총 합계·살 것/산 것 합계·가격 미입력 개수</b>를 함께 봐요.</li>'
       + '<li><b>자주 사는 식재료</b> — 칩을 누르면 장보기에 바로 담겨요. <b>모두 접기 / 펼치기</b>로 목록을 접어 둘 수 있고, 목록을 고치는 <b>편집은 엄마만</b> 할 수 있어요.</li>'
       + '<li><b>🧾 영수증</b> — <b>📷 영수증 사진 찍기</b>나 <b>🖼️ 앨범에서 고르기</b>로 올려요. 사진 속 재료가 <b>냉장고에 담기고</b>, 그 재료로 만들 수 있는 요리를 추천해요.</li>'
       + '<li><b>냉장고</b> — 지금 있는 재료와 <b>오늘 뭐 먹지?</b> 요리 목록을 봐요. 냉장고에 담아 둘수록 추천이 좋아져요.</li>'
@@ -13485,8 +13486,8 @@ body.stock-big .sf{padding-left:12px;padding-right:12px}
       render();
     },
     'shop:memoOpen': function (el) {
-      /* 품목 메모 입력 칸 열기 — 엄마만 (v1.7.52) */
-      if (meId() !== 'mom') { toast('품목 메모는 엄마만 쓸 수 있어요 🔒'); return; }
+      /* 품목 메모 입력 칸 열기 — 부모님(엄마·아빠)만 (v1.7.54) */
+      if (!isParent()) { toast('품목 메모는 부모님만 쓸 수 있어요 🔒'); return; }
       var sid = el.getAttribute('data-id');
       if (!sid) return;
       shopMemoOpen[sid] = true;
@@ -14847,7 +14848,10 @@ body.stock-big .sf{padding-left:12px;padding-right:12px}
 /* PWA: 설치 버튼이 뜨도록 서비스 워커를 등록해요 (https 에서만 동작) */
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('./sw.js').catch(function () { });
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(function (reg) {
+      /* v1.7.54 — 폰이 예전 화면을 오래 붙들지 않도록 새 서비스워커를 한 번 더 확인해요 */
+      try { if (reg && typeof reg.update === 'function') reg.update().catch(function () { }); } catch (e) { }
+    }).catch(function () { });
   });
 }
 </script>

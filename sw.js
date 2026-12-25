@@ -2,7 +2,7 @@
    - 네트워크 우선(pass-through): 항상 최신 index.html을 받아오고,
      인터넷이 끊겼을 때만 마지막으로 받아 둔 사본을 보여줘요.
    - Chrome의 "설치" 버튼은 fetch 핸들러가 있는 서비스 워커가 있어야 떠요. */
-const CACHE = 'somjjuni-v52';  /* 1.7.55 — 캐시 삭제 없이 자동 갱신: HTML은 no-store로 받고, 새 워커가 열린 화면에 SW_UPDATED를 알려요 */
+const CACHE = 'somjjuni-v53';  /* 1.7.56 — 장보기 품목별 메모 줄 제거 (캐시 삭제 없는 자동 갱신 구조 유지) */
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
